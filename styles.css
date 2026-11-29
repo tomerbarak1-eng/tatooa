@@ -305,7 +305,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:20px;hei
 .footer{background:var(--paper-2);border-top:1px solid var(--line);padding:40px clamp(16px,4vw,48px) 28px;font-size:.9rem}
 .footer-grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1.4fr;gap:32px}
 .footer .brand b{font-size:1.8rem}
-.footer h4{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:700}
+.footer .footer-h{font-family:var(--font);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:700}
 .footer ul{list-style:none;padding:0;margin:0}
 .footer li{margin-bottom:6px}
 .footer a{text-decoration:none}
@@ -351,6 +351,14 @@ main,.stepper{position:relative;z-index:1}   /* page content paints above the de
   .ink-drop,.ink-ripple,.ink-machine{animation:none}
   .ink-drop{transform:none}
 }
+
+.no-motion .ink-drop,.no-motion .ink-ripple,.no-motion .ink-machine,.no-motion .screen.active{animation:none}
+.no-motion .ink-drop{transform:none}
+.no-motion *{transition:none!important;scroll-behavior:auto!important}
+#motionBtn{margin-top:10px;font-size:.9rem}
+.prose h2{font-size:1.2rem;margin:26px 0 8px}.prose h2:first-child{margin-top:0}
+.prose .todo{background:#fff3c4;color:var(--ink);padding:1px 6px}
+@media (forced-colors:active){.chip[aria-pressed="true"],.sketch-btn[aria-pressed="true"]{outline:3px solid Highlight}}
 
 /* ---------- mobile ---------- */
 @media (max-width:1100px){

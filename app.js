@@ -273,7 +273,15 @@
   }
   function chip(label, pressed, attrs = '') { return `<button type="button" class="chip" aria-pressed="${pressed}" ${attrs}>${esc(label)}</button>`; }
 
+  // The controls are rebuilt with innerHTML, which would drop keyboard focus. Re-focus the same control afterwards.
+  const FOCUS_KEYS = ['body', 'tone', 'style', 'sketch'];
   function renderStudioControls() {
+    const a = document.activeElement, key = a && FOCUS_KEYS.find(k => a.dataset && a.dataset[k] !== undefined);
+    const val = key && a.dataset[key];
+    renderStudioControlsInner();
+    if (key) document.querySelector(`[data-${key}="${CSS.escape(val)}"]`)?.focus({ preventScroll: true });
+  }
+  function renderStudioControlsInner() {
     const bodyChips = Object.entries(BODIES).map(([k, b]) => chip(b.label, S.bodySrc === 'builtin' && S.bodyKind === k, `data-body="${k}"`)).join('')
       + (S.userBody ? chip('התמונה שלי', S.bodySrc === 'upload', 'data-body="upload"') : '');
     $('#bodyChips').innerHTML = bodyChips;
@@ -558,8 +566,11 @@
       const bad = [...f.querySelectorAll('input[required]')].find(i => !i.checkValidity());
       if (bad) {
         const msg = bad.type === 'checkbox' ? 'יש לאשר את שתי ההצהרות כדי לשלוח.' : bad.id === 'rPhone' ? 'מספר הטלפון לא נראה תקין.' : 'יש למלא שם וטלפון.';
+        f.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
+        bad.setAttribute('aria-invalid', 'true'); bad.setAttribute('aria-describedby', 'requestError');
         err.textContent = msg; err.hidden = false; bad.focus(); return;
       }
+      f.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
       err.hidden = true;
       const p = S.price, a = ARTISTS.find(x => x.id === S.artistId);
       const lead = {
@@ -733,7 +744,8 @@
     const paint = () => {
       btn.setAttribute('aria-pressed', String(Sound.muted));
       btn.textContent = Sound.muted ? '🔇' : '🔔';
-      btn.title = btn.ariaLabel = Sound.muted ? 'הפעלת צלילים' : 'השתקת צלילים';
+      btn.setAttribute('aria-label', 'השתקת צלילים');
+      btn.title = Sound.muted ? 'הפעלת צלילים' : 'השתקת צלילים';
     };
     btn.addEventListener('click', () => { Sound.setMuted(!Sound.muted); paint(); if (!Sound.muted) Sound.chime(); });
     paint();
@@ -761,9 +773,13 @@
       const on = a.dataset.nav === name || (a.dataset.nav === 'studio' && (name === 'price' || name === 'request'));
       a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     });
+    const h1 = $(`[data-screen="${name}"] h1`);
+    document.title = (name === 'home' || !h1 ? '' : h1.textContent.trim() + ' | ') + 'TATOOA';
     const idx = FLOW.indexOf(name);
     $('#stepper').hidden = idx < 0;
-    $$('#stepper li').forEach((li, i) => { li.classList.toggle('current', i === idx); li.classList.toggle('done', idx > -1 && i < idx); });
+    $$('#stepper li').forEach((li, i) => { li.classList.toggle('current', i === idx); li.classList.toggle('done', idx > -1 && i < idx);
+      const link = li.querySelector('a'); i === idx ? link.setAttribute('aria-current', 'step') : link.removeAttribute('aria-current');
+    });
     if (currentScreen !== null) { window.scrollTo(0, 0); $(`[data-screen="${name}"] h1`)?.focus({ preventScroll: true }); }
     currentScreen = name;
   }
@@ -773,6 +789,18 @@
     const c = $('#heroCanvas');
     compose(c.getContext('2d'), W, H);
   }
+  function initMotion() {
+    const btn = $('#motionBtn'); let off = false;
+    try { off = localStorage.getItem('tatooa.nomotion') === '1'; } catch (e) { }
+    const paint = () => {
+      document.documentElement.classList.toggle('no-motion', off);
+      btn.setAttribute('aria-pressed', String(off));
+      btn.textContent = off ? 'הפעלת אנימציות' : 'עצירת אנימציות';
+    };
+    btn.addEventListener('click', () => { off = !off; try { localStorage.setItem('tatooa.nomotion', off ? '1' : '0'); } catch (e) { } paint(); });
+    paint();
+  }
+  initMotion();
   initSound();
   initStudio(); initPrice(); initArtists(); initRequest(); initArtist();
   renderStudioControls();
