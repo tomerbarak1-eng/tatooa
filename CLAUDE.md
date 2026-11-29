@@ -119,6 +119,8 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 - **Studio flow:** pick a gender and a side, see a full-body avatar, click an area (or its chip) to zoom in (`S.zoom`), then place the tattoo. `art.js` draws the avatars (`drawFigure`, `figureLayer`; `AREAS` = click windows in figure coordinates 800x1800) and the zoomed skin areas (`BODIES`). The avatars are a stylised game-character look (face, hair, tank top, shorts, sneakers) so they stay modest; the zoomed areas show bare skin. Everything is code-drawn, not photographic.
 - **Realistic sketches:** `plate-*` sketches are scans of public-domain or CC0 plates in `assets/art/` (Redouté, Merian). `renderPlate` crops them, removes the paper and keeps the ink; style `color` keeps the original colours. Credits are in `CREDITS.md` and the `#/credits` page: add a line for every new image.
 - **Do not add:** photos or tattoos scraped from Pinterest or search engines, or photos of people without a written agreement. The PRD's IP clause (section 7) and privacy rules apply. For real body photos see `assets/body/README.md`.
+- **Watermark:** the on-screen studio preview and the home hero have none (`compose(..., { watermark: false })`). Share images and the lead snapshot sent to artists still carry it, because PRD section 2 ties the clean stencil to the cleared deposit.
+- **Avatars:** the man (broad build, T-shirt with sleeves, cargo shorts, short hair, stubble) and the woman (tank top, shorts, long hair) are deliberately different people; keep them distinguishable.
 - **Cover-up** needs an uploaded photo of the existing tattoo; the built-in bodies never fake an old tattoo.
 - `server.js` serves `assets/art/*` and `assets/body/*` (jpg and png only).
 

@@ -220,7 +220,7 @@
   /* ================= STUDIO ================= */
   const stage = $('#stage'), sg = stage.getContext('2d');
   let raf = 0;
-  function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { compose(sg, W, H, { outline: true }); updateReadout(); }); }
+  function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { compose(sg, W, H, { outline: true, watermark: false }); updateReadout(); }); }
   function updateReadout() {
     const { w, h } = sizeCm();
     $('#sizeReadout').textContent = `גודל משוער: ${cm(w)} × ${cm(h)} ס״מ · ${PLACEMENTS[S.placement].label}`;

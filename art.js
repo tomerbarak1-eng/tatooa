@@ -382,9 +382,9 @@
     // Stylised game-avatar look: smooth skin, a friendly face, sporty modest clothes (tank top and shorts) and sneakers.
     const t = rgbOf(toneHex), woman = gender === 'woman', back = view === 'back';
     const c = mk(800, FIG_H), g = c.getContext('2d');
-    const kw = woman ? .86 : 1;
-    const tank = woman ? [47, 150, 160] : [96, 104, 118], shortsC = woman ? [52, 60, 98] : [52, 62, 78];
-    const hairC = woman ? [92, 56, 36] : [58, 42, 32];
+    const kw = woman ? .86 : 1.12;
+    const tank = woman ? [47, 150, 160] : [58, 78, 128], shortsC = woman ? [52, 60, 98] : [142, 124, 92];
+    const hairC = woman ? [92, 56, 36] : [44, 33, 26];
     const legX = woman ? 84 : 78;
     // --- long hair behind the shoulders (woman)
     if (woman) {
@@ -398,7 +398,7 @@
       g.save(); g.translate(400 + s * legX - 120, 800); g.drawImage(leg, 0, 0); g.restore();
       // sneaker
       const fx = 400 + s * (woman ? 80 : 74) + s * 6;
-      const sg = g.createLinearGradient(fx - 50, 1680, fx + 50, 1780); sg.addColorStop(0, '#ffffff'); sg.addColorStop(1, '#c9ccd4');
+      const sg = g.createLinearGradient(fx - 50, 1680, fx + 50, 1780); sg.addColorStop(0, woman ? '#ffffff' : '#69707e'); sg.addColorStop(1, woman ? '#c9ccd4' : '#2c2f3a');
       g.fillStyle = sg; g.beginPath(); g.ellipse(fx, 1722, 46, 64, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#2e3140'; g.beginPath(); g.ellipse(fx, 1768, 48, 18, 0, 0, Math.PI); g.fill();
       g.strokeStyle = 'rgba(40,44,60,.35)'; g.lineWidth = 3; g.beginPath(); g.ellipse(fx, 1722, 46, 64, 0, 0, Math.PI * 2); g.stroke();
@@ -407,12 +407,12 @@
     const pel = g.createRadialGradient(400, 840, 10, 400, 850, 170); pel.addColorStop(0, skin(t, 1.04)); pel.addColorStop(.8, skin(t, .9)); pel.addColorStop(1, skin(t, .55));
     g.fillStyle = pel; g.beginPath(); g.ellipse(400, 850, woman ? 160 : 148, 100, 0, 0, Math.PI * 2); g.fill();
     const torsoPts = woman ? [[0, 200, 150], [100, 200, 142], [240, 200, 118], [330, 200, 98], [440, 200, 140], [560, 200, 156]]
-      : [[0, 200, 180], [100, 200, 172], [240, 200, 148], [330, 200, 128], [440, 200, 142], [560, 200, 150]];
+      : [[0, 200, 192], [100, 200, 188], [240, 200, 170], [330, 200, 154], [440, 200, 158], [560, 200, 158]];
     const torso = limbCanvas(t, torsoPts, 400, 580, 0, { blobs: [{ x: 200, y: 20, rx: 120, ry: 40, a: .25, t: 'sh' }, { x: 130, y: 200, rx: 40, ry: 200, a: .12, t: 'hi' }] });
     g.drawImage(torso, 200, 320);
     const torsoF = profile(torsoPts.map(p => [p[0] + 320, p[1] + 200, p[2]]));      // absolute y, centre 400
     for (const s of [-1, 1]) {
-      const sx = 400 + s * (woman ? 150 : 176), sg2 = g.createRadialGradient(sx - s * 14, 352, 6, sx, 366, 70);
+      const sx = 400 + s * (woman ? 150 : 192), sg2 = g.createRadialGradient(sx - s * 14, 352, 6, sx, 366, 70);
       sg2.addColorStop(0, skin(t, 1.08)); sg2.addColorStop(.7, skin(t, .92)); sg2.addColorStop(1, skin(t, .6));
       g.fillStyle = sg2; g.beginPath(); g.ellipse(sx, 368, 66, 58, 0, 0, Math.PI * 2); g.fill();
     }
@@ -420,7 +420,8 @@
     for (const s of [-1, 1]) {
       const arm = limbCanvas(t, [[0, 80, 72 * kw + 6], [90, 80, 66 * kw + 4], [330, 80, 50 * kw + 2], [470, 80, 54 * kw], [640, 80, 34 * kw + 2], [790, 80, 30 * kw + 2]], 160, 800, 0, {
         blobs: [{ x: 56, y: 130, rx: 30, ry: 110, a: .2, t: 'hi' }, { x: 108, y: 160, rx: 26, ry: 100, a: .18, t: 'sh' }, { x: 60, y: 460, rx: 22, ry: 90, a: .12, t: 'hi' }] });
-      g.save(); g.translate(400 + s * (woman ? 156 : 180), 350); g.rotate(-s * 11 * Math.PI / 180); g.drawImage(arm, -80, -10);
+      g.save(); g.translate(400 + s * (woman ? 156 : 196), 350); g.rotate(-s * 11 * Math.PI / 180); g.drawImage(arm, -80, -10);
+      if (!woman) { const sl = g.createLinearGradient(-86, 0, 86, 0); sl.addColorStop(0, skin(tank, .62)); sl.addColorStop(.4, skin(tank, 1.1)); sl.addColorStop(1, skin(tank, .6)); g.fillStyle = sl; g.beginPath(); g.roundRect(-86, -34, 172, 200, [34, 34, 12, 12]); g.fill(); g.strokeStyle = 'rgba(20,30,50,.35)'; g.lineWidth = 3; g.stroke(); }
       g.translate(0, -10); // hand: palm, four fingers drawn as one soft shape, and a thumb
       const hg = g.createLinearGradient(-30, 0, 30, 0); hg.addColorStop(0, skin(t, .7)); hg.addColorStop(.4, skin(t, 1.08)); hg.addColorStop(1, skin(t, .72));
       g.fillStyle = hg; g.beginPath(); g.ellipse(0, 800, 32, 56, 0, 0, Math.PI * 2); g.fill();
@@ -429,26 +430,33 @@
       g.restore();
     }
     // --- neck
-    const neck = limbCanvas(t, [[0, 60, 44 * (woman ? .9 : 1)], [110, 60, 48 * (woman ? .9 : 1)]], 120, 130, 0, { blobs: [{ x: 60, y: 6, rx: 70, ry: 30, a: .4, t: 'sh' }] });
+    const neck = limbCanvas(t, [[0, 60, 44 * (woman ? .9 : 1.3)], [110, 60, 48 * (woman ? .9 : 1.3)]], 120, 130, 0, { blobs: [{ x: 60, y: 6, rx: 70, ry: 30, a: .4, t: 'sh' }] });
     g.drawImage(neck, 340, 236);
-    // --- tank top
-    const hwTop = woman ? 148 : 176, hem = woman ? 700 : 756, fab = (f, a) => skin(tank, f, a);
-    const tg = g.createLinearGradient(250, 0, 550, 0); tg.addColorStop(0, fab(.7)); tg.addColorStop(.35, fab(1.1)); tg.addColorStop(.7, fab(.95)); tg.addColorStop(1, fab(.6));
+    // --- tank top (woman) or crew-neck T-shirt with sleeves (man)
+    const hwTop = woman ? 148 : 196, hem = woman ? 700 : 772, fab = (f, al) => skin(tank, f, al);
+    const tg = g.createLinearGradient(230, 0, 570, 0); tg.addColorStop(0, fab(.7)); tg.addColorStop(.35, fab(1.1)); tg.addColorStop(.7, fab(.95)); tg.addColorStop(1, fab(.6));
     g.fillStyle = tg; g.beginPath();
-    g.moveTo(400 - hwTop + 22, 336); g.lineTo(400 - hwTop + 70, 336);
-    g.quadraticCurveTo(400 - (back ? 40 : 60), back ? 400 : 430, 400, back ? 408 : 452);
-    g.quadraticCurveTo(400 + (back ? 40 : 60), back ? 400 : 430, 400 + hwTop - 70, 336); g.lineTo(400 + hwTop - 22, 336);
-    for (let y = 340; y <= hem; y += 10) { const s = torsoF(y); g.lineTo(400 + s.hw + 3, y); }
-    g.quadraticCurveTo(400, hem + 16, 400 - torsoF(hem).hw - 3, hem);
-    for (let y = hem; y >= 340; y -= 10) { const s = torsoF(y); g.lineTo(400 - s.hw - 3, y); }
+    if (woman) {
+      g.moveTo(400 - hwTop + 22, 336); g.lineTo(400 - hwTop + 70, 336);
+      g.quadraticCurveTo(400 - (back ? 40 : 60), back ? 400 : 430, 400, back ? 408 : 452);
+      g.quadraticCurveTo(400 + (back ? 40 : 60), back ? 400 : 430, 400 + hwTop - 70, 336); g.lineTo(400 + hwTop - 22, 336);
+      for (let y = 340; y <= hem; y += 10) { const s = torsoF(y); g.lineTo(400 + s.hw + 3, y); }
+      g.quadraticCurveTo(400, hem + 16, 400 - torsoF(hem).hw - 3, hem);
+      for (let y = hem; y >= 340; y -= 10) { const s = torsoF(y); g.lineTo(400 - s.hw - 3, y); }
+    } else {
+      g.moveTo(400 - hwTop, 344); g.quadraticCurveTo(400 - 70, 326, 400 - 40, 338); g.quadraticCurveTo(400, back ? 354 : 384, 400 + 40, 338); g.quadraticCurveTo(400 + 70, 326, 400 + hwTop, 344);
+      for (let y = 348; y <= hem; y += 10) { const s = torsoF(y); g.lineTo(400 + s.hw + 4, y); }
+      g.quadraticCurveTo(400, hem + 14, 400 - torsoF(hem).hw - 4, hem);
+      for (let y = hem; y >= 348; y -= 10) { const s = torsoF(y); g.lineTo(400 - s.hw - 4, y); }
+    }
     g.closePath(); g.fill();
     g.save(); g.clip(); blobs(g, [{ x: 330, y: 520, rx: 40, ry: 120, a: .18, t: 'hi' }, { x: 470, y: 560, rx: 50, ry: 110, a: .18, t: 'sh' }, { x: 400, y: hem - 10, rx: 160, ry: 24, a: .22, t: 'sh' }]); g.restore();
-    g.strokeStyle = 'rgba(20,50,60,.3)'; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = 'rgba(20,40,55,.32)'; g.lineWidth = 3; g.stroke();
     // --- shorts
     const sg3 = g.createRadialGradient(400, 820, 20, 400, 850, 190); sg3.addColorStop(0, skin(shortsC, 1.12)); sg3.addColorStop(1, skin(shortsC, .62));
     g.fillStyle = sg3; g.beginPath(); g.ellipse(400, 826, woman ? 164 : 154, 70, 0, 0, Math.PI * 2); g.fill();
     for (const s of [-1, 1]) {
-      const len = woman ? 240 : 330, cl = limbCanvas(shortsC, [[0, 120, 108 * kw + 18], [len * .5, 118, 104 * kw + 14], [len, 116, 98 * kw + 12]], 240, len, 0, {
+      const len = woman ? 240 : 420, cl = limbCanvas(shortsC, [[0, 120, 108 * kw + 18], [len * .5, 118, 104 * kw + 14], [len, 116, 98 * kw + 12]], 240, len, 0, {
         blobs: [{ x: 90, y: len * .45, rx: 36, ry: len * .5, a: .18, t: 'hi' }, { x: 120, y: len - 6, rx: 110, ry: 14, a: .3, t: 'sh' }] });
       g.drawImage(cl, 400 + s * legX - 120, 800);
     }
@@ -456,7 +464,11 @@
     // --- head, face, hair
     const rx = woman ? 70 : 76, ry = 94;
     const hd = g.createRadialGradient(378, 128, 10, 400, 150, 110); hd.addColorStop(0, skin(t, 1.12)); hd.addColorStop(.7, skin(t, .98)); hd.addColorStop(1, skin(t, .66));
-    g.fillStyle = hd; g.beginPath(); g.ellipse(400, 150, rx, ry, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = hd; g.beginPath();
+    if (woman) g.ellipse(400, 150, rx, ry, 0, 0, Math.PI * 2);
+    else { g.moveTo(400 - rx, 140); g.bezierCurveTo(400 - rx, 40, 400 + rx, 40, 400 + rx, 140); g.lineTo(400 + rx - 4, 196); g.quadraticCurveTo(400 + rx - 12, 244, 430, 248); g.lineTo(370, 248); g.quadraticCurveTo(400 - rx + 12, 244, 400 - rx + 4, 196); g.closePath(); }
+    g.fill();
+    if (!woman && !back) { const st = g.createRadialGradient(400, 214, 6, 400, 214, 66); st.addColorStop(0, 'rgba(46,32,26,.32)'); st.addColorStop(1, 'rgba(46,32,26,0)'); g.fillStyle = st; g.beginPath(); g.ellipse(400, 214, 62, 44, 0, 0, Math.PI * 2); g.fill(); }
     for (const s of [-1, 1]) { g.fillStyle = skin(t, .9); g.beginPath(); g.ellipse(400 + s * (rx - 2), 156, 11, 20, 0, 0, Math.PI * 2); g.fill(); }
     const hairG = g.createLinearGradient(330, 50, 470, 200); hairG.addColorStop(0, skin(hairC, 1.25)); hairG.addColorStop(1, skin(hairC, .7));
     g.fillStyle = hairG;
@@ -469,6 +481,7 @@
       if (woman) { g.bezierCurveTo(400 + rx - 4, 150, 400 + 30, 100, 400 - 24, 104); g.bezierCurveTo(400 - 52, 112, 400 - rx + 4, 150, 400 - rx - 8, 190); }
       else { g.bezierCurveTo(400 + rx + 2, 118, 400 + 40, 100, 400, 106); g.bezierCurveTo(400 - 40, 100, 400 - rx - 2, 118, 400 - rx - 8, 190); }
       g.closePath(); g.fill();
+      if (!woman) { g.fillStyle = skin(hairC, .8); for (const s of [-1, 1]) g.fillRect(400 + s * (rx - 8) - 6, 150, 12, 46); }
       // eyes
       for (const s of [-1, 1]) {
         const ex = 400 + s * 28, ey = 152;
@@ -477,11 +490,11 @@
         g.fillStyle = '#14100e'; g.beginPath(); g.arc(ex, ey, 3.4, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#fff'; g.beginPath(); g.arc(ex - 2.5, ey - 2.5, 1.8, 0, Math.PI * 2); g.fill();
         g.strokeStyle = 'rgba(40,24,16,.7)'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(ex, ey, 15, 8, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
-        g.strokeStyle = skin(hairC, .9); g.lineWidth = woman ? 4 : 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(ex - 14, ey - 16 + (s > 0 ? 0 : 0)); g.quadraticCurveTo(ex, ey - 24, ex + 15, ey - 14); g.stroke();
+        g.strokeStyle = skin(hairC, .9); g.lineWidth = woman ? 4 : 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(ex - 14, ey - 16 + (s > 0 ? 0 : 0)); g.quadraticCurveTo(ex, ey - 24, ex + 15, ey - 14); g.stroke();
       }
       g.strokeStyle = 'rgba(120,60,44,.4)'; g.lineWidth = 3; g.beginPath(); g.moveTo(400, 162); g.quadraticCurveTo(394, 186, 404, 190); g.stroke();
       g.strokeStyle = woman ? 'rgba(190,70,80,.95)' : 'rgba(150,70,66,.9)'; g.lineWidth = woman ? 5 : 4; g.beginPath(); g.moveTo(380, 210); g.quadraticCurveTo(400, 224, 420, 210); g.stroke();
-      for (const s of [-1, 1]) { const bl = g.createRadialGradient(400 + s * 42, 190, 2, 400 + s * 42, 190, 20); bl.addColorStop(0, 'rgba(220,100,100,.28)'); bl.addColorStop(1, 'rgba(220,100,100,0)'); g.fillStyle = bl; g.fillRect(400 + s * 42 - 22, 168, 44, 44); }
+      if (woman) for (const s of [-1, 1]) { const bl = g.createRadialGradient(400 + s * 42, 190, 2, 400 + s * 42, 190, 20); bl.addColorStop(0, 'rgba(220,100,100,.28)'); bl.addColorStop(1, 'rgba(220,100,100,0)'); g.fillStyle = bl; g.fillRect(400 + s * 42 - 22, 168, 44, 44); }
     }
     return c;
   }
