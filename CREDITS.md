@@ -14,3 +14,7 @@ The realistic tattoo sketches in `assets/art/` are made from scans of historical
 The other sketches (fine-line ones, compass, anchor and so on) and all body figures are original drawings made in code for this prototype.
 
 Public-domain and CC0 works do not require credit; it is given here as good practice. License status was read from the Wikimedia Commons file pages and is not legal advice.
+
+## Man model photo
+
+`assets/body/man-model.webp` (413 x 413 px) is the front view of the man in the studio. It was supplied by the group, which stated that it checked the photo and approved it for use in this prototype. **The source and license are not recorded yet: the group must add them here, and replace the photo if rights turn out to be a problem.** The woman and the back view of the man are original drawings made in code.

@@ -383,7 +383,7 @@
     const t = rgbOf(toneHex), woman = gender === 'woman', back = view === 'back';
     const c = mk(800, FIG_H), g = c.getContext('2d');
     const kw = woman ? .86 : 1.12;
-    const tank = woman ? [47, 150, 160] : [58, 78, 128], shortsC = woman ? [52, 60, 98] : [142, 124, 92];
+    const tank = woman ? [47, 150, 160] : [24, 92, 206], shortsC = woman ? [52, 60, 98] : [128, 168, 214];
     const hairC = woman ? [92, 56, 36] : [44, 33, 26];
     const legX = woman ? 84 : 78;
     // --- long hair behind the shoulders (woman)
@@ -398,7 +398,7 @@
       g.save(); g.translate(400 + s * legX - 120, 800); g.drawImage(leg, 0, 0); g.restore();
       // sneaker
       const fx = 400 + s * (woman ? 80 : 74) + s * 6;
-      const sg = g.createLinearGradient(fx - 50, 1680, fx + 50, 1780); sg.addColorStop(0, woman ? '#ffffff' : '#69707e'); sg.addColorStop(1, woman ? '#c9ccd4' : '#2c2f3a');
+      const sg = g.createLinearGradient(fx - 50, 1680, fx + 50, 1780); sg.addColorStop(0, '#ffffff'); sg.addColorStop(1, '#c9ccd4');
       g.fillStyle = sg; g.beginPath(); g.ellipse(fx, 1722, 46, 64, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#2e3140'; g.beginPath(); g.ellipse(fx, 1768, 48, 18, 0, 0, Math.PI); g.fill();
       g.strokeStyle = 'rgba(40,44,60,.35)'; g.lineWidth = 3; g.beginPath(); g.ellipse(fx, 1722, 46, 64, 0, 0, Math.PI * 2); g.stroke();
@@ -456,7 +456,7 @@
     const sg3 = g.createRadialGradient(400, 820, 20, 400, 850, 190); sg3.addColorStop(0, skin(shortsC, 1.12)); sg3.addColorStop(1, skin(shortsC, .62));
     g.fillStyle = sg3; g.beginPath(); g.ellipse(400, 826, woman ? 164 : 154, 70, 0, 0, Math.PI * 2); g.fill();
     for (const s of [-1, 1]) {
-      const len = woman ? 240 : 420, cl = limbCanvas(shortsC, [[0, 120, 108 * kw + 18], [len * .5, 118, 104 * kw + 14], [len, 116, 98 * kw + 12]], 240, len, 0, {
+      const len = woman ? 240 : 840, cl = limbCanvas(shortsC, woman ? [[0, 120, 108 * kw + 18], [len * .5, 118, 104 * kw + 14], [len, 116, 98 * kw + 12]] : [[0, 120, 108 * kw + 16], [200, 118, 100 * kw + 14], [430, 112, 62 * kw + 12], [620, 114, 70 * kw + 10], [840, 112, 44 * kw + 10]], 240, len, 0, {
         blobs: [{ x: 90, y: len * .45, rx: 36, ry: len * .5, a: .18, t: 'hi' }, { x: 120, y: len - 6, rx: 110, ry: 14, a: .3, t: 'sh' }] });
       g.drawImage(cl, 400 + s * legX - 120, 800);
     }
@@ -498,8 +498,49 @@
     }
     return c;
   }
+
+  /* ---------- the man's front view is a real photo supplied and approved by the group (see CREDITS.md) ---------- */
+  // crop = [x, y, w, h] in photo pixels; areas = click windows in photo pixels (4:5); skin = a patch of bare forearm to sample
+  const MAN = { src: 'assets/body/man-model.webp', crop: [234, 15, 179, 380],
+    areas: { neck: [311, 60, 48, 60], shoulder: [259, 68, 64, 80], chest: [302, 85, 80, 100], ribs: [347, 130, 56, 70], upperarm: [276, 112, 40, 52],
+      forearm: [238, 104, 48, 62], hand: [226, 86, 34, 36], thigh: [295, 200, 80, 100], calf: [288, 280, 64, 80], ankle: [294, 322, 48, 60] },
+    skin: [266, 132, 8, 8] };
+  let manImg = null, manTone;
+  function manPhoto() {
+    if (!manImg) { manImg = new Image(); manImg.onload = () => { manImg.ok = true; manTone = undefined; readyFns.forEach(f => f()); }; manImg.src = MAN.src; }
+    return manImg.ok ? manImg : null;
+  }
+  function photoMode(gender, view) { return gender === 'man' && view === 'front' && !!manPhoto(); }
+  function photoMap() { const s = H / MAN.crop[3]; return { s, ox: (W - MAN.crop[2] * s) / 2 }; }
+  function manSkin() { // average colour of a bare-skin patch of the model, so zoomed skin matches him
+    const img = manPhoto(); if (!img) return null; if (manTone) return manTone;
+    const [x, y, w, h] = MAN.skin, c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, x, y, w, h, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data; let r = 0, gr = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; n++; }
+    const hex = v => ('0' + Math.round(v / n).toString(16)).slice(-2); manTone = '#' + hex(r) + hex(gr) + hex(b); return manTone;
+  }
+  function hitAreaAt(gender, view, x, y) { // x, y in stage coordinates (800 x 1000)
+    if (photoMode(gender, view)) {
+      const { s, ox } = photoMap(), px = (x - ox) / s + MAN.crop[0], py = y / s + MAN.crop[1];
+      let best = null, bestA = 1e9; for (const [k, [ax, ay, aw, ah]] of Object.entries(MAN.areas)) if (px >= ax && px <= ax + aw && py >= ay && py <= ay + ah && aw * ah < bestA) { best = k; bestA = aw * ah; }
+      return best;
+    }
+    const sc = H / FIG_H, ox = (W - 800 * sc) / 2; return hitArea(view, (x - ox) / sc, y / sc);
+  }
+  function drawPhotoFigure(g, hover) {
+    const img = manPhoto(), { s, ox } = photoMap(), [cx, cy, cw, ch] = MAN.crop;
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3a3431'); bg.addColorStop(1, '#1d1a18'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(img, cx, cy, cw, ch, ox, 0, cw * s, H); g.restore();
+    g.font = '700 26px Heebo, Arial, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.lineWidth = 3;
+    for (const [k, [ax, ay, aw, ah]] of Object.entries(MAN.areas)) {
+      const x = ox + (ax - cx) * s, y = (ay - cy) * s, w = aw * s, h = ah * s, on = k === hover;
+      g.fillStyle = on ? 'rgba(155,28,36,.30)' : 'rgba(255,255,255,.0)'; g.strokeStyle = on ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.28)';
+      g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill(); g.stroke();
+      if (on) { g.fillStyle = 'rgba(20,18,16,.82)'; g.fillRect(x + w / 2 - 62, y + h / 2 - 22, 124, 40); g.fillStyle = '#fff'; g.fillText(AREAS[k].label, x + w / 2, y + h / 2 + 8); }
+    }
+  }
   function man(g) { return g === 'man'; }
   function drawFigure(g, gender, view, toneHex, hover) {
+    if (photoMode(gender, view)) { drawPhotoFigure(g, hover); return {}; }
     const layer = drawFigureLayer(gender, view, toneHex), sc = H / FIG_H, ox = (W - 800 * sc) / 2;
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3a3431'); bg.addColorStop(1, '#1d1a18'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.save(); g.translate(ox, 0); g.scale(sc, sc);
@@ -570,5 +611,5 @@
     g.putImageData(im, 0, 0); return c;
   }
 
-  window.TatooaArt = { BODIES, SKETCHES: SK, drawBody, renderSketch, drawFigure, hitArea, AREAS, areasFor, onReady: fn => readyFns.push(fn), W, H };
+  window.TatooaArt = { BODIES, SKETCHES: SK, drawBody, renderSketch, drawFigure, hitArea, AREAS, areasFor, onReady: fn => readyFns.push(fn), hitAreaAt, manSkin, photoMode, W, H };
 })();

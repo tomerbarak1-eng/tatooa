@@ -136,9 +136,11 @@
   /* ================= DRAWING ================= */
   const bodyCache = new Map();
   function builtinBody(kind, toneIdx) {
-    const key = kind + '|' + toneIdx + '|' + S.gender;
+    // For the man, the skin tone comes from the photo model so the zoomed skin matches him.
+    const hex = (S.gender === 'man' && TatooaArt.manSkin()) || TONES[toneIdx].hex;
+    const key = kind + '|' + hex + '|' + S.gender;
     if (bodyCache.has(key)) return bodyCache.get(key);
-    const c = mkCanvas(W, H); TatooaArt.drawBody(c.getContext('2d'), kind, TONES[toneIdx].hex, S.gender);
+    const c = mkCanvas(W, H); TatooaArt.drawBody(c.getContext('2d'), kind, hex, S.gender);
     bodyCache.set(key, c); return c;
   }
 
@@ -178,7 +180,7 @@
   function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null } = {}) {
     const st = state;
     // Full-body view: the person picks an area by clicking it, then we zoom in (S.zoom = true)
-    if (st === S && !body && S.bodySrc === 'builtin' && !S.zoom) { TatooaArt.drawFigure(g, S.gender, S.view, TONES[S.tone].hex, S.hover); return; }
+    if (st === S && !body && S.bodySrc === 'builtin' && !S.zoom) { TatooaArt.drawFigure(g, S.gender, S.view, (S.gender === 'man' && TatooaArt.manSkin()) || TONES[S.tone].hex, S.hover); return; }
     g.save();
     g.clearRect(0, 0, w, h); g.fillStyle = '#1d1a18'; g.fillRect(0, 0, w, h);
     drawCover(g, body || currentBody(), w, h);
@@ -238,7 +240,7 @@
     $('.stage-hint').textContent = ov ? 'לחצו על אזור בגוף כדי להתקרב אליו ולמקם קעקוע' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
     $('#toneChips').innerHTML = TONES.map((t, i) =>
       `<button type="button" class="chip swatch" style="background:${t.hex}" aria-pressed="${S.tone === i}" aria-label="גוון ${t.name}" title="${t.name}" data-tone="${i}"></button>`).join('');
-    $('#toneWrap').hidden = S.bodySrc === 'upload';
+    $('#toneWrap').hidden = S.bodySrc === 'upload' || (S.gender === 'man' && !!TatooaArt.manSkin());   // the photo model has one fixed skin tone
     $('#coverUp').checked = S.coverUp;
     $('#coverHint').hidden = false;
     $('#coverHint').textContent = S.coverUp
@@ -341,7 +343,7 @@
       else gs = null;
     };
     const overview = () => S.bodySrc === 'builtin' && !S.zoom;
-    const areaAt = e => { const p = pt(e), sc = H / 1800, ox = (W - 800 * sc) / 2; return TatooaArt.hitArea(S.view, (p.x - ox) / sc, p.y / sc); };
+    const areaAt = e => { const p = pt(e); return TatooaArt.hitAreaAt(S.gender, S.view, p.x, p.y); };
     stage.addEventListener('pointermove', e => { if (!overview()) return; const k = areaAt(e); if (k !== S.hover) { S.hover = k; stage.style.cursor = k ? 'pointer' : 'default'; draw(); } });
     stage.addEventListener('pointerdown', e => {
       if (overview()) { const k = areaAt(e); if (k) openArea(k); e.preventDefault(); return; }
@@ -768,7 +770,8 @@
     compose(c.getContext('2d'), W, H, { watermark: false, body, sketch: sk, state: { x: .5, y: .4, scale: .4, rot: -6, opacity: .95 } });
   }
   // The plate scans load after the page; redraw the sketch list, the hero and the studio when each arrives.
-  TatooaArt.onReady(() => { sketchCache.clear(); renderSketchGrid(); drawHero(); draw(); });
+  TatooaArt.onReady(() => { sketchCache.clear(); bodyCache.clear(); renderStudioControls(); drawHero(); draw(); });
+  TatooaArt.manSkin();   // start loading the photo model right away
   initSound();
   initStudio(); initPrice(); initArtists(); initRequest(); initArtist();
   renderStudioControls();
