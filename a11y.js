@@ -38,8 +38,10 @@
   btn.type = 'button';
   btn.setAttribute('aria-expanded', 'false');
   btn.setAttribute('aria-controls', 'a11yPanel');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="4.5" r="2.3" fill="currentColor"/><path d="M4 8.5h16M12 8.5v5.5m0 0-3.5 6.5M12 14l3.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  btn.append(el('span', '', 'נגישות'));
+  // Round icon-only button, taken from Shiri's design (PR #6). The name comes from aria-label and title.
+  btn.setAttribute('aria-label', 'תפריט נגישות');
+  btn.title = 'תפריט נגישות';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><circle cx="12" cy="4.2" r="2.2" fill="currentColor"/><path d="M4 8.5h16M12 8.5v5.5m0 0-3.5 6.5M12 14l3.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const panel = el('div', 'a11y-panel');
   panel.id = 'a11yPanel';

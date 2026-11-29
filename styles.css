@@ -422,9 +422,11 @@ mark{background:#ffe9a6;color:#111;padding:1px 6px}
 
 /* toolbar */
 .a11y{position:fixed;bottom:18px;inset-inline-end:16px;z-index:55;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:10px;max-width:min(340px,calc(100vw - 32px))}
-.a11y-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;cursor:pointer;min-height:46px;padding:8px 18px;background:var(--ink);color:#fff;border:2px solid #fff;border-radius:var(--radius);box-shadow:var(--shadow)}
-.a11y-btn:hover{background:var(--accent)}
-.a11y-btn svg{width:22px;height:22px;flex:none}
+/* button design from Shiri's PR #6: round, icon only, accent background, light ring */
+.a11y-btn{width:52px;height:52px;display:grid;place-items:center;padding:0;border:2px solid var(--card);border-radius:50%;background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:var(--shadow)}
+.a11y-btn:hover{background:var(--accent-2)}
+.a11y-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 6px var(--card)}
+.a11y-btn svg{width:26px;height:26px;flex:none}
 .a11y-panel{background:var(--card);color:var(--ink);border:1px solid var(--ink);border-top:4px solid var(--accent);padding:14px 16px;box-shadow:var(--shadow);width:100%;max-height:min(70vh,560px);overflow:auto}
 .a11y-panel h2{font-size:1.15rem;margin:0 0 8px}
 .a11y-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
