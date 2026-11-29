@@ -510,9 +510,9 @@
       el.innerHTML = `
         ${i < 3 ? `<span class="rank">התאמה #${i + 1}</span>` : ''}
         <div class="artist-top"><div class="avatar" aria-hidden="true">${esc(a.name[0])}</div>
-          <div><h3>${esc(a.name)} · ${esc(a.studio)}</h3><p class="meta">${esc(a.city)} · ★ ${a.rating} (${a.reviews} ביקורות)</p></div></div>
+          <div><h2>${esc(a.name)} · ${esc(a.studio)}</h2><p class="meta">${esc(a.city)} · ★ ${a.rating} (${a.reviews} ביקורות)</p></div></div>
         <div class="tags">${tags}</div>
-        <div class="portfolio" aria-label="תיק עבודות לדוגמה"></div>
+        <div class="portfolio" role="group" aria-label="תיק עבודות לדוגמה"></div>
         <div class="quote"><span>הצעה משוערת ${fitTag}</span><b>${fmt(r.q)}</b></div>
         <button type="button" class="btn primary" data-pick="${a.id}">שליחת בקשה להצעת מחיר</button>`;
       const pf = el.querySelector('.portfolio');
@@ -642,7 +642,7 @@
     return `<article class="card lead">
       <div class="sim"><img src="${l.sim}" alt="הדמיית הלקוח/ה עם סימן מים"></div>
       <div>
-        <h3>${esc(l.client.name)} <span class="status ${l.status}">${STATUS[l.status]}</span></h3>
+        <h2>${esc(l.client.name)} <span class="status ${l.status}">${STATUS[l.status]}</span></h2>
         <p class="fine">${date}${$('#artistSelect').value === 'all' ? ' · אל ' + esc(a.name) : ''}</p>
         <dl>
           <dt>סגנון</dt><dd>${STYLES[d.style]}${d.color === 'color' ? ' · צבעוני' : ''}${d.coverUp ? ' · <b>Cover-Up</b>' : ''}</dd>
@@ -733,7 +733,9 @@
     const paint = () => {
       btn.setAttribute('aria-pressed', String(Sound.muted));
       btn.textContent = Sound.muted ? '🔇' : '🔔';
-      btn.title = btn.ariaLabel = Sound.muted ? 'הפעלת צלילים' : 'השתקת צלילים';
+      // A fixed name plus aria-pressed (pressed = muted); a name that also flips would be announced twice over.
+      btn.title = 'השתקת צלילים';
+      btn.setAttribute('aria-label', 'השתקת צלילים');
     };
     btn.addEventListener('click', () => { Sound.setMuted(!Sound.muted); paint(); if (!Sound.muted) Sound.chime(); });
     paint();
@@ -743,6 +745,7 @@
 
   /* ================= ROUTER ================= */
   const FLOW = ['studio', 'price', 'artists', 'request'];
+  const BASE_TITLE = document.title;
   let currentScreen = null;
   function route() {
     let name = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'home';
@@ -765,6 +768,9 @@
     $('#stepper').hidden = idx < 0;
     $$('#stepper li').forEach((li, i) => { li.classList.toggle('current', i === idx); li.classList.toggle('done', idx > -1 && i < idx); });
     if (currentScreen !== null) { window.scrollTo(0, 0); $(`[data-screen="${name}"] h1`)?.focus({ preventScroll: true }); }
+    // Each screen gets its own page title (WCAG 2.4.2), since this is a single page.
+    const heading = $(`[data-screen="${name}"] h1`);
+    document.title = name === 'home' || !heading ? BASE_TITLE : heading.textContent.trim() + ' – TATOOA';
     currentScreen = name;
   }
 

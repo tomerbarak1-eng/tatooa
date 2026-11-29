@@ -51,6 +51,7 @@ There is no build step, package manager, linter or test suite. Open `index.html`
 - `README.md`: a short Hebrew description for the team.
 - `PRD.md`: the group's full product spec, in English.
 - `server.js`, `voice.js`, `voice-local.js`, `package.json`, `.env.example`: the voice agent (branch `feature/voice-agent`, see below).
+- `a11y.js`: the accessibility toolbar (see "Accessibility" below).
 
 ## Branches
 
@@ -102,6 +103,16 @@ The root app now follows the team's newer UX/UI screens (7 PNGs, kept outside th
 - **Copy:** the design mock-ups contain made-up claims (years of experience, precision in mm, ISO sterility standards, a named founder). They were **not** copied. Facts on the pages come from `PRD.md` (15% deposit, 85% in the studio, 3-5 artists, free simulation). Keep it that way.
 - **Gotchas:** `.card.done` (not `.done`) is the confirmation card, because the stepper also gets a `done` class. The router focuses each screen's `h1` (`tabindex="-1"`), so its outline is hidden.
 - **Not built from the design:** the 3D / anatomical studio, "calibration engine" panels, match-percentage rings and AR/LiDAR widgets. They map to features that are "coming soon" in the PRD.
+
+## Accessibility (branch `feature/accessibility`)
+
+Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol-Zchut page the group used says the standard applies to sites that serve the public in Israel, requires an accessibility statement, and does **not** state the conformance level or mention toolbars, so don't claim full conformance or that the toolbar alone makes the site accessible.
+
+- **In the markup:** skip link to `main` (`tabindex="-1"`), landmarks (`header`, `nav`, `main`, `aside` banner, `footer`; the stepper is a `nav`), one `h1` per screen and no skipped heading levels (artist and lead cards are `h2`), `lang="en"` on Latin-only labels, no text under 12px, a per-screen `document.title` set in `route()`, and visible focus rings (white halo on dark surfaces).
+- **Labels:** a `<label>` binds to the **first labelable descendant**, and `<output>` is labelable, so the studio sliders use `for=` explicitly. Keep that if you add an `<output>` inside a label.
+- **`a11y.js`:** a self-contained toolbar ("נגישות", bottom end of the page): text size 100/115/130/150% (`--a11y-scale` on `<html>`, so use `rem`, never `px`, for text), high contrast, underlined links, readable font, stop animations, stronger focus. It sets `a11y-*` classes on `<html>`, remembers choices in `localStorage` (`tatooa.a11y.v1`), and turns "stop animations" on by default when the OS asks for reduced motion. The styles are the last block of `styles.css`. When you add a coloured surface, add a matching `html.a11y-hc` override.
+- **Statement:** `#/accessibility` (linked from the footer, the toolbar and voice navigation). The coordinator name, phone and email are **placeholders (`<mark>`) on purpose**: fill them with the group's real details before publishing, never invent them.
+- **Checked:** a custom script for contrast, headings, landmarks, names, language and font size on every screen in normal, high-contrast and 150% text modes, plus overflow at 320px. A first axe-core run (before the fixes) found landmark, heading-order and ARIA issues. **Not done:** a human screen-reader test (NVDA/VoiceOver/TalkBack), an external accessibility audit, or an axe re-run after the fixes.
 
 ## Older redesign (Stitch dark UI), superseded by the Atelier design
 
