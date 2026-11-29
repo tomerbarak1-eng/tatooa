@@ -14,7 +14,7 @@
 <a class="skip" href="#main">דילוג לתוכן</a>
 
 <header class="topbar">
-  <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small>Tattoo simulation atelier</small></a>
+  <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small lang="en">Tattoo simulation atelier</small></a>
   <nav aria-label="ניווט ראשי">
     <a href="#/home" data-nav="home">בית</a>
     <a href="#/studio" data-nav="studio">סטודיו הדמיה</a>
@@ -57,17 +57,17 @@
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-frame">
           <canvas id="heroCanvas" width="800" height="1000"></canvas>
-          <div class="hero-cap"><span>Live simulation</span><i>● Demo</i></div>
+          <div class="hero-cap"><span lang="en">Live simulation</span><i>● Demo</i></div>
         </div>
       </div>
     </div>
 
     <h2 class="section-title">מסע היצירה בארבעה שלבים</h2>
     <ol class="flow">
-      <li><span class="num">01</span><span class="tag-line">Body &amp; area</span><h3>אזור הגוף</h3><p>מעלים תמונה של האמה, הכתף או כל אזור אחר, או בוחרים אזור מוכן.</p><a href="#/studio">לסטודיו ←</a></li>
-      <li><span class="num">02</span><span class="tag-line">Sketch &amp; style</span><h3>סקיצה וסגנון</h3><p>בוחרים סקיצה מובנית או מעלים אחת משלכם, ומגדירים סגנון: דק, בלאקוורק, ריאליזם ועוד.</p><a href="#/studio">לסטודיו ←</a></li>
-      <li><span class="num">03</span><span class="tag-line">Simulation</span><h3>הדמיה על העור</h3><p>גוררים, מגדילים, מסובבים ומשנים שקיפות עד שזה יושב בדיוק. אפשר גם לבדוק כיסוי של קעקוע ישן.</p><a href="#/cover">לכיסוי קעקוע ←</a></li>
-      <li><span class="num">04</span><span class="tag-line">Price &amp; matching</span><h3>מחיר והתאמה</h3><p>מקבלים טווח מחיר, ושולחים בקשה מוכנה לאמנים שמתאימים לסגנון ולתקציב.</p><a href="#/price">להערכת מחיר ←</a></li>
+      <li><span class="num">01</span><span class="tag-line" lang="en">Body &amp; area</span><h3>אזור הגוף</h3><p>מעלים תמונה של האמה, הכתף או כל אזור אחר, או בוחרים אזור מוכן.</p><a href="#/studio">לסטודיו ←</a></li>
+      <li><span class="num">02</span><span class="tag-line" lang="en">Sketch &amp; style</span><h3>סקיצה וסגנון</h3><p>בוחרים סקיצה מובנית או מעלים אחת משלכם, ומגדירים סגנון: דק, בלאקוורק, ריאליזם ועוד.</p><a href="#/studio">לסטודיו ←</a></li>
+      <li><span class="num">03</span><span class="tag-line" lang="en">Simulation</span><h3>הדמיה על העור</h3><p>גוררים, מגדילים, מסובבים ומשנים שקיפות עד שזה יושב בדיוק. אפשר גם לבדוק כיסוי של קעקוע ישן.</p><a href="#/cover">לכיסוי קעקוע ←</a></li>
+      <li><span class="num">04</span><span class="tag-line" lang="en">Price &amp; matching</span><h3>מחיר והתאמה</h3><p>מקבלים טווח מחיר, ושולחים בקשה מוכנה לאמנים שמתאימים לסגנון ולתקציב.</p><a href="#/price">להערכת מחיר ←</a></li>
     </ol>
     <div class="callout">
       <p>מוכנים לראות את ההדמיה על הגוף שלכם?</p>
@@ -106,15 +106,15 @@
 
   <section class="screen" data-screen="studio" aria-labelledby="h-studio">
     <div class="screen-head">
-      <p class="eyebrow">01 · Simulation studio</p>
+      <p class="eyebrow" lang="en">01 · Simulation studio</p>
       <h1 id="h-studio" tabindex="-1">סטודיו הדמיה</h1>
       <p>בחרו אזור בגוף וסקיצה, ומקמו אותה על התמונה.</p>
     </div>
     <div class="studio">
       <div class="stage">
-        <canvas id="stage" width="800" height="1000" tabindex="0" role="img"
+        <canvas id="stage" width="800" height="1000" tabindex="0" role="img" aria-describedby="stageHint sizeReadout"
           aria-label="הדמיית הקעקוע על הגוף. גררו להזזה. במקלדת: חיצים להזזה, פלוס ומינוס לגודל, סוגריים מרובעים לסיבוב."></canvas>
-        <p class="stage-hint">גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב</p>
+        <p class="stage-hint" id="stageHint">גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב</p>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
       </div>
 
@@ -187,7 +187,7 @@
 
   <section class="screen" data-screen="price" aria-labelledby="h-price">
     <div class="screen-head">
-      <p class="eyebrow">02 · Price estimate</p>
+      <p class="eyebrow" lang="en">02 · Price estimate</p>
       <h1 id="h-price" tabindex="-1">הערכת מחיר</h1>
       <p>הנתונים מולאו מההדמיה. אפשר לשנות אותם.</p>
     </div>
@@ -230,7 +230,7 @@
 
   <section class="screen" data-screen="artists" aria-labelledby="h-artists">
     <div class="screen-head">
-      <p class="eyebrow">03 · Artist matching</p>
+      <p class="eyebrow" lang="en">03 · Artist matching</p>
       <h1 id="h-artists" tabindex="-1">אמנים שמתאימים לכם</h1>
       <p id="artistsIntro"></p>
     </div>
@@ -242,7 +242,7 @@
 
   <section class="screen" data-screen="request" aria-labelledby="h-request">
     <div class="screen-head">
-      <p class="eyebrow">04 · Quote request</p>
+      <p class="eyebrow" lang="en">04 · Quote request</p>
       <h1 id="h-request" tabindex="-1">בקשה להצעת מחיר</h1>
       <p>האמן/ית יקבל/תקבל את ההדמיה, הגודל, הסגנון והתקציב.</p>
     </div>
@@ -285,7 +285,7 @@
 
   <section class="screen" data-screen="artist" aria-labelledby="h-artist">
     <div class="screen-head">
-      <p class="eyebrow">For artists · Lead inbox</p>
+      <p class="eyebrow" lang="en">For artists · Lead inbox</p>
       <h1 id="h-artist" tabindex="-1">אזור אמנים: פניות נכנסות</h1>
       <p>כל פנייה מגיעה כ"תיק לקוח": הדמיה, גודל, סגנון ותקציב.</p>
     </div>
@@ -305,7 +305,7 @@
 
   <section class="screen" data-screen="cover" aria-labelledby="h-cover">
     <div class="page-head">
-      <p class="eyebrow">Cover-up · Rework</p>
+      <p class="eyebrow" lang="en">Cover-up · Rework</p>
       <h1 id="h-cover" tabindex="-1">כיסוי קעקוע ישן: בודקים לפני שמחליטים</h1>
       <p>יש קעקוע שאתם כבר לא אוהבים? מניחים עיצוב חדש על תמונה של הקיים, ורואים אם הוא מכסה אותו, בלי שייצא כתם שחור.</p>
     </div>
@@ -328,28 +328,28 @@
 
   <section class="screen" data-screen="process" aria-labelledby="h-process">
     <div class="page-head">
-      <p class="eyebrow">The process</p>
+      <p class="eyebrow" lang="en">The process</p>
       <h1 id="h-process" tabindex="-1">כאן כל קעקוע מתחיל בשיחה, ממשיך בהדמיה ונסגר בהסכמה</h1>
       <p>ארבעה שלבים מהרעיון ועד התור, בלי ניחושים בדרך.</p>
     </div>
 
     <div class="split-page">
       <div class="ph" aria-hidden="true"><b>01</b><small>מקום לתמונה</small></div>
-      <div class="card"><p class="mini-label">Inspiration</p><h2>השראה וסקיצה</h2>
+      <div class="card"><p class="mini-label" lang="en">Inspiration</p><h2>השראה וסקיצה</h2>
         <p>בוחרים סקיצה מובנית או מעלים משלכם, ומגדירים סגנון. ההדמיה והערכת המחיר בחינם.</p></div>
     </div>
     <div class="split-page">
-      <div class="card"><p class="mini-label">Simulation</p><h2>הדמיה על הגוף</h2>
+      <div class="card"><p class="mini-label" lang="en">Simulation</p><h2>הדמיה על הגוף</h2>
         <p>ממקמים על תמונה של האזור, מסובבים, מגדילים ומשנים שקיפות. אפשר לשתף לחברים לפני שמחליטים. מציאות רבודה וסריקת עומק יגיעו בהמשך.</p></div>
       <div class="ph" aria-hidden="true"><b>02</b><small>מקום לתמונה</small></div>
     </div>
     <div class="split-page">
       <div class="ph" aria-hidden="true"><b>03</b><small>מקום לתמונה</small></div>
-      <div class="card"><p class="mini-label">Price &amp; matching</p><h2>מחיר והתאמת אמן/ית</h2>
+      <div class="card"><p class="mini-label" lang="en">Price &amp; matching</p><h2>מחיר והתאמת אמן/ית</h2>
         <p>טווח מחיר לפי גודל, סגנון, מיקום ומורכבות, והתראה אם התקציב לא ריאלי. אחר כך 3–5 אמנים שמתאימים, ובקשה מוכנה לשליחה.</p></div>
     </div>
     <div class="split-page">
-      <div class="card"><p class="mini-label">Booking</p><h2>מקדמה ותור</h2>
+      <div class="card"><p class="mini-label" lang="en">Booking</p><h2>מקדמה ותור</h2>
         <p>כשהאמן/ית מאשר/ת, משלמים מקדמה של 15% שהיא חלק מהמחיר, ואת 85% הנותרים בסטודיו. אחרי המקדמה האמן/ית מקבל/ת סטנסיל נקי, ואפשר לשלוח הצהרת בריאות והוראות טיפול. בגרסה הזו התשלום והטפסים מדומים.</p></div>
       <div class="ph" aria-hidden="true"><b>04</b><small>מקום לתמונה</small></div>
     </div>
@@ -375,26 +375,57 @@
     </div>
   </section>
 
+  <section class="screen" data-screen="accessibility" aria-labelledby="h-accessibility">
+    <div class="page-head">
+      <p class="eyebrow" lang="en">Accessibility</p>
+      <h1 id="h-accessibility" tabindex="-1">הצהרת נגישות</h1>
+      <p>אנחנו רוצים שכל אדם יוכל להשתמש ב־TATOOA, כולל אנשים עם מוגבלות.</p>
+    </div>
+    <div class="card prose">
+      <h2>מה עשינו</h2>
+      <p>האתר הותאם לדרישות תקן ישראלי ת״י 5568 (המבוסס על WCAG), ואנחנו שואפים לרמת AA, במסגרת תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע״ג–2013. ההתאמות כוללות:</p>
+      <ul class="ticks">
+        <li>ניווט מלא במקלדת, עם סימון מיקום הפוקוס וקישור "דילוג לתוכן" בתחילת הדף.</li>
+        <li>מבנה כותרות ומקטעים (landmarks) שמתאים לקוראי מסך, והכרזה על שפת הדף (עברית).</li>
+        <li>תוויות לכל שדות הטפסים, והודעות שגיאה שמוקראות בקורא מסך.</li>
+        <li>תיאור טקסטואלי לתמונות, ותוכן דקורטיבי מוסתר מטכנולוגיות מסייעות.</li>
+        <li>ניגודיות צבעים מספקת, ומידע שלא מועבר בצבע בלבד.</li>
+        <li>כיבוד ההגדרה "הפחתת תנועה" של מערכת ההפעלה, וכפתור "עצירת אנימציות" בתחתית הדף.</li>
+        <li>אפשרות להשתיק צלילים מהכפתור שבראש הדף.</li>
+        <li>תמיכה בהגדלת טקסט והתאמה למסכים קטנים.</li>
+      </ul>
+      <h2>איך משתמשים בסטודיו ההדמיה במקלדת</h2>
+      <p>עוברים לאזור ההדמיה עם Tab. חיצים מזיזים את הסקיצה, פלוס ומינוס משנים גודל, וסוגריים מרובעים מסובבים. אפשר גם לשנות גודל, סיבוב ושקיפות בסליידרים שלצד ההדמיה.</p>
+      <h2>רכיבים שאינם נגישים במלואם</h2>
+      <p>ההדמיה עצמה מוצגת על קנבס גרפי, ולכן אין לה תיאור מלא של התוצאה החזותית. הגודל המשוער והאזור בגוף מוקראים בטקסט לצד ההדמיה. בעיות נוספות שנמצא ייוסיפו לכאן.</p>
+      <h2>פניות בנושא נגישות</h2>
+      <p>נתקלתם בבעיה, או שיש לכם הצעה לשיפור? נשמח לשמוע ולטפל בכך. פרטי רכז/ת הנגישות יושלמו לפני העלאת האתר לאוויר: <span class="todo">[שם רכז/ת הנגישות, טלפון ודוא״ל, להשלמה על ידי הקבוצה]</span>.</p>
+      <p class="fine">אב־טיפוס אקדמי. הצהרה זו מתעדכנת בהתאם לשינויים באתר. תאריך עדכון אחרון: 29.11.2026.</p>
+    </div>
+  </section>
+
 </main>
 
 <footer class="footer">
   <div class="footer-grid">
     <div>
-      <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small>Tattoo simulation atelier</small></a>
+      <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small lang="en">Tattoo simulation atelier</small></a>
       <p class="fine">אב־טיפוס של קבוצה 12: תומר ברק, שוהם אטיאס ושירי שלל.</p>
     </div>
     <div>
-      <h4>ניווט</h4>
+      <h2 class="footer-h">ניווט</h2>
       <ul>
         <li><a href="#/studio">סטודיו הדמיה</a></li>
         <li><a href="#/artists">גילוי אמנים</a></li>
         <li><a href="#/cover">כיסוי קעקוע</a></li>
         <li><a href="#/process">תהליך היצירה</a></li>
         <li><a href="#/artist">אזור אמנים</a></li>
+        <li><a href="#/accessibility">הצהרת נגישות</a></li>
       </ul>
+      <button type="button" class="btn text" id="motionBtn" aria-pressed="false">עצירת אנימציות</button>
     </div>
     <div>
-      <h4>חשוב לדעת</h4>
+      <h2 class="footer-h">חשוב לדעת</h2>
       <p class="fine">הסקיצות וההדמיות להשראה בלבד. השימוש מגיל 18. ההדמיה אינה התחייבות רפואית ואינה מחליפה ייעוץ על אלרגיה לדיו או צלקות קיימות. סקיצות שנוצרות בבינה מלאכותית על בסיס רפרנס הן להשראה בלבד.</p>
     </div>
   </div>
