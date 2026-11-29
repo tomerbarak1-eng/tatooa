@@ -116,7 +116,7 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 
 ## Realistic studio (branch `feature/realistic-studio`)
 
-- **Studio flow:** pick a gender and a side, see a full-body figure, click an area (or its chip) to zoom in (`S.zoom`), then place the tattoo. `art.js` draws the figures (`drawFigure`, `AREAS` = click windows in figure coordinates 800x1800) and the zoomed areas (`BODIES`). Everything is code-drawn, not photographic.
+- **Studio flow:** pick a gender and a side, see a full-body avatar, click an area (or its chip) to zoom in (`S.zoom`), then place the tattoo. `art.js` draws the avatars (`drawFigure`, `figureLayer`; `AREAS` = click windows in figure coordinates 800x1800) and the zoomed skin areas (`BODIES`). The avatars are a stylised game-character look (face, hair, tank top, shorts, sneakers) so they stay modest; the zoomed areas show bare skin. Everything is code-drawn, not photographic.
 - **Realistic sketches:** `plate-*` sketches are scans of public-domain or CC0 plates in `assets/art/` (Redouté, Merian). `renderPlate` crops them, removes the paper and keeps the ink; style `color` keeps the original colours. Credits are in `CREDITS.md` and the `#/credits` page: add a line for every new image.
 - **Do not add:** photos or tattoos scraped from Pinterest or search engines, or photos of people without a written agreement. The PRD's IP clause (section 7) and privacy rules apply. For real body photos see `assets/body/README.md`.
 - **Cover-up** needs an uploaded photo of the existing tattoo; the built-in bodies never fake an old tattoo.
