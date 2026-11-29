@@ -114,14 +114,17 @@
       <div class="stage">
         <canvas id="stage" width="800" height="1000" tabindex="0" role="img"
           aria-label="הדמיית הקעקוע על הגוף. גררו להזזה. במקלדת: חיצים להזזה, פלוס ומינוס לגודל, סוגריים מרובעים לסיבוב."></canvas>
-        <p class="stage-hint">גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב</p>
+        <p class="stage-hint">לחצו על אזור בגוף כדי להתקרב אליו ולמקם קעקוע</p>
+        <div class="actions center"><button type="button" class="btn ghost small" id="zoomOut" hidden>← חזרה לגוף מלא</button></div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
       </div>
 
       <div class="panel">
         <fieldset>
           <legend>1. אזור בגוף</legend>
-          <div class="chips" id="bodyChips"></div>
+          <div class="chips" id="genderChips" role="group" aria-label="סוג גוף"></div>
+          <div class="chips" id="viewChips" role="group" aria-label="צד הגוף"></div>
+          <div class="chips" id="bodyChips" role="group" aria-label="אזור בגוף"></div>
           <label class="upload">
             <input type="file" id="bodyFile" accept="image/*">
             <span>העלאת תמונה של אזור הגוף</span>

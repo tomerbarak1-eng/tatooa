@@ -66,7 +66,9 @@
       l.pts.forEach((q, i) => i === 0 ? g.moveTo(q[0], q[1]) : g.lineTo(q[0], q[1])); g.stroke(); g.restore();
     }
   }
+  let gf = 1; // limb thickness factor (women: a little slimmer limbs)
   function drawTube(g, tone, pts, extras = {}) {
+    pts = pts.map(p => [p[0], p[1], p[2] * gf]);
     const f = profile(pts), y0 = pts[0][0], y1 = pts[pts.length - 1][0], path = tubePath(f, y0, y1);
     g.save(); g.clip(path);
     for (let y = y0; y < y1; y += 2) { // one gradient per row follows the real contour
@@ -203,8 +205,9 @@
   }
 
   /* ---------- a body area onto a transparent layer, then onto a dark studio background ---------- */
-  function drawBody(g, kind, toneHex) {
+  function drawBody(g, kind, toneHex, gender) {
     const def = BODIES[kind], t = rgbOf(toneHex);
+    gf = gender === 'woman' && ['forearm', 'upperarm', 'calf', 'thigh', 'ankle', 'neck'].includes(kind) ? .86 : 1;
     const layer = mk(W, H), lg = layer.getContext('2d');
     def.draw(lg, t);
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3a3431'); bg.addColorStop(1, '#1d1a18');
@@ -323,5 +326,137 @@
     return c;
   }
 
-  window.TatooaArt = { BODIES, SKETCHES: SK, drawBody, renderSketch, W, H };
+
+  /* ---------- fine-line sketches in the spirit of the group's Pinterest board (original drawings) ---------- */
+  const irisBloom = [
+    { d: 'M100 72 C84 60 80 38 92 24 C98 34 100 44 100 54 C100 44 102 34 108 24 C120 38 116 60 100 72 Z', w: 1.2, color: '#6a5a9a', shade: .06 },
+    { d: 'M100 72 C78 74 62 82 58 98 C74 96 90 90 100 72 Z', w: 1.2, color: '#7a6aaa', hatch: { a: 30, gap: 3.4, w: .5 }, mirror: true },
+    { d: 'M100 60 C99 66 99 70 100 74', w: 1, } ];
+  const bloom2 = irisBloom.map(p => Object.assign({}, p, { tf: [-4.4, 85.2, -14, .72] }));
+  SK.unshift({ id: 'iris', name: 'איריס', parts: [
+    { d: 'M100 194 C98 150 108 112 100 74', w: 1.5 }, { d: 'M96 194 C84 160 82 126 88 104 C94 130 98 160 100 190', w: 1.1 },
+    { d: 'M104 194 C118 168 126 140 122 116 C114 140 106 166 102 190', w: 1.1 }, { d: 'M99 150 C92 140 86 128 80 118', w: 1.2 },
+    ...irisBloom, ...bloom2 ] });
+  SK.unshift({ id: 'koi', name: 'דגי קוי', parts: [
+    { d: 'M72 70 C98 52 130 68 128 98 C126 122 104 130 90 118 C102 112 108 100 100 90 C92 80 78 82 72 70 Z', w: 1.3, repeat: 2, cx: 100, cy: 100, shade: .1 },
+    { d: 'M72 70 C58 58 50 62 42 50 C56 48 54 36 64 28 C62 44 70 52 76 64', w: 1.2, repeat: 2, cx: 100, cy: 100 },
+    { d: 'M118 80 C126 74 134 76 138 70 C136 80 130 88 124 90', w: 1.1, repeat: 2, cx: 100, cy: 100 },
+    { d: circ(112, 80, 2.2), w: 0, fill: true, repeat: 2, cx: 100, cy: 100 },
+    { d: 'M92 118 C84 130 90 140 84 148', w: 1.1, repeat: 2, cx: 100, cy: 100 } ] });
+  const spiral = []; for (let i = 0; i < 46; i++) { const ang = i * .5, r = 4 + i * 1.5; spiral.push({ d: circ(100 + Math.cos(ang) * r, 100 + Math.sin(ang) * r, i < 6 ? 1.1 : 1.5), w: 0, fill: true }); }
+  SK.unshift({ id: 'spiral', name: 'ספירלת נקודות', parts: spiral });
+  SK.unshift({ id: 'calla', name: 'ציפורן-ים', parts: [
+    { d: 'M100 194 C96 150 106 106 100 62', w: 1.4 },
+    { d: 'M100 66 C70 56 64 24 88 12 C104 6 114 22 108 38 C105 50 100 60 100 66 Z', w: 1.3, color: '#d8d8c8', hatch: { a: 70, gap: 3.6, w: .5 } },
+    { d: 'M98 44 C99 36 100 26 101 18', w: 2.4 },
+    { d: 'M98 152 C70 142 54 112 64 90 C84 100 96 122 98 152 Z', w: 1.3, color: '#5f8a5a', hatch: { a: -45, gap: 3.2, w: .5 } },
+    { d: 'M102 170 C126 162 142 140 136 118 C118 128 106 146 102 170 Z', w: 1.3, color: '#5f8a5a', hatch: { a: 45, gap: 3.2, w: .5 } } ] });
+
+  /* ---------- full figures: woman and man, front and back (drawn from shaded limbs, no photos) ---------- */
+  const FIG_H = 1800;
+  // Click areas in figure coordinates (800 x 1800), each a 4:5 window that is zoomed into when picked.
+  const AREAS = {
+    neck: { label: 'צוואר', r: [280, 135, 240, 300] }, shoulder: { label: 'כתף', r: [75, 192, 300, 375] },
+    chest: { label: 'חזה', r: [240, 280, 320, 400] }, ribs: { label: 'צלעות', r: [140, 457, 260, 325] },
+    upperarm: { label: 'זרוע', r: [78, 362, 240, 300] }, forearm: { label: 'אמה', r: [31, 668, 220, 275] },
+    hand: { label: 'יד', r: [0, 906, 200, 250] }, thigh: { label: 'ירך', r: [170, 812, 300, 375] },
+    calf: { label: 'שוק', r: [220, 1302, 220, 275] }, ankle: { label: 'קרסול', r: [245, 1537, 180, 225] },
+    back: { label: 'גב', r: [210, 282, 380, 475] }
+  };
+  function areasFor(view) { return Object.keys(AREAS).filter(k => view === 'back' ? ['neck', 'shoulder', 'back', 'upperarm', 'forearm', 'hand', 'thigh', 'calf', 'ankle'].includes(k) : k !== 'back'); }
+  function hitArea(view, fx, fy) { // fx, fy in figure coordinates; smallest window wins
+    let best = null, bestA = 1e9;
+    for (const k of areasFor(view)) { const [x, y, w, h] = AREAS[k].r; if (fx >= x && fx <= x + w && fy >= y && fy <= y + h && w * h < bestA) { best = k; bestA = w * h; } }
+    return best;
+  }
+  function limbCanvas(t, pts, w, h, cxMid, extra) { // a vertical shaded limb on its own canvas, to be rotated into place
+    const c = mk(w, h), g = c.getContext('2d'); drawTube(g, t, pts, extra || {}); return c;
+  }
+  const figCache = new Map();
+  function drawFigureLayer(gender, view, toneHex) {
+    const key = gender + '|' + view + '|' + toneHex; if (figCache.has(key)) return figCache.get(key);
+    const c = figureLayer(gender, view, toneHex); figCache.set(key, c); return c;
+  }
+  function figureLayer(gender, view, toneHex) {
+    const t = rgbOf(toneHex), woman = gender === 'woman', back = view === 'back';
+    const c = mk(800, FIG_H), g = c.getContext('2d');
+    const kw = woman ? .86 : 1;
+    // hair behind the body
+    const hair = woman ? '#2a1d17' : '#241a15';
+    if (woman) { g.fillStyle = hair; g.beginPath(); g.moveTo(330, 120); g.bezierCurveTo(290, 260, 300, 400, 330, 470); g.lineTo(470, 470); g.bezierCurveTo(500, 400, 510, 260, 470, 120); g.fill(); }
+    // legs
+    for (const s of [-1, 1]) {
+      const leg = limbCanvas(t, [[0, 120, 108 * kw + 8], [200, 118, 100 * kw + 6], [430, 112, 64 * kw + 4], [620, 114, 72 * kw], [850, 112, 38 * kw]], 240, 870, 0, {
+        blobs: [{ x: 90, y: 200, rx: 50, ry: 160, a: .18, t: 'hi' }, { x: 160, y: 300, rx: 40, ry: 150, a: .18, t: 'sh' }, { x: 110, y: 430, rx: 40, ry: 40, a: .14, t: 'hi' }, { x: 100, y: 620, rx: 30, ry: 100, a: .18, t: 'hi' }],
+        lines: back ? [{ pts: [[85, 430], [112, 440], [140, 430]], w: 6, c: 'rgba(58,22,14,.3)' }] : [] });
+      g.save(); g.translate(400 + s * (woman ? 84 : 78) - 120, 800); g.drawImage(leg, 0, 0); g.restore();
+      // foot
+      const fx = 400 + s * (woman ? 80 : 74), grf = g.createRadialGradient(fx, 1730, 4, fx, 1730, 62);
+      grf.addColorStop(0, skin(t, 1.0)); grf.addColorStop(1, skin(t, .6)); g.fillStyle = grf; g.beginPath(); g.ellipse(fx + s * 8, 1726, 40, 62, 0, 0, Math.PI * 2); g.fill();
+    }
+    // torso
+    const torso = limbCanvas(t, woman
+      ? [[0, 200, 150], [100, 200, 142], [240, 200, 118], [330, 200, 98], [440, 200, 140], [560, 200, 156]]
+      : [[0, 200, 180], [100, 200, 172], [240, 200, 148], [330, 200, 128], [440, 200, 142], [560, 200, 150]], 400, 580, 0, {
+      blobs: back
+        ? [{ x: 130, y: 120, rx: 60, ry: 80, a: .2, t: 'hi' }, { x: 270, y: 120, rx: 60, ry: 80, a: .15, t: 'hi' }, { x: 200, y: 300, rx: 12, ry: 260, a: .3, t: 'sh' }, { x: 200, y: 20, rx: 120, ry: 40, a: .25, t: 'sh' }]
+        : woman
+          ? [{ x: 150, y: 100, rx: 56, ry: 50, a: .25, t: 'hi' }, { x: 250, y: 100, rx: 56, ry: 50, a: .18, t: 'hi' }, { x: 200, y: 150, rx: 90, ry: 30, a: .22, t: 'sh' }, { x: 200, y: 360, rx: 60, ry: 24, a: .16, t: 'sh' }, { x: 200, y: 20, rx: 120, ry: 40, a: .25, t: 'sh' }]
+          : [{ x: 145, y: 110, rx: 70, ry: 55, a: .24, t: 'hi' }, { x: 255, y: 110, rx: 70, ry: 55, a: .16, t: 'hi' }, { x: 200, y: 170, rx: 130, ry: 24, a: .3, t: 'sh' }, { x: 160, y: 270, rx: 32, ry: 26, a: .16, t: 'hi' }, { x: 240, y: 270, rx: 32, ry: 26, a: .12, t: 'hi' }, { x: 160, y: 340, rx: 32, ry: 26, a: .16, t: 'hi' }, { x: 240, y: 340, rx: 32, ry: 26, a: .12, t: 'hi' }, { x: 200, y: 20, rx: 120, ry: 40, a: .25, t: 'sh' }],
+      lines: back ? [{ pts: [[200, 10], [200, 560]], w: 8, c: 'rgba(58,22,14,.3)', blur: 3 }] : [{ pts: [[130, 30], [180, 24], [200, 34]], w: 6, c: 'rgba(58,22,14,.25)' }, { pts: [[270, 30], [220, 24], [200, 34]], w: 6, c: 'rgba(58,22,14,.25)' }, { pts: [[200, 190], [200, 400]], w: 4, c: 'rgba(58,22,14,.16)' }] });
+    // round the flat ends of the torso: pelvis below, shoulder caps and trapezius slope above
+    const pel = g.createRadialGradient(400, 840, 10, 400, 850, 170); pel.addColorStop(0, skin(t, 1.04)); pel.addColorStop(.8, skin(t, .9)); pel.addColorStop(1, skin(t, .55));
+    g.fillStyle = pel; g.beginPath(); g.ellipse(400, 850, woman ? 160 : 148, 100, 0, 0, Math.PI * 2); g.fill();
+    g.drawImage(torso, 200, 320);
+    for (const s of [-1, 1]) {
+      const sx = 400 + s * (woman ? 150 : 176), sg = g.createRadialGradient(sx - s * 14, 352, 6, sx, 366, 70);
+      sg.addColorStop(0, skin(t, 1.08)); sg.addColorStop(.7, skin(t, .92)); sg.addColorStop(1, skin(t, .6));
+      g.fillStyle = sg; g.beginPath(); g.ellipse(sx, 368, 66, 58, 0, 0, Math.PI * 2); g.fill();
+      const tg = g.createLinearGradient(400, 300, sx, 350); tg.addColorStop(0, skin(t, .95)); tg.addColorStop(1, skin(t, .85));
+      g.fillStyle = tg; g.beginPath(); g.moveTo(400 - s * 30, 300); g.quadraticCurveTo(400 + s * 90, 316, sx, 330); g.lineTo(sx, 380); g.lineTo(400 - s * 30, 360); g.closePath(); g.fill();
+    }
+    // neck and head
+    const neck = limbCanvas(t, [[0, 60, 44 * (woman ? .9 : 1)], [110, 60, 48 * (woman ? .9 : 1)]], 120, 130, 0, { blobs: [{ x: 60, y: 6, rx: 70, ry: 30, a: .4, t: 'sh' }] });
+    g.drawImage(neck, 340, 230);
+    const hg = g.createRadialGradient(375, 130, 10, 400, 150, 100); hg.addColorStop(0, skin(t, 1.1)); hg.addColorStop(.7, skin(t, .95)); hg.addColorStop(1, skin(t, .6));
+    g.fillStyle = hg; g.beginPath(); g.ellipse(400, 150, woman ? 66 : 72, 92, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = hair; g.beginPath();
+    if (back) { g.ellipse(400, 140, woman ? 68 : 74, 94, 0, 0, Math.PI * 2); g.fill(); }
+    else { g.ellipse(400, 100, woman ? 72 : 76, 62, 0, Math.PI, 0); g.fill(); }
+    if (!back) { g.fillStyle = 'rgba(58,22,14,.35)'; g.beginPath(); g.ellipse(376, 150, 9, 4, 0, 0, Math.PI * 2); g.ellipse(424, 150, 9, 4, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(160,70,70,.5)'; g.beginPath(); g.ellipse(400, 205, 17, 5, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(58,22,14,.25)'; g.lineWidth = 3; g.beginPath(); g.moveTo(400, 160); g.lineTo(396, 188); g.lineTo(406, 190); g.stroke(); }
+    // arms: one straight shaded limb each (shoulder to fingertips), slightly away from the body
+    for (const s of [-1, 1]) {
+      const arm = limbCanvas(t, [[0, 80, 62 * kw + 6], [90, 80, 58 * kw + 4], [330, 80, 42 * kw + 2], [470, 80, 46 * kw], [640, 80, 28 * kw + 2], [720, 80, 36 * kw + 4], [800, 80, 22]], 160, 820, 0, {
+        blobs: [{ x: 56, y: 130, rx: 30, ry: 110, a: .22, t: 'hi' }, { x: 108, y: 160, rx: 26, ry: 100, a: .2, t: 'sh' }, { x: 60, y: 460, rx: 22, ry: 90, a: .14, t: 'hi' }],
+        lines: [{ pts: [[80, 730], [80, 800]], w: 3, c: 'rgba(58,22,14,.22)' }, { pts: [[66, 725], [64, 795]], w: 3, c: 'rgba(58,22,14,.18)' }, { pts: [[96, 725], [98, 795]], w: 3, c: 'rgba(58,22,14,.18)' }] });
+      g.save(); g.translate(400 + s * (woman ? 156 : 180), 350); g.rotate(-s * 11 * Math.PI / 180); g.drawImage(arm, -80, -10); g.restore();
+    }
+    // swimwear (kept simple and neutral)
+    g.fillStyle = '#2d3140';
+    g.beginPath(); g.moveTo(262, 800); g.bezierCurveTo(300, 880, 360, 940, 400, 950); g.bezierCurveTo(440, 940, 500, 880, 538, 800); g.bezierCurveTo(470, 822, 330, 822, 262, 800); g.fill();
+    if (!man(gender)) { for (const s of [-1, 1]) { g.beginPath(); g.moveTo(400 + s * 6, 440); g.quadraticCurveTo(400 + s * 70, 440, 400 + s * 66, 520); g.quadraticCurveTo(400 + s * 20, 530, 400 + s * 6, 440); g.fill(); } g.strokeStyle = '#2d3140'; g.lineWidth = 6; g.beginPath(); g.moveTo(340, 350); g.lineTo(358, 450); g.moveTo(460, 350); g.lineTo(442, 450); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.ellipse(360, 840, 50, 14, .3, 0, Math.PI * 2); g.fill();
+    // skin texture on top
+    g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .7; for (let y = 0; y < FIG_H; y += H) g.drawImage(grainCanvas(), 0, y); g.restore();
+    return c;
+  }
+  function man(g) { return g === 'man'; }
+  function drawFigure(g, gender, view, toneHex, hover) {
+    const layer = drawFigureLayer(gender, view, toneHex), sc = H / FIG_H, ox = (W - 800 * sc) / 2;
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3a3431'); bg.addColorStop(1, '#1d1a18'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(ox, 0); g.scale(sc, sc);
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 40; g.drawImage(layer, 0, 0); g.shadowColor = 'transparent'; g.drawImage(layer, 0, 0);
+    // clickable windows, drawn lightly so people can see what they can pick
+    g.font = '700 34px Heebo, Arial, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.lineWidth = 3;
+    for (const k of areasFor(view)) {
+      const [x, y, w, h] = AREAS[k].r, on = k === hover;
+      g.fillStyle = on ? 'rgba(155,28,36,.28)' : 'rgba(255,255,255,.015)'; g.strokeStyle = on ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.16)';
+      g.beginPath(); g.roundRect(x, y, w, h, 18); g.fill(); g.stroke();
+      if (on) { g.fillStyle = 'rgba(20,18,16,.8)'; g.fillRect(x + w / 2 - 80, y + h / 2 - 28, 160, 52); g.fillStyle = '#fff'; g.fillText(AREAS[k].label, x + w / 2, y + h / 2 + 10); }
+    }
+    g.restore();
+    return { sc, ox };
+  }
+
+  window.TatooaArt = { BODIES, SKETCHES: SK, drawBody, renderSketch, drawFigure, hitArea, AREAS, areasFor, W, H };
 })();

@@ -84,7 +84,8 @@
   /* ================= STATE ================= */
   const S = {
     bodySrc: 'builtin', bodyKind: 'forearm', tone: 1, coverUp: false, userBody: null,
-    sketchId: 'rose', userSketch: null, style: 'fineline',
+    gender: 'woman', view: 'front', zoom: false, hover: null, // zoom=false: full-body view where an area is picked
+    sketchId: 'iris', userSketch: null, style: 'fineline',
     x: 0.5, y: 0.45, scale: 0.38, rot: 0, opacity: 0.92,
     placement: 'forearm', areaCm: 14,
     price: null,            // price form values, filled on entering #/price
@@ -135,9 +136,9 @@
   /* ================= DRAWING ================= */
   const bodyCache = new Map();
   function builtinBody(kind, toneIdx) {
-    const key = kind + '|' + toneIdx;
+    const key = kind + '|' + toneIdx + '|' + S.gender;
     if (bodyCache.has(key)) return bodyCache.get(key);
-    const c = mkCanvas(W, H); TatooaArt.drawBody(c.getContext('2d'), kind, TONES[toneIdx].hex);
+    const c = mkCanvas(W, H); TatooaArt.drawBody(c.getContext('2d'), kind, TONES[toneIdx].hex, S.gender);
     bodyCache.set(key, c); return c;
   }
 
@@ -176,6 +177,8 @@
   }
   function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null } = {}) {
     const st = state;
+    // Full-body view: the person picks an area by clicking it, then we zoom in (S.zoom = true)
+    if (st === S && !body && S.bodySrc === 'builtin' && !S.zoom) { TatooaArt.drawFigure(g, S.gender, S.view, TONES[S.tone].hex, S.hover); return; }
     g.save();
     g.clearRect(0, 0, w, h); g.fillStyle = '#1d1a18'; g.fillRect(0, 0, w, h);
     drawCover(g, body || currentBody(), w, h);
@@ -227,7 +230,12 @@
   function renderStudioControls() {
     const bodyChips = Object.entries(BODIES).map(([k, b]) => chip(b.label, S.bodySrc === 'builtin' && S.bodyKind === k, `data-body="${k}"`)).join('')
       + (S.userBody ? chip('התמונה שלי', S.bodySrc === 'upload', 'data-body="upload"') : '');
-    $('#bodyChips').innerHTML = bodyChips;
+    $('#bodyChips').innerHTML = bodyChips.replace(/aria-pressed="true"([^>]*data-body="(?!upload))/g, (m, r) => S.zoom ? m : 'aria-pressed="false"' + r);
+    $('#genderChips').innerHTML = chip('אישה', S.gender === 'woman', 'data-gender="woman"') + chip('גבר', S.gender === 'man', 'data-gender="man"');
+    $('#viewChips').innerHTML = chip('חזית', S.view === 'front', 'data-view="front"') + chip('גב', S.view === 'back', 'data-view="back"');
+    const ov = S.bodySrc === 'builtin' && !S.zoom;
+    $('#zoomOut').hidden = ov || S.bodySrc !== 'builtin';
+    $('.stage-hint').textContent = ov ? 'לחצו על אזור בגוף כדי להתקרב אליו ולמקם קעקוע' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
     $('#toneChips').innerHTML = TONES.map((t, i) =>
       `<button type="button" class="chip swatch" style="background:${t.hex}" aria-pressed="${S.tone === i}" aria-label="גוון ${t.name}" title="${t.name}" data-tone="${i}"></button>`).join('');
     $('#toneWrap').hidden = S.bodySrc === 'upload';
@@ -266,14 +274,12 @@
     $('#placement').innerHTML = Object.entries(PLACEMENTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
     $('#bodyChips').addEventListener('click', e => {
       const b = e.target.closest('[data-body]'); if (!b) return;
-      if (b.dataset.body === 'upload') S.bodySrc = 'upload';
-      else {
-        S.bodySrc = 'builtin'; S.bodyKind = b.dataset.body; S.coverUp = false; // cover-up needs the real photo
-        setPlacement(BODIES[S.bodyKind].placement);
-        const sp = BODIES[S.bodyKind].spot; if (sp) Object.assign(S, { x: sp[0], y: sp[1], scale: sp[2] });
-      }
-      renderStudioControls(); draw();
+      if (b.dataset.body === 'upload') { S.bodySrc = 'upload'; renderStudioControls(); draw(); }
+      else openArea(b.dataset.body);
     });
+    $('#genderChips').addEventListener('click', e => { const b = e.target.closest('[data-gender]'); if (!b) return; S.gender = b.dataset.gender; renderStudioControls(); draw(); });
+    $('#viewChips').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; S.view = b.dataset.view; S.zoom = false; S.bodySrc = 'builtin'; renderStudioControls(); draw(); });
+    $('#zoomOut').addEventListener('click', () => { S.zoom = false; S.bodySrc = 'builtin'; renderStudioControls(); draw(); });
     $('#toneChips').addEventListener('click', e => { const b = e.target.closest('[data-tone]'); if (!b) return; S.tone = +b.dataset.tone; renderStudioControls(); draw(); });
     $('#styleChips').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; S.style = b.dataset.style; renderStudioControls(); draw(); });
     $('#sketchGrid').addEventListener('click', e => { const b = e.target.closest('[data-sketch]'); if (!b) return; S.sketchId = b.dataset.sketch; renderStudioControls(); draw(); });
@@ -320,6 +326,11 @@
     g.putImageData(im, 0, 0); return c;
   }
 
+  function openArea(k) { // zoom into a body area
+    S.bodySrc = 'builtin'; S.bodyKind = k; S.zoom = true; S.coverUp = false; S.hover = null;
+    setPlacement(BODIES[k].placement); const sp = BODIES[k].spot; if (sp) Object.assign(S, { x: sp[0], y: sp[1], scale: sp[2] });
+    renderStudioControls(); draw(); $('#stage').style.cursor = 'grab';
+  }
   function initGestures() {
     const ptrs = new Map(); let gs = null;
     const pt = e => { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
@@ -329,7 +340,13 @@
       else if (v.length >= 2) gs = { d0: Math.hypot(v[1].x - v[0].x, v[1].y - v[0].y) || 1, a0: Math.atan2(v[1].y - v[0].y, v[1].x - v[0].x), s0: S.scale, r0: S.rot };
       else gs = null;
     };
-    stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pt(e)); start(); e.preventDefault(); });
+    const overview = () => S.bodySrc === 'builtin' && !S.zoom;
+    const areaAt = e => { const p = pt(e), sc = H / 1800, ox = (W - 800 * sc) / 2; return TatooaArt.hitArea(S.view, (p.x - ox) / sc, p.y / sc); };
+    stage.addEventListener('pointermove', e => { if (!overview()) return; const k = areaAt(e); if (k !== S.hover) { S.hover = k; stage.style.cursor = k ? 'pointer' : 'default'; draw(); } });
+    stage.addEventListener('pointerdown', e => {
+      if (overview()) { const k = areaAt(e); if (k) openArea(k); e.preventDefault(); return; }
+      stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pt(e)); start(); e.preventDefault();
+    });
     stage.addEventListener('pointermove', e => {
       if (!ptrs.has(e.pointerId) || !gs) return;
       ptrs.set(e.pointerId, pt(e));
