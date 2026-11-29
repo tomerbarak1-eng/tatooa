@@ -8,6 +8,8 @@ The realistic tattoo sketches in `assets/art/` are made from scans of historical
 | Rose (`assets/art/rose-redoute.jpg`) | *The Roses*: China or Bengal Rose, Cleveland Museum of Art 1943.138 | Henry Joseph Redouté | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Henry_Joseph_Redout%C3%A9_-_The_Roses-_China_or_Bengal_Rose_-_1943.138_-_Cleveland_Museum_of_Art.tif) |
 | Lily (`assets/art/lily-redoute.jpg`) | Red Lily, plate 7, *Les Liliacées*, Cleveland Museum of Art 2020.164 | Pierre-Joseph Redouté | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pierre-Joseph_Redout%C3%A9_(French,_1759-1840)_-_Red_Lily,_plate_7_from_Les_Liliac%C3%A9es_-_2020.164_-_Cleveland_Museum_of_Art.jpg) |
 | Moth (`assets/art/moth-merian.jpg`) | *Metamorphosis Insectorum Surinamensium*, Minneapolis Institute of Art P.18717 | Maria Sibylla Merian | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maria_Merian_Metamorphosis_Insectorum_Surinamensium_MIA_P18717.jpg) |
+| Jellyfish (`assets/art/jellyfish-haeckel.jpg`) | *Discomedusae*, plate from *Kunstformen der Natur* (1904) | Ernst Haeckel | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Haeckel_Discomedusae_8.jpg) |
+| Bats (`assets/art/bats-haeckel.jpg`) | *Chiroptera*, plate from *Kunstformen der Natur* (1904) | Ernst Haeckel | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Haeckel_Chiroptera.jpg) |
 
 The other sketches (fine-line ones, compass, anchor and so on) and all body figures are original drawings made in code for this prototype.
 

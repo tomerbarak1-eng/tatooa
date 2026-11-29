@@ -515,7 +515,12 @@
     { id: 'plate-rose-leaves', name: 'ענף ורד', src: 'assets/art/rose-redoute.jpg', crop: [.3125, .416, .79, .893] },
     { id: 'plate-lily-bloom', name: 'פרח שושן', src: 'assets/art/lily-redoute.jpg', crop: [.42, .24, .62, .38] },
     { id: 'plate-moth-big', name: 'עש גדול', src: 'assets/art/moth-merian.jpg', crop: [.104, .14, .589, .364] },
-    { id: 'plate-flowers', name: 'פרחים טרופיים', src: 'assets/art/moth-merian.jpg', crop: [.146, .367, .458, .576] }
+    { id: 'plate-flowers', name: 'פרחים טרופיים', src: 'assets/art/moth-merian.jpg', crop: [.146, .367, .458, .576] },
+    { id: 'plate-jelly-yellow', name: 'מדוזה', src: 'assets/art/jellyfish-haeckel.jpg', crop: [.5625, .434, 1.0, .87] },
+    { id: 'plate-jelly-blue', name: 'מדוזה כחולה', src: 'assets/art/jellyfish-haeckel.jpg', crop: [0, 0, .417, .405] },
+    { id: 'plate-jelly-disk', name: 'מדוזה מלמטה', src: 'assets/art/jellyfish-haeckel.jpg', crop: [.266, .604, .607, .926] },
+    { id: 'plate-bat-wings', name: 'עטלף כנפיים פרושות', src: 'assets/art/bats-haeckel.jpg', crop: [.01, .15, .99, .335] },
+    { id: 'plate-bat-ears', name: 'עטלף אוזניים גדולות', src: 'assets/art/bats-haeckel.jpg', crop: [.02, .028, .48, .187] }
   ];
   PLATES.slice().reverse().forEach(p => SK.unshift({ id: p.id, name: p.name, plate: p }));
   const plateImgs = new Map(), readyFns = [];
