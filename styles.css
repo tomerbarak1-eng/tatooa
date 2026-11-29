@@ -26,7 +26,7 @@
 html{scroll-behavior:smooth}
 body{
   margin:0;background:var(--paper);color:var(--ink);
-  font-family:var(--font);font-size:16px;line-height:1.6;
+  font-family:var(--font);font-size:1rem;line-height:1.6;   /* rem, so the accessibility toolbar's text-size buttons scale it */
   -webkit-text-size-adjust:100%;
 }
 img,canvas{max-width:100%;display:block}
@@ -404,3 +404,45 @@ main,.stepper{position:relative;z-index:1}   /* page content paints above the de
 .mute-btn{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);width:40px;height:40px;font-size:1rem;line-height:1;cursor:pointer;color:inherit;flex:none}
 .mute-btn:hover,.mute-btn:focus-visible{border-color:var(--accent)}
 @media (max-width:900px){.mute-btn{margin-inline-start:auto}.top-cta{margin-inline-start:0}}
+
+/* ===== Accessibility toolbar (a11y.js) + statement dialog ===== */
+.a11y{position:fixed;bottom:18px;inset-inline-end:16px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.a11y-btn{width:52px;height:52px;display:grid;place-items:center;border:2px solid var(--card);border-radius:50%;background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:var(--shadow)}
+.a11y-btn:hover{background:var(--accent-2)}
+.a11y-btn:focus-visible,.a11y-opt:focus-visible,.a11y-link:focus-visible,.a11y-close:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 6px var(--card)}
+.a11y-panel{order:-1;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.a11y-title{font-size:1.15rem;margin:0 0 10px}
+.a11y-title:focus{outline:none}
+.a11y-size{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.a11y-size-label{flex:1;font-weight:600}
+.a11y-size-val{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+.a11y-list{display:grid;gap:6px;margin-bottom:10px}
+.a11y-opt{font:inherit;text-align:start;min-height:44px;padding:8px 12px;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:var(--radius);cursor:pointer}
+.a11y-step{min-width:44px;text-align:center;font-weight:700}
+.a11y-opt:hover:not(:disabled){background:var(--paper-2)}
+.a11y-opt:disabled{opacity:.45;cursor:not-allowed}
+.a11y-opt[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.a11y-opt[aria-pressed="true"]::before{content:"✓ "}
+.a11y-reset{width:100%}
+.a11y-link{display:block;margin:10px 0 0;padding:0;font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:32px}
+.a11y-close{display:block;width:100%;margin-top:6px;min-height:44px;font:inherit;background:var(--ink);color:var(--paper);border:0;border-radius:var(--radius);cursor:pointer}
+.a11y-statement{max-width:640px;width:calc(100vw - 32px);max-height:calc(100vh - 48px);overflow:auto;padding:24px;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-top:4px solid var(--accent)}
+.a11y-statement::backdrop{background:rgba(17,17,17,.6)}
+.a11y-statement h2:focus{outline:none}
+.a11y-statement h3{margin-top:1.2em}
+.a11y-statement ul{padding-inline-start:1.2em}
+@media (max-width:900px){.a11y{bottom:72px}}
+
+/* Display modes (classes set on <html> by a11y.js) */
+.a11y-contrast{--muted:#111;--line:#111;--ink-2:#000;--accent:#6e0f16;--accent-2:#4d0a0f}
+.a11y-contrast body{background:#fff;color:#000}
+.a11y-invert{filter:invert(1) hue-rotate(180deg)}
+.a11y-invert img,.a11y-invert canvas,.a11y-invert video{filter:invert(1) hue-rotate(180deg)}
+.a11y-gray{filter:grayscale(1)}
+.a11y-invert.a11y-gray{filter:invert(1) hue-rotate(180deg) grayscale(1)}
+.a11y-links a{text-decoration:underline !important;text-underline-offset:.2em;text-decoration-thickness:2px;outline:2px solid var(--accent);outline-offset:2px}
+.a11y-font body,.a11y-font button,.a11y-font input,.a11y-font select,.a11y-font textarea{font-family:Arial,'Heebo',sans-serif}
+.a11y-font{--serif:Arial,'Heebo',sans-serif;--display:Arial,'Heebo',sans-serif}
+.a11y-spacing body{line-height:2;letter-spacing:.05em;word-spacing:.12em}
+.a11y-still *,.a11y-still *::before,.a11y-still *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+.a11y-still .ink-drop{opacity:0}

@@ -396,6 +396,7 @@
     <div>
       <h4>חשוב לדעת</h4>
       <p class="fine">הסקיצות וההדמיות להשראה בלבד. השימוש מגיל 18. ההדמיה אינה התחייבות רפואית ואינה מחליפה ייעוץ על אלרגיה לדיו או צלקות קיימות. סקיצות שנוצרות בבינה מלאכותית על בסיס רפרנס הן להשראה בלבד.</p>
+      <p class="fine"><a href="#" data-a11y-statement>הצהרת נגישות</a></p>
     </div>
   </div>
   <p class="footer-legal">TATOOA · אב־טיפוס להדגמה אקדמית. האמנים, המחירים והתשלומים בדויים.</p>
@@ -431,9 +432,40 @@
   </svg>
 </div>
 
+<!-- Accessibility statement (הצהרת נגישות). Required content per Kol-Zchut: how the site was made accessible,
+     how to operate it, what is not accessible, and how to contact the operator.
+     Source: https://www.kolzchut.org.il/he/הנגשת_אתרי_אינטרנט_ואפליקציות_לאנשים_עם_מוגבלות
+     TODO: replace the contact line with the real accessibility coordinator's details before launch. -->
+<dialog class="a11y-statement" id="a11yStatement" aria-labelledby="a11yStatementTitle">
+  <h2 id="a11yStatementTitle" tabindex="-1">הצהרת נגישות</h2>
+  <p>TATOOA מחויבת לאפשר שימוש באתר לכל אדם, כולל אנשים עם מוגבלות. אנחנו פועלים להתאים את האתר לתקן הישראלי ת"י 5568 (המבוסס על הנחיות WCAG) ולתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013. האתר הוא אב־טיפוס בפיתוח, ולכן ההתאמה עדיין לא הושלמה ולא נבדקה על ידי גורם מוסמך.</p>
+  <h3>איך הונגש האתר</h3>
+  <ul>
+    <li>מבנה כותרות, תוויות לשדות וניווט מלא במקלדת, עם קישור "דילוג לתוכן" בראש הדף.</li>
+    <li>סימון ברור של האלמנט הממוקד, ותמיכה בכיוון קריאה מימין לשמאל.</li>
+    <li>כפתור נגישות בפינת המסך: הגדלת טקסט, ניגודיות גבוהה, היפוך צבעים, גווני אפור, הדגשת קישורים, גופן קריא, ריווח שורות ועצירת אנימציות. ההגדרות נשמרות בדפדפן.</li>
+    <li>האתר מכבד את ההגדרה "הפחתת תנועה" של מערכת ההפעלה.</li>
+  </ul>
+  <h3>איך משתמשים</h3>
+  <ul>
+    <li>מעבר בין אלמנטים: מקש Tab (אחורה: Shift+Tab). הפעלה: Enter או רווח. סגירת חלון: Esc.</li>
+    <li>בסטודיו ההדמיה אפשר להזיז את הסקיצה במקשי החצים, לשנות גודל ב-+ וב-−, ולסובב ב-[ וב-].</li>
+    <li>את כפתור הנגישות מוצאים בפינה השמאלית התחתונה של המסך.</li>
+  </ul>
+  <h3>חלקים שעדיין לא נגישים</h3>
+  <ul>
+    <li>ההדמיה מצויירת על קנבס, ותוכנה אינו מוקרא לקוראי מסך. ההערכה והבחירות סביבה כן נגישות.</li>
+    <li>העוזרת הקולית דורשת מיקרופון ואינה מתאימה לאנשים עם לקות דיבור או שמיעה. כל הפעולות באתר אפשריות גם בלעדיה.</li>  </ul>
+  <h3>פנייה בנושא נגישות</h3>
+  <p>נתקלתם בבעיה, או צריכים חלופה לתוכן שאינו נגיש? פנו אלינו דרך <a href="https://github.com/tomerbarak1-eng/tatooa/issues">דף הפניות של הפרויקט ב-GitHub</a>. פרטי רכז/ת הנגישות ייווספו לפני ההשקה.</p>
+  <p class="fine">עודכן לאחרונה: 29.11.2026</p>
+  <button type="button" class="btn primary" data-a11y-close>סגירה</button>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 <script src="voice-local.js"></script>
 <script src="voice.js"></script>
+<script src="a11y.js"></script>
 </body>
 </html>
