@@ -14,7 +14,7 @@
 <a class="skip" href="#main">דילוג לתוכן</a>
 
 <header class="topbar">
-  <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small>Tattoo simulation atelier</small></a>
+  <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small lang="en">Tattoo simulation atelier</small></a>
   <nav aria-label="ניווט ראשי">
     <a href="#/home" data-nav="home">בית</a>
     <a href="#/studio" data-nav="studio">סטודיו הדמיה</a>
@@ -26,16 +26,16 @@
   <button type="button" class="mute-btn" id="muteBtn" aria-pressed="false"></button>
   <a class="btn primary small top-cta" href="#/studio">להתחיל הדמיה</a>
 </header>
-<div class="demo-banner" role="note">אב־טיפוס להדגמה · האמנים, המחירים והתשלומים בדויים</div>
+<aside class="demo-banner" aria-label="הודעה על אב־טיפוס">אב־טיפוס להדגמה · האמנים, המחירים והתשלומים בדויים</aside>
 
-<ol class="stepper" id="stepper" aria-label="שלבי התהליך">
+<nav class="stepper" id="stepper" aria-label="שלבי התהליך"><ol>
   <li data-step="studio"><a href="#/studio"><b>1</b> הדמיה</a></li>
   <li data-step="price"><a href="#/price"><b>2</b> מחיר</a></li>
   <li data-step="artists"><a href="#/artists"><b>3</b> אמנים</a></li>
   <li data-step="request"><a href="#/request"><b>4</b> פנייה</a></li>
-</ol>
+</ol></nav>
 
-<main id="main">
+<main id="main" tabindex="-1">
 
   <section class="screen" data-screen="home" aria-labelledby="h-home">
     <div class="hero">
@@ -57,17 +57,17 @@
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-frame">
           <canvas id="heroCanvas" width="800" height="1000"></canvas>
-          <div class="hero-cap"><span>Live simulation</span><i>● Demo</i></div>
+          <div class="hero-cap" lang="en"><span>Live simulation</span><i>● Demo</i></div>
         </div>
       </div>
     </div>
 
     <h2 class="section-title">מסע היצירה בארבעה שלבים</h2>
     <ol class="flow">
-      <li><span class="num">01</span><span class="tag-line">Body &amp; area</span><h3>אזור הגוף</h3><p>מעלים תמונה של האמה, הכתף או כל אזור אחר, או בוחרים אזור מוכן.</p><a href="#/studio">לסטודיו ←</a></li>
-      <li><span class="num">02</span><span class="tag-line">Sketch &amp; style</span><h3>סקיצה וסגנון</h3><p>בוחרים סקיצה מובנית או מעלים אחת משלכם, ומגדירים סגנון: דק, בלאקוורק, ריאליזם ועוד.</p><a href="#/studio">לסטודיו ←</a></li>
-      <li><span class="num">03</span><span class="tag-line">Simulation</span><h3>הדמיה על העור</h3><p>גוררים, מגדילים, מסובבים ומשנים שקיפות עד שזה יושב בדיוק. אפשר גם לבדוק כיסוי של קעקוע ישן.</p><a href="#/cover">לכיסוי קעקוע ←</a></li>
-      <li><span class="num">04</span><span class="tag-line">Price &amp; matching</span><h3>מחיר והתאמה</h3><p>מקבלים טווח מחיר, ושולחים בקשה מוכנה לאמנים שמתאימים לסגנון ולתקציב.</p><a href="#/price">להערכת מחיר ←</a></li>
+      <li><span class="num">01</span><span class="tag-line" lang="en">Body &amp; area</span><h3>אזור הגוף</h3><p>מעלים תמונה של האמה, הכתף או כל אזור אחר, או בוחרים אזור מוכן.</p><a href="#/studio">לסטודיו ←</a></li>
+      <li><span class="num">02</span><span class="tag-line" lang="en">Sketch &amp; style</span><h3>סקיצה וסגנון</h3><p>בוחרים סקיצה מובנית או מעלים אחת משלכם, ומגדירים סגנון: דק, בלאקוורק, ריאליזם ועוד.</p><a href="#/studio">לסטודיו ←</a></li>
+      <li><span class="num">03</span><span class="tag-line" lang="en">Simulation</span><h3>הדמיה על העור</h3><p>גוררים, מגדילים, מסובבים ומשנים שקיפות עד שזה יושב בדיוק. אפשר גם לבדוק כיסוי של קעקוע ישן.</p><a href="#/cover">לכיסוי קעקוע ←</a></li>
+      <li><span class="num">04</span><span class="tag-line" lang="en">Price &amp; matching</span><h3>מחיר והתאמה</h3><p>מקבלים טווח מחיר, ושולחים בקשה מוכנה לאמנים שמתאימים לסגנון ולתקציב.</p><a href="#/price">להערכת מחיר ←</a></li>
     </ol>
     <div class="callout">
       <p>מוכנים לראות את ההדמיה על הגוף שלכם?</p>
@@ -106,7 +106,7 @@
 
   <section class="screen" data-screen="studio" aria-labelledby="h-studio">
     <div class="screen-head">
-      <p class="eyebrow">01 · Simulation studio</p>
+      <p class="eyebrow" lang="en">01 · Simulation studio</p>
       <h1 id="h-studio" tabindex="-1">סטודיו הדמיה</h1>
       <p>בחרו אזור בגוף וסקיצה, ומקמו אותה על התמונה.</p>
     </div>
@@ -162,15 +162,15 @@
             <span>רוחב האזור שבתמונה, בערך (ס״מ)</span>
             <input type="number" id="areaCm" min="4" max="80" step="1" inputmode="numeric">
           </label>
-          <label class="field range">
+          <label class="field range" for="scale">
             <span>גודל <output id="scaleOut"></output></span>
             <input type="range" id="scale" min="8" max="90" step="1">
           </label>
-          <label class="field range">
+          <label class="field range" for="rot">
             <span>סיבוב <output id="rotOut"></output></span>
             <input type="range" id="rot" min="-180" max="180" step="1">
           </label>
-          <label class="field range">
+          <label class="field range" for="opacity">
             <span>שקיפות דיו <output id="opOut"></output></span>
             <input type="range" id="opacity" min="30" max="100" step="1">
           </label>
@@ -187,7 +187,7 @@
 
   <section class="screen" data-screen="price" aria-labelledby="h-price">
     <div class="screen-head">
-      <p class="eyebrow">02 · Price estimate</p>
+      <p class="eyebrow" lang="en">02 · Price estimate</p>
       <h1 id="h-price" tabindex="-1">הערכת מחיר</h1>
       <p>הנתונים מולאו מההדמיה. אפשר לשנות אותם.</p>
     </div>
@@ -230,7 +230,7 @@
 
   <section class="screen" data-screen="artists" aria-labelledby="h-artists">
     <div class="screen-head">
-      <p class="eyebrow">03 · Artist matching</p>
+      <p class="eyebrow" lang="en">03 · Artist matching</p>
       <h1 id="h-artists" tabindex="-1">אמנים שמתאימים לכם</h1>
       <p id="artistsIntro"></p>
     </div>
@@ -242,7 +242,7 @@
 
   <section class="screen" data-screen="request" aria-labelledby="h-request">
     <div class="screen-head">
-      <p class="eyebrow">04 · Quote request</p>
+      <p class="eyebrow" lang="en">04 · Quote request</p>
       <h1 id="h-request" tabindex="-1">בקשה להצעת מחיר</h1>
       <p>האמן/ית יקבל/תקבל את ההדמיה, הגודל, הסגנון והתקציב.</p>
     </div>
@@ -285,7 +285,7 @@
 
   <section class="screen" data-screen="artist" aria-labelledby="h-artist">
     <div class="screen-head">
-      <p class="eyebrow">For artists · Lead inbox</p>
+      <p class="eyebrow" lang="en">For artists · Lead inbox</p>
       <h1 id="h-artist" tabindex="-1">אזור אמנים: פניות נכנסות</h1>
       <p>כל פנייה מגיעה כ"תיק לקוח": הדמיה, גודל, סגנון ותקציב.</p>
     </div>
@@ -305,7 +305,7 @@
 
   <section class="screen" data-screen="cover" aria-labelledby="h-cover">
     <div class="page-head">
-      <p class="eyebrow">Cover-up · Rework</p>
+      <p class="eyebrow" lang="en">Cover-up · Rework</p>
       <h1 id="h-cover" tabindex="-1">כיסוי קעקוע ישן: בודקים לפני שמחליטים</h1>
       <p>יש קעקוע שאתם כבר לא אוהבים? מניחים עיצוב חדש על תמונה של הקיים, ורואים אם הוא מכסה אותו, בלי שייצא כתם שחור.</p>
     </div>
@@ -328,7 +328,7 @@
 
   <section class="screen" data-screen="process" aria-labelledby="h-process">
     <div class="page-head">
-      <p class="eyebrow">The process</p>
+      <p class="eyebrow" lang="en">The process</p>
       <h1 id="h-process" tabindex="-1">כאן כל קעקוע מתחיל בשיחה, ממשיך בהדמיה ונסגר בהסכמה</h1>
       <p>ארבעה שלבים מהרעיון ועד התור, בלי ניחושים בדרך.</p>
     </div>
@@ -354,6 +354,7 @@
       <div class="ph" aria-hidden="true"><b>04</b><small>מקום לתמונה</small></div>
     </div>
 
+    <h2 class="sr-only">עקרונות מרכזיים</h2>
     <ul class="pillars">
       <li><span class="no">01</span><h3>מקדמה חלק מהמחיר</h3><p>הלקוח לא משלם יותר ממחיר הקעקוע.</p></li>
       <li><span class="no">02</span><h3>נגד הברזות</h3><p>המקדמה מבטיחה שהתור יתקיים.</p></li>
@@ -375,26 +376,67 @@
     </div>
   </section>
 
+  <section class="screen" data-screen="accessibility" aria-labelledby="h-accessibility">
+    <div class="page-head">
+      <p class="eyebrow" lang="en">Accessibility statement</p>
+      <h1 id="h-accessibility" tabindex="-1">הצהרת נגישות</h1>
+      <p>עודכנה לאחרונה: 29.11.2026. זהו אב־טיפוס אקדמי של קבוצה 12, ולא שירות מסחרי. ההצהרה לא מהווה ייעוץ משפטי.</p>
+    </div>
+    <div class="statement">
+      <h2>המחויבות שלנו</h2>
+      <p>אנחנו רוצים שכל אדם יוכל להשתמש ב־TATOOA, כולל אנשים עם מוגבלות. האתר נבנה במגמה להתאים לתקן הישראלי ת"י 5568 (המבוסס על הנחיות WCAG הבינלאומיות) ברמה AA. <b>עוד לא נערכה בדיקת נגישות חיצונית על ידי מורשה נגישות, ולכן איננו מצהירים על התאמה מלאה לתקן.</b></p>
+
+      <h2>מה הונגש באתר</h2>
+      <ul class="ticks">
+        <li><b>מקלדת:</b> אפשר לעבור על כל האתר עם Tab ולהפעיל כל כפתור וקישור. בסטודיו ההדמיה: חיצים להזזת הסקיצה, פלוס ומינוס לגודל וסוגריים מרובעים לסיבוב. יש קישור "דילוג לתוכן".</li>
+        <li><b>מבנה וקורא מסך:</b> כותרות לפי סדר, אזורי ציון־דרך, תוויות לכל שדה, הודעות שגיאה ועדכוני סטטוס שמוקראים, וכותרת עמוד שמשתנה בכל מסך.</li>
+        <li><b>קריאות:</b> ניגודיות צבעים לפי התקן, טקסט שאפשר להגדיל עד 200% בדפדפן, ושפה מוגדרת לעברית ולקטעים באנגלית.</li>
+        <li><b>תפריט נגישות:</b> הכפתור "נגישות" בפינה התחתונה. בתפריט: הגדלה והקטנת טקסט, ניגודיות גבוהה, הדגשת קישורים, גופן קריא, עצירת אנימציות והדגשת פוקוס. ההעדפות נשמרות בדפדפן שלכם.</li>
+        <li><b>תנועה וצליל:</b> האתר מכבד את ההגדרה "הפחתת תנועה" של מערכת ההפעלה. אפשר לעצור את האנימציה בתפריט הנגישות, והצליל הקצר בסיום ההדמיה ניתן להשתקה בכפתור הפעמון.</li>
+        <li><b>חלופה קולית:</b> שיחה קולית בעברית (ב־Chrome או ב־Edge) שעונה על שאלות ועוברת בין המסכים.</li>
+      </ul>
+
+      <h2>מגבלות ושירותים שלא הונגשו</h2>
+      <ul class="ticks">
+        <li><b>ההדמיה על הגוף היא חזותית במהותה.</b> חלופה: אפשר להגדיר גודל, מיקום וסיבוב בשדות ובמחוונים ולקבל הערכת מחיר כתובה, בלי להסתמך על התמונה.</li>
+        <li>תמונות שמעלים המשתמשים (גוף וסקיצה) אינן מקבלות תיאור טקסטואלי אוטומטי.</li>
+        <li>השיחה הקולית תלויה בדפדפן, בחיבור לאינטרנט ובקול עברי במכשיר, ולכן אינה זמינה בכל סביבה. כל התוכן זמין גם בלעדיה.</li>
+        <li>הבדיקות שנעשו: סריקה אוטומטית עם axe-core ובדיקות מקלדת. <b>לא נבדק עם קורא מסך אנושי</b> ולא על כל הדפדפנים והמכשירים.</li>
+        <li>בגרסה הזו אין וידאו ואין קבצי PDF.</li>
+      </ul>
+
+      <h2>פנייה בנושא נגישות</h2>
+      <p>מצאתם בעיה או שצריך חלופה? נשמח לתקן.</p>
+      <dl class="contact">
+        <dt>רכז/ת נגישות</dt><dd><mark>יש להשלים שם לפני פרסום</mark></dd>
+        <dt>טלפון</dt><dd><mark>יש להשלים לפני פרסום</mark></dd>
+        <dt>דוא"ל</dt><dd><mark>יש להשלים לפני פרסום</mark></dd>
+      </dl>
+      <p class="fine">פרטי הקשר הם מקומות שמורים בכוונה: אסור להמציא אותם, והם צריכים להגיע מהקבוצה לפני שמפרסמים את האתר לציבור.</p>
+    </div>
+  </section>
+
 </main>
 
 <footer class="footer">
   <div class="footer-grid">
     <div>
-      <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small>Tattoo simulation atelier</small></a>
+      <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small lang="en">Tattoo simulation atelier</small></a>
       <p class="fine">אב־טיפוס של קבוצה 12: תומר ברק, שוהם אטיאס ושירי שלל.</p>
     </div>
     <div>
-      <h4>ניווט</h4>
+      <h2 class="foot-h">ניווט</h2>
       <ul>
         <li><a href="#/studio">סטודיו הדמיה</a></li>
         <li><a href="#/artists">גילוי אמנים</a></li>
         <li><a href="#/cover">כיסוי קעקוע</a></li>
         <li><a href="#/process">תהליך היצירה</a></li>
         <li><a href="#/artist">אזור אמנים</a></li>
+        <li><a href="#/accessibility">הצהרת נגישות</a></li>
       </ul>
     </div>
     <div>
-      <h4>חשוב לדעת</h4>
+      <h2 class="foot-h">חשוב לדעת</h2>
       <p class="fine">הסקיצות וההדמיות להשראה בלבד. השימוש מגיל 18. ההדמיה אינה התחייבות רפואית ואינה מחליפה ייעוץ על אלרגיה לדיו או צלקות קיימות. סקיצות שנוצרות בבינה מלאכותית על בסיס רפרנס הן להשראה בלבד.</p>
     </div>
   </div>
@@ -435,5 +477,6 @@
 <script src="app.js"></script>
 <script src="voice-local.js"></script>
 <script src="voice.js"></script>
+<script src="a11y.js"></script>
 </body>
 </html>
