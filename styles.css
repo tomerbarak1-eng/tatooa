@@ -129,7 +129,7 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 56px}
 .hero-visual{position:relative;max-width:380px;justify-self:center;width:100%}
 .hero-visual::after{content:"";position:absolute;inset-inline-start:-14px;bottom:-14px;width:46%;height:34%;background:var(--accent);z-index:0}
 .hero-frame{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);padding:8px;box-shadow:var(--shadow)}
-.hero-frame canvas{filter:grayscale(1) contrast(1.06)}
+.hero-frame canvas{filter:none}
 .hero-cap{display:flex;justify-content:space-between;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:8px 2px 0;direction:ltr}
 .hero-cap i{font-style:normal;color:var(--accent)}
 
