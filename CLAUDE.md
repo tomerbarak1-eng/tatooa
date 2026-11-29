@@ -114,6 +114,14 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 - **Statement:** `#/accessibility` (linked from the footer, the toolbar and voice navigation). The coordinator name, phone and email are **placeholders (`<mark>`) on purpose**: fill them with the group's real details before publishing, never invent them.
 - **Checked:** a custom script for contrast, headings, landmarks, names, language and font size on every screen in normal, high-contrast and 150% text modes, plus overflow at 320px. A first axe-core run (before the fixes) found landmark, heading-order and ARIA issues. **Not done:** a human screen-reader test (NVDA/VoiceOver/TalkBack), an external accessibility audit, or an axe re-run after the fixes.
 
+## Realistic studio (branch `feature/realistic-studio`)
+
+- **Studio flow:** pick a gender and a side, see a full-body figure, click an area (or its chip) to zoom in (`S.zoom`), then place the tattoo. `art.js` draws the figures (`drawFigure`, `AREAS` = click windows in figure coordinates 800x1800) and the zoomed areas (`BODIES`). Everything is code-drawn, not photographic.
+- **Realistic sketches:** `plate-*` sketches are scans of public-domain or CC0 plates in `assets/art/` (Redouté, Merian). `renderPlate` crops them, removes the paper and keeps the ink; style `color` keeps the original colours. Credits are in `CREDITS.md` and the `#/credits` page: add a line for every new image.
+- **Do not add:** photos or tattoos scraped from Pinterest or search engines, or photos of people without a written agreement. The PRD's IP clause (section 7) and privacy rules apply. For real body photos see `assets/body/README.md`.
+- **Cover-up** needs an uploaded photo of the existing tattoo; the built-in bodies never fake an old tattoo.
+- `server.js` serves `assets/art/*` and `assets/body/*` (jpg and png only).
+
 ## Older redesign (Stitch dark UI), superseded by the Atelier design
 
 

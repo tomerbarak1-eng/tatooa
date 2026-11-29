@@ -311,6 +311,7 @@
   }
   const WIDTH_BY_STYLE = { fineline: 0.7, minimal: 0.9, blackwork: 1.7, realism: 1.1, color: 1 };
   function renderSketch(def, style, size = 600, ink = '#141414') {
+    if (def.plate) return renderPlate(def, style, size);
     const c = mk(size, size), g = c.getContext('2d'), k = size / 200; g.scale(k, k); g.lineCap = 'round'; g.lineJoin = 'round';
     const wMul = WIDTH_BY_STYLE[style] || 1;
     for (const p of def.parts) {
@@ -458,5 +459,48 @@
     return { sc, ox };
   }
 
-  window.TatooaArt = { BODIES, SKETCHES: SK, drawBody, renderSketch, drawFigure, hitArea, AREAS, areasFor, W, H };
+  /* ---------- realistic sketches from public-domain botanical and insect plates (see CREDITS.md) ---------- */
+  // crop = [x0, y0, x1, y1] as fractions of the scanned plate. The paper is removed so only the ink stays.
+  const PLATES = [
+    { id: 'plate-iris', name: 'איריס', src: 'assets/art/iris-redoute.jpg', crop: [.406, .07, .885, .86] },
+    { id: 'plate-rose', name: 'ורד', src: 'assets/art/rose-redoute.jpg', crop: [.104, .0616, .9167, .885] },
+    { id: 'plate-lily', name: 'שושן', src: 'assets/art/lily-redoute.jpg', crop: [.229, .143, .771, .401] },
+    { id: 'plate-moth', name: 'עש', src: 'assets/art/moth-merian.jpg', crop: [.4896, .58, .854, .771] }
+  ];
+  PLATES.slice().reverse().forEach(p => SK.unshift({ id: p.id, name: p.name, plate: p }));
+  const plateImgs = new Map(), readyFns = [];
+  function plateImage(src) {
+    let e = plateImgs.get(src);
+    if (!e) { e = { img: new Image(), ok: false }; e.img.onload = () => { e.ok = true; readyFns.forEach(f => f()); }; e.img.onerror = () => { e.failed = true; }; e.img.src = src; plateImgs.set(src, e); }
+    return e.ok ? e.img : null;
+  }
+  const smooth = t => t * t * (3 - 2 * t);
+  function renderPlate(def, style, size) {
+    const img = plateImage(def.plate.src);
+    if (!img) return mk(size, size);                         // blank until the scan has loaded; app.js redraws on ready
+    const [fx0, fy0, fx1, fy1] = def.plate.crop, sx = fx0 * img.width, sy = fy0 * img.height, sw = (fx1 - fx0) * img.width, sh = (fy1 - fy0) * img.height;
+    const k = size / Math.max(sw, sh), w = Math.max(2, Math.round(sw * k)), h = Math.max(2, Math.round(sh * k));
+    const c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    const im = g.getImageData(0, 0, w, h), d = im.data, n = w * h;
+    const samples = []; for (let i = 0; i < n; i += Math.max(1, (n / 3000) | 0)) samples.push(.299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]);
+    samples.sort((a, b) => a - b); const paper = Math.max(120, samples[Math.floor(samples.length * .9)]);   // the colour of the page
+    const lo = style === 'fineline' || style === 'minimal' ? .17 : .08;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, r = d[i], gr = d[i + 1], b = d[i + 2];
+      const lum = .299 * r + .587 * gr + .114 * b, mn = Math.min(r, gr, b);
+      const dark = 1 - (.45 * lum + .55 * mn) / paper;                 // 0 on blank paper, 1 for solid ink
+      let a = Math.min(1, Math.max(0, (dark - lo) / .6)); a = Math.pow(a, .85);
+      if (style === 'blackwork') a = Math.min(1, Math.max(0, (a - .15) * 2.4));
+      else if (style === 'minimal') a = a > .38 ? 1 : 0;
+      else if (style === 'fineline') a *= .85;
+      const e = Math.min(x, w - 1 - x, y, h - 1 - y) / (Math.min(w, h) * .05);   // soft edge so the crop never shows a hard line
+      a *= smooth(Math.min(1, e));
+      if (style === 'color') { d[i] = Math.max(0, r * .85); d[i + 1] = Math.max(0, gr * .85); d[i + 2] = Math.max(0, b * .85); }
+      else { d[i] = 22; d[i + 1] = 24; d[i + 2] = 32; }
+      d[i + 3] = Math.round(a * 255);
+    }
+    g.putImageData(im, 0, 0); return c;
+  }
+
+  window.TatooaArt = { BODIES, SKETCHES: SK, drawBody, renderSketch, drawFigure, hitArea, AREAS, areasFor, onReady: fn => readyFns.push(fn), W, H };
 })();

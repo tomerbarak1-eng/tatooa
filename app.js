@@ -85,7 +85,7 @@
   const S = {
     bodySrc: 'builtin', bodyKind: 'forearm', tone: 1, coverUp: false, userBody: null,
     gender: 'woman', view: 'front', zoom: false, hover: null, // zoom=false: full-body view where an area is picked
-    sketchId: 'iris', userSketch: null, style: 'fineline',
+    sketchId: 'plate-iris', userSketch: null, style: 'realism',
     x: 0.5, y: 0.45, scale: 0.38, rot: 0, opacity: 0.92,
     placement: 'forearm', areaCm: 14,
     price: null,            // price form values, filled on entering #/price
@@ -764,9 +764,11 @@
   function drawHero() {
     const c = $('#heroCanvas');
     const body = builtinBody('hand', 1);
-    const sk = renderSketch(SKETCHES.find(s => s.id === 'rose'), 'realism', 600);
-    compose(c.getContext('2d'), W, H, { watermark: false, body, sketch: sk, state: { x: .49, y: .36, scale: .5, rot: -8, opacity: .95 } });
+    const sk = renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'realism', 700);
+    compose(c.getContext('2d'), W, H, { watermark: false, body, sketch: sk, state: { x: .5, y: .4, scale: .4, rot: -6, opacity: .95 } });
   }
+  // The plate scans load after the page; redraw the sketch list, the hero and the studio when each arrives.
+  TatooaArt.onReady(() => { sketchCache.clear(); renderSketchGrid(); drawHero(); draw(); });
   initSound();
   initStudio(); initPrice(); initArtists(); initRequest(); initArtist();
   renderStudioControls();
