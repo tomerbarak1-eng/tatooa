@@ -10,6 +10,7 @@ const path = require('node:path');
 
 const ROOT = __dirname;
 const db = require('./db');
+const api = require('./api');
 
 function loadEnv(file) {
   let text;
@@ -53,7 +54,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'
 };
 // Only these files are served; .env, .git, server.js etc. are never reachable.
-const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'voice.js', 'voice-local.js', 'a11y.js', 'art.js']);
+const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'voice.js', 'voice-local.js', 'a11y.js', 'art.js', 'account.js']);
 const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 
 function send(res, code, body, type = 'application/json; charset=utf-8') {
@@ -82,15 +83,14 @@ async function createSession(res) {
   }
 }
 
-// GET /api/db-check: proves the server can reach Neon and the schema is loaded. Read-only.
+// GET /api/db-check: proves the server can reach Neon and the app's tables are there. Read-only.
 async function dbCheck(res) {
   if (!db.isConfigured()) return send(res, 503, { connected: false, error: 'DATABASE_URL is not set in .env' });
   try {
     const [row] = await db.query(
       `SELECT now() AS server_time,
-              (SELECT count(*)::int FROM public.style) AS styles,
-              (SELECT count(*)::int FROM public.placement) AS placements,
-              (SELECT count(*)::int FROM public.pricing_param) AS pricing_params`);
+              (SELECT count(*)::int FROM public.artists) AS artists,
+              (SELECT count(*)::int FROM public.leads) AS leads`);
     send(res, 200, { connected: true, ...row });
   } catch (e) {
     console.error('db-check failed:', e.message);
@@ -107,6 +107,11 @@ const server = http.createServer((req, res) => {
     // The custom header forces a CORS preflight for cross-site pages, which this server never answers.
     if (req.method !== 'POST' || req.headers['x-tatooa'] !== '1') return send(res, 405, { error: 'POST with X-Tatooa: 1 only' });
     return createSession(res);
+  }
+
+  // Sign-in and leads (api.js).
+  if (url.pathname.startsWith('/api/auth/') || url.pathname === '/api/leads' || url.pathname.startsWith('/api/leads/')) {
+    return api.handle(req, res, url, send);
   }
 
   if (url.pathname === '/api/db-check') {

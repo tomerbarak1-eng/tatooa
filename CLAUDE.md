@@ -153,3 +153,11 @@ The team's UX/UI lives in the Stitch project "AI Tattoo Visualizer Platform" (id
 ## Content caveat
 
 All artists (names, studios, ratings), the pricing table and its multipliers are **demo placeholders** made up for the prototype. Payments, license verification, health forms and AR/LiDAR are mocked or shown as "coming soon". Don't present them as real. Replace the pricing table when the group has real data (the planned survey of about 50 artists).
+
+## Sign-in and leads in Neon (server.js, api.js, account.js)
+
+- `api.js` serves `/api/auth/*` (forwards to Neon Auth; users live in `neon_auth."user"`, same database) and `/api/leads` (`public.leads`, through `db.js`). The browser holds only an HttpOnly cookie; every call needs `X-Tatooa: 1`.
+- With the server running, sending and viewing requests needs a signed-in user, and each user sees only their own (a Neon Auth `admin` sees all). A failed save is shown to the user; never fall back to the browser silently.
+- Without the server (GitHub Pages) the app stays in demo mode with `localStorage`, and there is no sign-in.
+- `.env` needs `DATABASE_URL` (never commit it). The app's tables are in `db/app_schema.sql`; `db/migrations/` is a fuller draft the app does not use.
+- `#/account` has a live database check (`/api/db-check`).

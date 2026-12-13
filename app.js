@@ -119,17 +119,36 @@
   }
 
   /* ================= LEAD STORAGE ================= */
+  const Account = window.TatooaAccount;
   const Store = {
     key: 'tatooa.leads.v1', mem: null,
+    db: [], // leads loaded from Neon; kept in memory only, never in localStorage
+    remote() { return Account.state.server; },
+    async load() {
+      this.db = [];
+      if (this.remote() && Account.state.user && Account.state.database) this.db = (await Account.call('api/leads')).leads;
+    },
     all() {
+      if (this.remote()) return this.db;
       try { const raw = localStorage.getItem(this.key); if (raw) this.mem = JSON.parse(raw); } catch (e) { /* blocked: keep memory copy */ }
       if (!Array.isArray(this.mem)) this.mem = [];
       return this.mem;
     },
     save() { try { localStorage.setItem(this.key, JSON.stringify(this.mem)); return true; } catch (e) { return false; } },
-    add(lead) { this.all().unshift(lead); return this.save(); },
+    // With a server the lead must reach the database: a failure throws and nothing is pretended.
+    async add(lead) {
+      if (!this.remote()) { this.all().unshift(lead); return this.save(); }
+      const r = await Account.call('api/leads', 'POST', lead);
+      this.db.unshift(r.lead); return true;
+    },
     get(id) { return this.all().find(l => l.id === id); },
-    update(id, patch) { const l = this.get(id); if (l) { Object.assign(l, patch); this.save(); } return l; },
+    update(id, patch) {
+      const l = this.get(id); if (!l) return l;
+      Object.assign(l, patch);
+      if (!this.remote()) this.save();
+      else Account.call('api/leads/' + id, 'PATCH', patch).catch(async e => { toast('לא נשמר במסד: ' + e.message); await this.load().catch(() => { }); renderInbox(); });
+      return l;
+    },
     clear() { this.mem = []; try { localStorage.removeItem(this.key); } catch (e) { } }
   };
 
@@ -540,7 +559,7 @@
     $('#requestError').hidden = true;
   }
   function initRequest() {
-    $('#requestForm').addEventListener('submit', e => {
+    $('#requestForm').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target, err = $('#requestError');
       const bad = [...f.querySelectorAll('input[required]')].find(i => !i.checkValidity());
@@ -549,6 +568,9 @@
         err.textContent = msg; err.hidden = false; bad.focus(); return;
       }
       err.hidden = true;
+      if (Store.remote() && !Account.state.user) {
+        err.innerHTML = 'כדי לשלוח בקשה צריך <a href="#/account">להתחבר או להירשם</a>. הפרטים שמילאתם יישמרו כאן.'; err.hidden = false; return;
+      }
       const p = S.price, a = ARTISTS.find(x => x.id === S.artistId);
       const lead = {
         id: 'L' + Date.now().toString(36), createdAt: new Date().toISOString(), artistId: a.id, status: 'new',
@@ -556,7 +578,12 @@
         details: { ...p }, estimate: { low: S.estimate.low, high: S.estimate.high, mid: S.estimate.mid }, quote: S.quote,
         sim: simPreview, stencil: stencilDataURL(), healthSent: false, aftercareSent: false
       };
-      const saved = Store.add(lead);
+      const button = f.querySelector('button[type=submit]');
+      let saved;
+      button.disabled = true;
+      try { saved = await Store.add(lead); }
+      catch (x) { err.textContent = 'הבקשה לא נשלחה: ' + x.message; err.hidden = false; return; }
+      finally { button.disabled = false; }
       S.lastLeadId = lead.id;
       if (!saved) toast('הדפדפן חוסם שמירה מקומית: הפנייה תישמר רק עד רענון הדף.');
       f.reset();
@@ -567,6 +594,7 @@
     const l = Store.get(S.lastLeadId); if (!l) { location.hash = '#/home'; return false; }
     const a = ARTISTS.find(x => x.id === l.artistId);
     $('#doneSummary').innerHTML = `<p>הבקשה נשלחה אל <b>${esc(a.name)}</b> (${esc(a.studio)}). בדרך כלל עונים תוך 24 שעות.</p>
+      <p class="fine">${Store.remote() ? 'הבקשה נשמרה במסד הנתונים (Neon) ✓' : 'מצב הדגמה: הבקשה נשמרה רק בדפדפן הזה.'}</p>
       <p class="fine">אם התור יאושר תתבקשו לשלם מקדמה של 15% (${fmt(depositOf(l.quote))}). לפני ההגעה יישלח אליכם טופס הצהרת בריאות.</p>`;
     return true;
   }
@@ -575,6 +603,7 @@
   const STATUS = { new: 'חדש', countered: 'הצעה נגדית', approved: 'ממתין למקדמה', booked: 'תור נקבע', declined: 'נדחה' };
   let counterOpen = null;
   function enterArtist() {
+    if (Store.remote()) Store.load().then(renderInbox).catch(e => toast(e.message));
     const sel = $('#artistSelect');
     if (!sel.options.length) {
       sel.innerHTML = '<option value="all">כל האמנים (תצוגת הדגמה)</option>' + ARTISTS.map(a => `<option value="${a.id}">${esc(a.name)} · ${esc(a.studio)}</option>`).join('');
@@ -588,7 +617,10 @@
     const leads = Store.all().filter(l => who === 'all' || l.artistId === who);
     const count = s => leads.filter(l => l.status === s).length;
     $('#inboxStats').innerHTML = `<span class="stat"><b>${count('new')}</b>חדשות</span><span class="stat"><b>${count('approved') + count('countered')}</b>ממתינות</span><span class="stat"><b>${count('booked')}</b>תורים</span>`;
-    $('#leadEmpty').hidden = leads.length > 0;
+    const signedOut = Store.remote() && !Account.state.user;
+    $('#leadLogin').hidden = !signedOut;
+    $('#clearDemo').hidden = Store.remote();
+    $('#leadEmpty').hidden = signedOut || leads.length > 0;
     $('#leadList').innerHTML = leads.map(leadCard).join('');
   }
   function leadCard(l) {
@@ -746,6 +778,7 @@
     if (name === 'done' && !enterDone()) return;
     if (name === 'artist') enterArtist();
     if (name === 'studio') draw();
+    if (name === 'account') Account.checkDatabase();
 
     $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
     $$('[data-nav]').forEach(a => {
@@ -777,7 +810,9 @@
   renderStudioControls();
   drawHero();
   window.addEventListener('hashchange', route);
-  route();
+  // Wait for the server's answer before the first screen, so the inbox never flashes browser-only data.
+  Account.onChange(() => { Store.load().catch(() => { }).then(() => { if (currentScreen === 'artist') renderInbox(); }); });
+  Account.ready.then(() => Store.load().catch(() => { })).then(route);
   // Re-render canvases once Heebo is loaded (used by the script sketch and the watermark).
   if (document.fonts && document.fonts.load) {
     Promise.all([document.fonts.load('300 64px Heebo'), document.fonts.load('800 40px Heebo'), document.fonts.load('500 20px Heebo')])
