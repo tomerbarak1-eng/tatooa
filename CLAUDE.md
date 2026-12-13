@@ -114,6 +114,17 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 - **Statement:** `#/accessibility` (linked from the footer, the toolbar and voice navigation). The coordinator name, phone and email are **placeholders (`<mark>`) on purpose**: fill them with the group's real details before publishing, never invent them.
 - **Checked:** a custom script for contrast, headings, landmarks, names, language and font size on every screen in normal, high-contrast and 150% text modes, plus overflow at 320px. A first axe-core run (before the fixes) found landmark, heading-order and ARIA issues. **Not done:** a human screen-reader test (NVDA/VoiceOver/TalkBack), an external accessibility audit, or an axe re-run after the fixes.
 
+## Realistic studio (branch `feature/realistic-studio`)
+
+- **Studio flow:** pick a gender and a side, see a full-body avatar, click an area (or its chip) to zoom in (`S.zoom`), then place the tattoo. `art.js` draws the avatars (`drawFigure`, `figureLayer`; `AREAS` = click windows in figure coordinates 800x1800) and the zoomed skin areas (`BODIES`). The avatars are a stylised game-character look (face, hair, tank top, shorts, sneakers) so they stay modest; the zoomed areas show bare skin. Everything is code-drawn, not photographic.
+- **Realistic sketches:** `plate-*` sketches are scans of public-domain or CC0 plates in `assets/art/` (Redouté, Merian). `renderPlate` crops them, removes the paper and keeps the ink; style `color` keeps the original colours. Credits are in `CREDITS.md` and the `#/credits` page: add a line for every new image.
+- **Do not add:** photos or tattoos scraped from Pinterest or search engines, or photos of people without a written agreement. The PRD's IP clause (section 7) and privacy rules apply. For real body photos see `assets/body/README.md`.
+- **Watermark:** the on-screen studio preview and the home hero have none (`compose(..., { watermark: false })`). Share images and the lead snapshot sent to artists still carry it, because PRD section 2 ties the clean stencil to the cleared deposit.
+- **Man model photo:** the man's front view is `assets/body/man-model.webp` (413 px, supplied and approved by the group; license still to be recorded in `CREDITS.md`). `MAN` in `art.js` holds the crop and the click windows in photo pixels; `manSkin()` samples his forearm so the zoomed skin matches him, which is why the tone chips are hidden for the man. The back view and the woman remain drawn avatars. If the photo must be replaced, swap the file and re-check the windows (a 4:5 grid overlay is easy to draw on a canvas).
+- **Avatars:** the man (broad build, T-shirt with sleeves, cargo shorts, short hair, stubble) and the woman (tank top, shorts, long hair) are deliberately different people; keep them distinguishable.
+- **Cover-up** needs an uploaded photo of the existing tattoo; the built-in bodies never fake an old tattoo.
+- `server.js` serves `assets/art/*` and `assets/body/*` (jpg and png only).
+
 ## Older redesign (Stitch dark UI), superseded by the Atelier design
 
 
@@ -142,3 +153,11 @@ The team's UX/UI lives in the Stitch project "AI Tattoo Visualizer Platform" (id
 ## Content caveat
 
 All artists (names, studios, ratings), the pricing table and its multipliers are **demo placeholders** made up for the prototype. Payments, license verification, health forms and AR/LiDAR are mocked or shown as "coming soon". Don't present them as real. Replace the pricing table when the group has real data (the planned survey of about 50 artists).
+
+## Sign-in and leads in Neon (server.js, api.js, account.js)
+
+- `api.js` serves `/api/auth/*` (forwards to Neon Auth; users live in `neon_auth."user"`, same database) and `/api/leads` (`public.leads`, through `db.js`). The browser holds only an HttpOnly cookie; every call needs `X-Tatooa: 1`.
+- With the server running, sending and viewing requests needs a signed-in user, and each user sees only their own (a Neon Auth `admin` sees all). A failed save is shown to the user; never fall back to the browser silently.
+- Without the server (GitHub Pages) the app stays in demo mode with `localStorage`, and there is no sign-in.
+- `.env` needs `DATABASE_URL` (never commit it). The app's tables are in `db/app_schema.sql`; `db/migrations/` is a fuller draft the app does not use.
+- `#/account` has a live database check (`/api/db-check`).

@@ -17,17 +17,10 @@
   const STYLES = { fineline: 'קווים עדינים', minimal: 'מינימליזם', blackwork: 'בלאקוורק', realism: 'ריאליזם', color: 'צבעוני' };
   const PLACEMENTS = {
     forearm: { label: 'אמה', cm: 14 }, upperarm: { label: 'זרוע / כתף', cm: 22 }, calf: { label: 'שוק', cm: 18 },
-    wrist: { label: 'שורש כף היד', cm: 8 }, back: { label: 'גב', cm: 40 }, chest: { label: 'חזה', cm: 30 },
+    wrist: { label: 'שורש כף היד', cm: 8 }, shoulder: { label: 'כתף', cm: 20 }, thigh: { label: 'ירך', cm: 26 }, hand: { label: 'גב כף היד', cm: 10 }, ankle: { label: 'קרסול', cm: 9 }, back: { label: 'גב', cm: 40 }, chest: { label: 'חזה', cm: 30 },
     ribs: { label: 'צלעות', cm: 28 }, neck: { label: 'צוואר', cm: 12 }
   };
-  const BODIES = {
-    forearm: { label: 'אמה', placement: 'forearm', x0: 240, x1: 570,
-      d: 'M250 1000 C 235 800, 255 560, 290 330 C 300 250, 300 170, 310 0 L 500 0 C 505 170, 510 250, 520 330 C 548 560, 575 800, 565 1000 Z' },
-    shoulder: { label: 'כתף', placement: 'upperarm', x0: 180, x1: 725,
-      d: 'M200 1000 C 190 800, 170 560, 190 400 C 210 230, 330 130, 470 130 C 610 130, 700 230, 720 380 C 735 520, 700 760, 640 1000 Z' },
-    calf: { label: 'שוק', placement: 'calf', x0: 210, x1: 580,
-      d: 'M300 0 C 280 150, 210 300, 215 470 C 220 640, 300 800, 320 1000 L 510 1000 C 520 800, 570 620, 575 450 C 580 280, 520 140, 505 0 Z' }
-  };
+  const BODIES = TatooaArt.BODIES; // label, placement and default tattoo spot per body area
   const TONES = [
     { name: 'בהיר', hex: '#f1c9a5' }, { name: 'בינוני', hex: '#d9a57c' },
     { name: 'שחום', hex: '#a8714a' }, { name: 'כהה', hex: '#6b4429' }
@@ -36,7 +29,7 @@
   const PRICING = {
     base: 250, minimum: 350, coverage: 0.6, spread: [0.85, 1.25],
     perCm2: { fineline: 7, minimal: 6, blackwork: 10, realism: 20, color: 14 },
-    placement: { forearm: 1, upperarm: 1, calf: 1, wrist: 1.1, back: 0.95, chest: 1.15, ribs: 1.3, neck: 1.35 },
+    placement: { forearm: 1, upperarm: 1, calf: 1, wrist: 1.1, shoulder: 1.05, thigh: 1.0, hand: 1.25, ankle: 1.15, back: 0.95, chest: 1.15, ribs: 1.3, neck: 1.35 },
     complexity: { 1: 0.85, 2: 1, 3: 1.35 },
     color: 1.25, coverUp: 1.3, deposit: 0.15
   };
@@ -50,7 +43,7 @@
   ];
   // Built-in sketches as SVG path data on a 200×200 box (drawn with Path2D, so the canvas never gets tainted).
   const circle = (cx, cy, r) => `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`;
-  const SKETCHES = [
+  const LEGACY_SKETCHES = [
     { id: 'flower', name: 'פרח', parts: [
       { d: 'M100 75 C 86 56, 90 40, 100 30 C 110 40, 114 56, 100 75 Z', repeat: 5, cx: 100, cy: 75, w: 2.2, color: '#e06a8b' },
       { d: circle(100, 75, 8), w: 2.2, color: '#f2c14e' },
@@ -85,17 +78,21 @@
       { text: 'חופש', x: 100, y: 118, size: 64, weight: 300, color: '#b0413e' },
       { d: 'M40 138 C 80 150, 130 126, 168 140', w: 1.6 }] }
   ];
+  const SKETCHES = TatooaArt.SKETCHES.concat(LEGACY_SKETCHES);
   const WIDTH_BY_STYLE = { fineline: 0.7, minimal: 0.9, blackwork: 1.7, realism: 1.1, color: 1 };
 
   /* ================= STATE ================= */
   const S = {
     bodySrc: 'builtin', bodyKind: 'forearm', tone: 1, coverUp: false, userBody: null,
-    sketchId: 'flower', userSketch: null, style: 'fineline',
+    gender: 'woman', view: 'front', zoom: false, hover: null, // zoom=false: full-body view where an area is picked
+    sketchId: 'plate-iris', userSketch: null, style: 'realism',
     x: 0.5, y: 0.45, scale: 0.38, rot: 0, opacity: 0.92,
     placement: 'forearm', areaCm: 14,
     price: null,            // price form values, filled on entering #/price
     estimate: null, artistId: null, quote: null, lastLeadId: null
   };
+
+  let pendingCover = false; // the user ticked "cover-up" and we are waiting for the upload
 
   /* ================= HELPERS ================= */
   function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -122,84 +119,56 @@
   }
 
   /* ================= LEAD STORAGE ================= */
+  const Account = window.TatooaAccount;
   const Store = {
     key: 'tatooa.leads.v1', mem: null,
+    db: [], // leads loaded from Neon; kept in memory only, never in localStorage
+    remote() { return Account.state.server; },
+    async load() {
+      this.db = [];
+      if (this.remote() && Account.state.user && Account.state.database) this.db = (await Account.call('api/leads')).leads;
+    },
     all() {
+      if (this.remote()) return this.db;
       try { const raw = localStorage.getItem(this.key); if (raw) this.mem = JSON.parse(raw); } catch (e) { /* blocked: keep memory copy */ }
       if (!Array.isArray(this.mem)) this.mem = [];
       return this.mem;
     },
     save() { try { localStorage.setItem(this.key, JSON.stringify(this.mem)); return true; } catch (e) { return false; } },
-    add(lead) { this.all().unshift(lead); return this.save(); },
+    // With a server the lead must reach the database: a failure throws and nothing is pretended.
+    async add(lead) {
+      if (!this.remote()) { this.all().unshift(lead); return this.save(); }
+      const r = await Account.call('api/leads', 'POST', lead);
+      this.db.unshift(r.lead); return true;
+    },
     get(id) { return this.all().find(l => l.id === id); },
-    update(id, patch) { const l = this.get(id); if (l) { Object.assign(l, patch); this.save(); } return l; },
+    update(id, patch) {
+      const l = this.get(id); if (!l) return l;
+      Object.assign(l, patch);
+      if (!this.remote()) this.save();
+      else Account.call('api/leads/' + id, 'PATCH', patch).catch(async e => { toast('לא נשמר במסד: ' + e.message); await this.load().catch(() => { }); renderInbox(); });
+      return l;
+    },
     clear() { this.mem = []; try { localStorage.removeItem(this.key); } catch (e) { } }
   };
 
   /* ================= DRAWING ================= */
   const bodyCache = new Map();
-  function builtinBody(kind, toneIdx, cover) {
-    const key = `${kind}|${toneIdx}|${cover}`;
+  function builtinBody(kind, toneIdx) {
+    // For the man, the skin tone comes from the photo model so the zoomed skin matches him.
+    const hex = (S.gender === 'man' && TatooaArt.manSkin()) || TONES[toneIdx].hex;
+    const key = kind + '|' + hex + '|' + S.gender;
     if (bodyCache.has(key)) return bodyCache.get(key);
-    const b = BODIES[kind], tone = TONES[toneIdx].hex;
-    const c = mkCanvas(W, H), g = c.getContext('2d');
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3a3431'); bg.addColorStop(1, '#1d1a18');
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    const p = new Path2D(b.d);
-    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 40; g.fillStyle = tone; g.fill(p); g.restore();
-    g.save(); g.clip(p);
-    const sh = g.createLinearGradient(b.x0, 0, b.x1, 0);
-    sh.addColorStop(0, shade(tone, .55)); sh.addColorStop(.28, shade(tone, .95)); sh.addColorStop(.48, shade(tone, 1.07));
-    sh.addColorStop(.72, shade(tone, .9)); sh.addColorStop(1, shade(tone, .5));
-    g.fillStyle = sh; g.fillRect(0, 0, W, H);
-    const r = rng(7);
-    for (let i = 0; i < 6000; i++) { g.fillStyle = r() < .5 ? 'rgba(0,0,0,.035)' : 'rgba(255,255,255,.035)'; g.fillRect(r() * W, r() * H, 2, 2); }
-    if (cover) { // a faded old tattoo to cover up
-      g.save(); g.globalAlpha = .62; g.filter = 'blur(1.6px)'; g.fillStyle = '#2f4250'; g.strokeStyle = '#2f4250'; g.lineWidth = 7;
-      const cx = 400, cy = 450;
-      g.translate(cx, cy); g.scale(1.25, 1.25); g.translate(-400, -470);
-      g.fill(new Path2D('M330 420 C 360 380, 400 400, 400 440 C 400 400, 440 380, 470 420 C 500 470, 430 530, 400 560 C 370 530, 300 470, 330 420 Z'));
-      g.stroke(new Path2D('M300 590 C 340 570, 460 570, 500 590'));
-      g.restore();
-    }
-    g.restore();
-    bodyCache.set(key, c);
-    return c;
+    const c = mkCanvas(W, H); TatooaArt.drawBody(c.getContext('2d'), kind, hex, S.gender);
+    bodyCache.set(key, c); return c;
   }
 
   const sketchCache = new Map();
   function renderSketch(def, style, size = 600) {
-    const key = `${def.id}|${style}|${size}`;
+    const key = def.id + '|' + style + '|' + size;
     if (sketchCache.has(key)) return sketchCache.get(key);
-    const c = mkCanvas(size, size), g = c.getContext('2d');
-    const k = size / 200; g.scale(k, k);
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    const wMul = WIDTH_BY_STYLE[style] || 1;
-    for (const p of def.parts) {
-      const reps = p.repeat || 1;
-      for (let i = 0; i < reps; i++) {
-        g.save();
-        if (p.repeat) { g.translate(p.cx, p.cy); g.rotate(i * 2 * Math.PI / reps); g.translate(-p.cx, -p.cy); }
-        if (p.text) {
-          g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-          g.font = `${style === 'blackwork' ? 700 : p.weight} ${p.size}px Heebo, Arial, sans-serif`;
-          g.fillStyle = style === 'color' ? p.color : INK;
-          g.fillText(p.text, p.x, p.y);
-        } else {
-          const path = new Path2D(p.d);
-          let fill = null;
-          if (p.fillOverride) fill = p.fillOverride;
-          else if (style === 'color' && p.color) fill = p.color;
-          else if (p.fill || (style === 'blackwork' && p.color)) fill = INK;
-          else if (style === 'realism' && p.color) fill = 'rgba(20,20,20,.38)';
-          if (fill) { g.fillStyle = fill; g.fill(path); }
-          if (p.w) { g.strokeStyle = INK; g.lineWidth = p.w * wMul; g.stroke(path); }
-        }
-        g.restore();
-      }
-    }
-    sketchCache.set(key, c);
-    return c;
+    const c = TatooaArt.renderSketch(def, style, size, INK);
+    sketchCache.set(key, c); return c;
   }
   function currentSketch() {
     if (S.sketchId === 'user' && S.userSketch) return S.userSketch;
@@ -207,7 +176,7 @@
   }
   function currentBody() {
     if (S.bodySrc === 'upload' && S.userBody) return S.userBody;
-    return builtinBody(S.bodyKind, S.tone, S.coverUp);
+    return builtinBody(S.bodyKind, S.tone);
   }
   function drawCover(g, img, w, h) {
     const s = Math.max(w / img.width, h / img.height);
@@ -227,19 +196,25 @@
     g.fillText('TATOOA · הדמיה להשראה בלבד', pad + w * .25, h - pad - bh / 2);
     g.restore();
   }
-  function compose(g, w, h, { watermark = true, outline = false } = {}) {
+  function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null } = {}) {
+    const st = state;
+    // Full-body view: the person picks an area by clicking it, then we zoom in (S.zoom = true)
+    if (st === S && !body && S.bodySrc === 'builtin' && !S.zoom) { TatooaArt.drawFigure(g, S.gender, S.view, (S.gender === 'man' && TatooaArt.manSkin()) || TONES[S.tone].hex, S.hover); return; }
     g.save();
     g.clearRect(0, 0, w, h); g.fillStyle = '#1d1a18'; g.fillRect(0, 0, w, h);
-    drawCover(g, currentBody(), w, h);
-    const sk = currentSketch();
-    const sw = S.scale * w, shh = sw * sk.height / sk.width;
+    drawCover(g, body || currentBody(), w, h);
+    const sk = sketch || currentSketch();
+    const sw = st.scale * w, shh = sw * sk.height / sk.width;
     g.save();
-    g.translate(S.x * w, S.y * h); g.rotate(S.rot * Math.PI / 180);
-    g.globalAlpha = S.opacity; g.globalCompositeOperation = 'multiply';
+    g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
+    g.globalAlpha = st.opacity * .94; g.globalCompositeOperation = 'multiply';
+    g.filter = 'blur(.55px)';               // ink bleeds a little into skin
     g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);
+    g.filter = 'none'; g.globalAlpha = .28; g.globalCompositeOperation = 'soft-light';
+    g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
     g.restore();
     if (outline) {
-      g.save(); g.translate(S.x * w, S.y * h); g.rotate(S.rot * Math.PI / 180);
+      g.save(); g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
       g.lineWidth = 2; g.strokeStyle = 'rgba(20,18,16,.45)';
       g.strokeRect(-sw / 2 - 6, -shh / 2 - 6, sw + 12, shh + 12);
       g.setLineDash([10, 8]); g.strokeStyle = 'rgba(255,255,255,.8)';
@@ -249,7 +224,8 @@
     g.restore();
   }
   function snapshot(w, h, type = 'image/jpeg', q = .82) {
-    const c = mkCanvas(w, h); compose(c.getContext('2d'), w, h); return c.toDataURL(type, q);
+    // Always the chosen area with the tattoo on it, also when the studio still shows the full body.
+    const c = mkCanvas(w, h); compose(c.getContext('2d'), w, h, { body: currentBody() }); return c.toDataURL(type, q);
   }
   function stencilDataURL() {
     const sk = currentSketch(); const s = Math.min(1, 500 / Math.max(sk.width, sk.height));
@@ -266,7 +242,7 @@
   /* ================= STUDIO ================= */
   const stage = $('#stage'), sg = stage.getContext('2d');
   let raf = 0;
-  function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { compose(sg, W, H, { outline: true }); updateReadout(); }); }
+  function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { compose(sg, W, H, { outline: true, watermark: false }); updateReadout(); }); }
   function updateReadout() {
     const { w, h } = sizeCm();
     $('#sizeReadout').textContent = `גודל משוער: ${cm(w)} × ${cm(h)} ס״מ · ${PLACEMENTS[S.placement].label}`;
@@ -276,12 +252,20 @@
   function renderStudioControls() {
     const bodyChips = Object.entries(BODIES).map(([k, b]) => chip(b.label, S.bodySrc === 'builtin' && S.bodyKind === k, `data-body="${k}"`)).join('')
       + (S.userBody ? chip('התמונה שלי', S.bodySrc === 'upload', 'data-body="upload"') : '');
-    $('#bodyChips').innerHTML = bodyChips;
+    $('#bodyChips').innerHTML = bodyChips.replace(/aria-pressed="true"([^>]*data-body="(?!upload))/g, (m, r) => S.zoom ? m : 'aria-pressed="false"' + r);
+    $('#genderChips').innerHTML = chip('אישה', S.gender === 'woman', 'data-gender="woman"') + chip('גבר', S.gender === 'man', 'data-gender="man"');
+    $('#viewChips').innerHTML = chip('חזית', S.view === 'front', 'data-view="front"') + chip('גב', S.view === 'back', 'data-view="back"');
+    const ov = S.bodySrc === 'builtin' && !S.zoom;
+    $('#zoomOut').hidden = ov || S.bodySrc !== 'builtin';
+    $('.stage-hint').textContent = ov ? 'לחצו על אזור בגוף כדי להתקרב אליו ולמקם קעקוע' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
     $('#toneChips').innerHTML = TONES.map((t, i) =>
       `<button type="button" class="chip swatch" style="background:${t.hex}" aria-pressed="${S.tone === i}" aria-label="גוון ${t.name}" title="${t.name}" data-tone="${i}"></button>`).join('');
-    $('#toneWrap').hidden = S.bodySrc === 'upload';
+    $('#toneWrap').hidden = S.bodySrc === 'upload' || (S.gender === 'man' && !!TatooaArt.manSkin());   // the photo model has one fixed skin tone
     $('#coverUp').checked = S.coverUp;
-    $('#coverHint').hidden = !S.coverUp;
+    $('#coverHint').hidden = false;
+    $('#coverHint').textContent = S.coverUp
+      ? 'טיפ: עיצוב חדש צריך להיות כהה וגדול יותר מהקעקוע הישן. אם הישן עדיין בולט מבעד לעיצוב, נסו בלאקוורק או הגדלה.'
+      : 'כיסוי קעקוע דורש תמונה של הקעקוע הקיים. סימון האפשרות יפתח בחירת קובץ.';
     $('#styleChips').innerHTML = Object.entries(STYLES).map(([k, v]) => chip(v, S.style === k, `data-style="${k}"`)).join('');
     renderSketchGrid();
     syncSliders();
@@ -312,14 +296,23 @@
     $('#placement').innerHTML = Object.entries(PLACEMENTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
     $('#bodyChips').addEventListener('click', e => {
       const b = e.target.closest('[data-body]'); if (!b) return;
-      if (b.dataset.body === 'upload') S.bodySrc = 'upload';
-      else { S.bodySrc = 'builtin'; S.bodyKind = b.dataset.body; setPlacement(BODIES[S.bodyKind].placement); }
-      renderStudioControls(); draw();
+      if (b.dataset.body === 'upload') { S.bodySrc = 'upload'; renderStudioControls(); draw(); }
+      else openArea(b.dataset.body);
     });
+    $('#genderChips').addEventListener('click', e => { const b = e.target.closest('[data-gender]'); if (!b) return; S.gender = b.dataset.gender; renderStudioControls(); draw(); });
+    $('#viewChips').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; S.view = b.dataset.view; S.zoom = false; S.bodySrc = 'builtin'; renderStudioControls(); draw(); });
+    $('#zoomOut').addEventListener('click', () => { S.zoom = false; S.bodySrc = 'builtin'; renderStudioControls(); draw(); });
     $('#toneChips').addEventListener('click', e => { const b = e.target.closest('[data-tone]'); if (!b) return; S.tone = +b.dataset.tone; renderStudioControls(); draw(); });
     $('#styleChips').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; S.style = b.dataset.style; renderStudioControls(); draw(); });
     $('#sketchGrid').addEventListener('click', e => { const b = e.target.closest('[data-sketch]'); if (!b) return; S.sketchId = b.dataset.sketch; renderStudioControls(); draw(); });
-    $('#coverUp').addEventListener('change', e => { S.coverUp = e.target.checked; renderStudioControls(); draw(); });
+    $('#coverUp').addEventListener('change', e => {
+      // A cover-up only means something on the real photo of the old tattoo, so ask for the upload first.
+      if (e.target.checked && !S.userBody) {
+        e.target.checked = false; pendingCover = true;
+        toast('כדי לבדוק כיסוי, העלו קודם תמונה של הקעקוע הקיים.'); $('#bodyFile').click(); return;
+      }
+      S.coverUp = e.target.checked; renderStudioControls(); draw();
+    });
     $('#placement').addEventListener('change', e => { setPlacement(e.target.value); syncSliders(); draw(); });
     $('#areaCm').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0) { S.areaCm = clamp(v, 2, 120); draw(); } });
     $('#scale').addEventListener('input', e => { S.scale = e.target.value / 100; syncSliders(); draw(); });
@@ -329,7 +322,11 @@
 
     $('#bodyFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
-      try { S.userBody = downscale(await loadImageFile(f), 1600); S.bodySrc = 'upload'; renderStudioControls(); draw(); toast('התמונה נטענה. עכשיו מקמו את הסקיצה.'); }
+      try {
+        S.userBody = downscale(await loadImageFile(f), 1600); S.bodySrc = 'upload';
+        if (pendingCover) { S.coverUp = true; pendingCover = false; }
+        renderStudioControls(); draw(); toast(S.coverUp ? 'התמונה נטענה. הניחו סקיצה כהה וגדולה מהקעקוע הישן.' : 'התמונה נטענה. עכשיו מקמו את הסקיצה.');
+      }
       catch (err) { toast('לא הצלחנו לקרוא את התמונה. נסו קובץ JPG או PNG.'); }
       e.target.value = '';
     });
@@ -351,6 +348,11 @@
     g.putImageData(im, 0, 0); return c;
   }
 
+  function openArea(k) { // zoom into a body area
+    S.bodySrc = 'builtin'; S.bodyKind = k; S.zoom = true; S.coverUp = false; S.hover = null;
+    setPlacement(BODIES[k].placement); const sp = BODIES[k].spot; if (sp) Object.assign(S, { x: sp[0], y: sp[1], scale: sp[2] });
+    renderStudioControls(); draw(); $('#stage').style.cursor = 'grab';
+  }
   function initGestures() {
     const ptrs = new Map(); let gs = null;
     const pt = e => { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
@@ -360,7 +362,13 @@
       else if (v.length >= 2) gs = { d0: Math.hypot(v[1].x - v[0].x, v[1].y - v[0].y) || 1, a0: Math.atan2(v[1].y - v[0].y, v[1].x - v[0].x), s0: S.scale, r0: S.rot };
       else gs = null;
     };
-    stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pt(e)); start(); e.preventDefault(); });
+    const overview = () => S.bodySrc === 'builtin' && !S.zoom;
+    const areaAt = e => { const p = pt(e); return TatooaArt.hitAreaAt(S.gender, S.view, p.x, p.y); };
+    stage.addEventListener('pointermove', e => { if (!overview()) return; const k = areaAt(e); if (k !== S.hover) { S.hover = k; stage.style.cursor = k ? 'pointer' : 'default'; draw(); } });
+    stage.addEventListener('pointerdown', e => {
+      if (overview()) { const k = areaAt(e); if (k) openArea(k); e.preventDefault(); return; }
+      stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pt(e)); start(); e.preventDefault();
+    });
     stage.addEventListener('pointermove', e => {
       if (!ptrs.has(e.pointerId) || !gs) return;
       ptrs.set(e.pointerId, pt(e));
@@ -552,7 +560,7 @@
     $('#requestError').hidden = true;
   }
   function initRequest() {
-    $('#requestForm').addEventListener('submit', e => {
+    $('#requestForm').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target, err = $('#requestError');
       const bad = [...f.querySelectorAll('input[required]')].find(i => !i.checkValidity());
@@ -561,6 +569,9 @@
         err.textContent = msg; err.hidden = false; bad.focus(); return;
       }
       err.hidden = true;
+      if (Store.remote() && !Account.state.user) {
+        err.innerHTML = 'כדי לשלוח בקשה צריך <a href="#/account">להתחבר או להירשם</a>. הפרטים שמילאתם יישמרו כאן.'; err.hidden = false; return;
+      }
       const p = S.price, a = ARTISTS.find(x => x.id === S.artistId);
       const lead = {
         id: 'L' + Date.now().toString(36), createdAt: new Date().toISOString(), artistId: a.id, status: 'new',
@@ -568,7 +579,12 @@
         details: { ...p }, estimate: { low: S.estimate.low, high: S.estimate.high, mid: S.estimate.mid }, quote: S.quote,
         sim: simPreview, stencil: stencilDataURL(), healthSent: false, aftercareSent: false
       };
-      const saved = Store.add(lead);
+      const button = f.querySelector('button[type=submit]');
+      let saved;
+      button.disabled = true;
+      try { saved = await Store.add(lead); }
+      catch (x) { err.textContent = 'הבקשה לא נשלחה: ' + x.message; err.hidden = false; return; }
+      finally { button.disabled = false; }
       S.lastLeadId = lead.id;
       if (!saved) toast('הדפדפן חוסם שמירה מקומית: הפנייה תישמר רק עד רענון הדף.');
       f.reset();
@@ -579,6 +595,7 @@
     const l = Store.get(S.lastLeadId); if (!l) { location.hash = '#/home'; return false; }
     const a = ARTISTS.find(x => x.id === l.artistId);
     $('#doneSummary').innerHTML = `<p>הבקשה נשלחה אל <b>${esc(a.name)}</b> (${esc(a.studio)}). בדרך כלל עונים תוך 24 שעות.</p>
+      <p class="fine">${Store.remote() ? 'הבקשה נשמרה במסד הנתונים (Neon) ✓' : 'מצב הדגמה: הבקשה נשמרה רק בדפדפן הזה.'}</p>
       <p class="fine">אם התור יאושר תתבקשו לשלם מקדמה של 15% (${fmt(depositOf(l.quote))}). לפני ההגעה יישלח אליכם טופס הצהרת בריאות.</p>`;
     return true;
   }
@@ -587,6 +604,7 @@
   const STATUS = { new: 'חדש', countered: 'הצעה נגדית', approved: 'ממתין למקדמה', booked: 'תור נקבע', declined: 'נדחה' };
   let counterOpen = null;
   function enterArtist() {
+    if (Store.remote()) Store.load().then(renderInbox).catch(e => toast(e.message));
     const sel = $('#artistSelect');
     if (!sel.options.length) {
       sel.innerHTML = '<option value="all">כל האמנים (תצוגת הדגמה)</option>' + ARTISTS.map(a => `<option value="${a.id}">${esc(a.name)} · ${esc(a.studio)}</option>`).join('');
@@ -600,7 +618,10 @@
     const leads = Store.all().filter(l => who === 'all' || l.artistId === who);
     const count = s => leads.filter(l => l.status === s).length;
     $('#inboxStats').innerHTML = `<span class="stat"><b>${count('new')}</b>חדשות</span><span class="stat"><b>${count('approved') + count('countered')}</b>ממתינות</span><span class="stat"><b>${count('booked')}</b>תורים</span>`;
-    $('#leadEmpty').hidden = leads.length > 0;
+    const signedOut = Store.remote() && !Account.state.user;
+    $('#leadLogin').hidden = !signedOut;
+    $('#clearDemo').hidden = Store.remote();
+    $('#leadEmpty').hidden = signedOut || leads.length > 0;
     $('#leadList').innerHTML = leads.map(leadCard).join('');
   }
   function leadCard(l) {
@@ -758,6 +779,7 @@
     if (name === 'done' && !enterDone()) return;
     if (name === 'artist') enterArtist();
     if (name === 'studio') draw();
+    if (name === 'account') Account.checkDatabase();
 
     $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
     $$('[data-nav]').forEach(a => {
@@ -777,14 +799,21 @@
   /* ================= INIT ================= */
   function drawHero() {
     const c = $('#heroCanvas');
-    compose(c.getContext('2d'), W, H);
+    const body = builtinBody('hand', 1);
+    const sk = renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'realism', 700);
+    compose(c.getContext('2d'), W, H, { watermark: false, body, sketch: sk, state: { x: .5, y: .4, scale: .4, rot: -6, opacity: .95 } });
   }
+  // The plate scans load after the page; redraw the sketch list, the hero and the studio when each arrives.
+  TatooaArt.onReady(() => { sketchCache.clear(); bodyCache.clear(); renderStudioControls(); drawHero(); draw(); });
+  TatooaArt.manSkin();   // start loading the photo model right away
   initSound();
   initStudio(); initPrice(); initArtists(); initRequest(); initArtist();
   renderStudioControls();
   drawHero();
   window.addEventListener('hashchange', route);
-  route();
+  // Wait for the server's answer before the first screen, so the inbox never flashes browser-only data.
+  Account.onChange(() => { Store.load().catch(() => { }).then(() => { if (currentScreen === 'artist') renderInbox(); }); });
+  Account.ready.then(() => Store.load().catch(() => { })).then(route);
   // Re-render canvases once Heebo is loaded (used by the script sketch and the watermark).
   if (document.fonts && document.fonts.load) {
     Promise.all([document.fonts.load('300 64px Heebo'), document.fonts.load('800 40px Heebo'), document.fonts.load('500 20px Heebo')])

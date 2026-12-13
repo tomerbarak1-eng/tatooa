@@ -22,6 +22,7 @@
     <a href="#/cover" data-nav="cover">כיסוי קעקוע</a>
     <a href="#/process" data-nav="process">תהליך היצירה</a>
     <a href="#/artist" data-nav="artist">אזור אמנים</a>
+    <a href="#/account" data-nav="account" id="navAccount">התחברות</a>
   </nav>
   <button type="button" class="mute-btn" id="muteBtn" aria-pressed="false"></button>
   <a class="btn primary small top-cta" href="#/studio">להתחיל הדמיה</a>
@@ -57,7 +58,7 @@
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-frame">
           <canvas id="heroCanvas" width="800" height="1000"></canvas>
-          <div class="hero-cap" lang="en"><span>Live simulation</span><i>● Demo</i></div>
+          <div class="hero-cap"><span lang="en">Illustration</span><i>להמחשה בלבד</i></div>
         </div>
       </div>
     </div>
@@ -114,14 +115,17 @@
       <div class="stage">
         <canvas id="stage" width="800" height="1000" tabindex="0" role="img"
           aria-label="הדמיית הקעקוע על הגוף. גררו להזזה. במקלדת: חיצים להזזה, פלוס ומינוס לגודל, סוגריים מרובעים לסיבוב."></canvas>
-        <p class="stage-hint">גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב</p>
+        <p class="stage-hint">לחצו על אזור בגוף כדי להתקרב אליו ולמקם קעקוע</p>
+        <div class="actions center"><button type="button" class="btn ghost small" id="zoomOut" hidden>← חזרה לגוף מלא</button></div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
       </div>
 
       <div class="panel">
         <fieldset>
           <legend>1. אזור בגוף</legend>
-          <div class="chips" id="bodyChips"></div>
+          <div class="chips" id="genderChips" role="group" aria-label="סוג גוף"></div>
+          <div class="chips" id="viewChips" role="group" aria-label="צד הגוף"></div>
+          <div class="chips" id="bodyChips" role="group" aria-label="אזור בגוף"></div>
           <label class="upload">
             <input type="file" id="bodyFile" accept="image/*">
             <span>העלאת תמונה של אזור הגוף</span>
@@ -294,6 +298,11 @@
       <div class="stats" id="inboxStats"></div>
     </div>
     <div class="lead-list" id="leadList"></div>
+    <div class="empty card" id="leadLogin" hidden>
+      <h2>צריך להתחבר</h2>
+      <p>הפניות שמורות במסד הנתונים, ורואים אותן רק אחרי התחברות.</p>
+      <a class="btn primary" href="#/account">להתחברות</a>
+    </div>
     <div class="empty card" id="leadEmpty" hidden>
       <h2>אין עדיין פניות</h2>
       <p>עשו הדמיה כלקוח/ה ושלחו בקשה להצעת מחיר. היא תופיע כאן.</p>
@@ -301,6 +310,44 @@
     </div>
     <p class="fine">הצטרפות חינם. אימות רישיון עסק, יומן מלא וסליקת מקדמה בתוך האפליקציה יתווספו אחרי שלב ה־MVP. כאן הם מוצגים כסימולציה.</p>
     <button type="button" class="btn text danger" id="clearDemo">מחיקת נתוני ההדגמה</button>
+  </section>
+
+  <section class="screen" data-screen="account" aria-labelledby="h-account">
+    <div class="screen-head">
+      <p class="eyebrow" lang="en">Your account</p>
+      <h1 id="h-account" tabindex="-1">התחברות והרשמה</h1>
+      <p>החשבון והפניות שלכם נשמרים במסד הנתונים של TATOOA.</p>
+    </div>
+    <div class="card db-box">
+      <p class="db-status" id="dbStatus" role="status">בודק…</p>
+      <button type="button" class="btn ghost small" id="dbRecheck">בדיקה חוזרת</button>
+    </div>
+    <div class="auth-layout" id="authForms" hidden>
+      <form class="card form" id="loginForm">
+        <h2>התחברות</h2>
+        <label class="field"><span>אימייל</span><input type="email" name="email" autocomplete="username" required dir="ltr"></label>
+        <label class="field"><span>סיסמה</span><input type="password" name="password" autocomplete="current-password" required dir="ltr"></label>
+        <p class="error" role="alert" hidden></p>
+        <button type="submit" class="btn primary">התחברות</button>
+      </form>
+      <form class="card form" id="signupForm">
+        <h2>הרשמה</h2>
+        <label class="field"><span>שם</span><input type="text" name="name" autocomplete="name" required maxlength="100"></label>
+        <label class="field"><span>אימייל</span><input type="email" name="email" autocomplete="email" required dir="ltr"></label>
+        <label class="field"><span>סיסמה (לפחות 8 תווים)</span><input type="password" name="password" autocomplete="new-password" required minlength="8" dir="ltr"></label>
+        <p class="error" role="alert" hidden></p>
+        <button type="submit" class="btn primary">יצירת חשבון</button>
+      </form>
+    </div>
+    <div class="card" id="authUser" hidden>
+      <h2 tabindex="-1">שלום, <span id="userName"></span></h2>
+      <p>מחוברים בתור <span id="userEmail" dir="ltr"></span></p>
+      <div class="actions start">
+        <a class="btn primary" href="#/studio">להדמיה</a>
+        <a class="btn ghost" href="#/artist">הפניות שלי</a>
+        <button type="button" class="btn text" id="logoutBtn">התנתקות</button>
+      </div>
+    </div>
   </section>
 
   <section class="screen" data-screen="cover" aria-labelledby="h-cover">
@@ -376,6 +423,25 @@
     </div>
   </section>
 
+  <section class="screen" data-screen="credits" aria-labelledby="h-credits">
+    <div class="page-head">
+      <p class="eyebrow" lang="en">Credits</p>
+      <h1 id="h-credits" tabindex="-1">קרדיטים ומקורות</h1>
+      <p>הסקיצות הריאליסטיות באתר הן איורים היסטוריים שנמצאים בנחלת הכלל או ברישיון CC0. חתכנו אותם, הסרנו את הנייר והצגנו אותם כדיו. אין כאן קעקועים של אמנים חיים ואין תמונות של אנשים פרטיים.</p>
+    </div>
+    <div class="statement">
+      <ul class="ticks">
+        <li><b>איריס:</b> Pierre-Joseph Redouté ו־De Gouy, <i lang="en">Dalmatian Iris, plate 366, Les Liliacées</i>. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:De_Gouy,_after_Pierre-_Joseph_Redout%C3%A9_-_Dalmatian_Iris_(Iris_pallida),_plate_366,_vol._7_of_Pierre-Joseph_Redout%C3%A9,_%22Les_Liliac%C3%A9es%22,_Paris_18..._-_Google_Art_Project.jpg" rel="noopener">Wikimedia Commons</a></li>
+        <li><b>ורד:</b> Henry Joseph Redouté, <i lang="en">The Roses: China or Bengal Rose</i>, Cleveland Museum of Art. CC0. <a href="https://commons.wikimedia.org/wiki/File:Henry_Joseph_Redout%C3%A9_-_The_Roses-_China_or_Bengal_Rose_-_1943.138_-_Cleveland_Museum_of_Art.tif" rel="noopener">Wikimedia Commons</a></li>
+        <li><b>שושן:</b> Pierre-Joseph Redouté, <i lang="en">Red Lily, plate 7, Les Liliacées</i>, Cleveland Museum of Art. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Pierre-Joseph_Redout%C3%A9_(French,_1759-1840)_-_Red_Lily,_plate_7_from_Les_Liliac%C3%A9es_-_2020.164_-_Cleveland_Museum_of_Art.jpg" rel="noopener">Wikimedia Commons</a></li>
+        <li><b>עש:</b> Maria Sibylla Merian, <i lang="en">Metamorphosis Insectorum Surinamensium</i>, Minneapolis Institute of Art. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Maria_Merian_Metamorphosis_Insectorum_Surinamensium_MIA_P18717.jpg" rel="noopener">Wikimedia Commons</a></li>
+        <li><b>מדוזות ועטלפים:</b> Ernst Haeckel, <i lang="en">Kunstformen der Natur</i> (1904), לוחות Discomedusae ו־Chiroptera. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Discomedusae_8.jpg" rel="noopener">מדוזות</a> · <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Chiroptera.jpg" rel="noopener">עטלפים</a></li>
+      </ul>
+      <p class="fine"><b>תמונת מודל הגבר</b> (מבט קדמי בסטודיו) סופקה על ידי הקבוצה, שבדקה ואישרה את השימוש בה באב־טיפוס. מקור ורישיון טרם תועדו ויש להשלים אותם כאן, ולהחליף את התמונה אם יתגלו בעיות זכויות.</p>
+      <p class="fine">שאר הסקיצות, גוף האישה והמבט האחורי של הגבר הם ציורים מקוריים שנוצרו בקוד לאב־הטיפוס. סטטוס הרישיון נקרא מדפי הקבצים ב־Wikimedia Commons ואינו ייעוץ משפטי.</p>
+    </div>
+  </section>
+
   <section class="screen" data-screen="accessibility" aria-labelledby="h-accessibility">
     <div class="page-head">
       <p class="eyebrow" lang="en">Accessibility statement</p>
@@ -422,7 +488,7 @@
   <div class="footer-grid">
     <div>
       <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small lang="en">Tattoo simulation atelier</small></a>
-      <p class="fine">אב־טיפוס של קבוצה 12: תומר ברק, שוהם אטיאס ושירי שלל.</p>
+      <p class="fine">אב־טיפוס של קבוצה 12: תומר ברק, שוהם אטיאס ושירי שלאל.</p>
     </div>
     <div>
       <h2 class="foot-h">ניווט</h2>
@@ -433,6 +499,7 @@
         <li><a href="#/process">תהליך היצירה</a></li>
         <li><a href="#/artist">אזור אמנים</a></li>
         <li><a href="#/accessibility">הצהרת נגישות</a></li>
+        <li><a href="#/credits">קרדיטים ומקורות</a></li>
       </ul>
     </div>
     <div>
@@ -474,6 +541,8 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="art.js"></script>
+<script src="account.js"></script>
 <script src="app.js"></script>
 <script src="voice-local.js"></script>
 <script src="voice.js"></script>
