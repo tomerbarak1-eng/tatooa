@@ -3,7 +3,8 @@
 // 1. Serves the static files (index.html, app.js, styles.css, voice.js).
 // 2. POST /api/session asks OpenAI for a short-lived client secret for the Realtime API,
 //    so the real OPENAI_API_KEY (read from .env) never reaches the browser.
-// No dependencies: Node 18+ built-ins only.
+// 3. GET /api/db checks the connection to the Neon database (DATABASE_URL in .env).
+// Parts 1 and 2 use Node 18+ built-ins only. Part 3 needs npm install (the pg package).
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -81,6 +82,19 @@ async function createSession(res) {
   }
 }
 
+// Answers whether the Neon database is reachable, without showing the connection string.
+async function dbStatus(res) {
+  if (!process.env.DATABASE_URL) return send(res, 503, { connected: false, error: 'DATABASE_URL is missing. Copy it from Neon (Connect) into .env.' });
+  try {
+    const s = await require('./db').status();
+    send(res, 200, { connected: true, database: s.db, tables: s.tables });
+  } catch (e) {
+    const missing = e.code === 'MODULE_NOT_FOUND';
+    console.error('Database check failed:', e.message);
+    send(res, missing ? 500 : 502, { connected: false, error: missing ? 'Run npm install first (the pg package is missing).' : 'Could not reach the database.' });
+  }
+}
+
 const server = http.createServer((req, res) => {
   // Only answer requests addressed to localhost (blocks DNS-rebinding style abuse of the key).
   if (!HOSTS.has(req.headers.host)) return send(res, 403, { error: 'forbidden host' });
@@ -91,6 +105,8 @@ const server = http.createServer((req, res) => {
     if (req.method !== 'POST' || req.headers['x-tatooa'] !== '1') return send(res, 405, { error: 'POST with X-Tatooa: 1 only' });
     return createSession(res);
   }
+
+  if (url.pathname === '/api/db' && req.method === 'GET') return dbStatus(res);
 
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method not allowed' });
   const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
@@ -104,4 +120,5 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`TATOOA is running at http://localhost:${PORT}`);
   console.log(process.env.OPENAI_API_KEY ? `Voice agent ready (model ${MODEL}).` : 'No OPENAI_API_KEY found: the app works, the voice agent will not connect.');
+  console.log(process.env.DATABASE_URL ? `Database configured: check it at http://localhost:${PORT}/api/db` : 'No DATABASE_URL found: the app works without the database.');
 });

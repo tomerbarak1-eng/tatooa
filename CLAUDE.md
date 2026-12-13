@@ -41,7 +41,7 @@ The prototype covers the spec's MVP "Must Have" scope: simulating a sketch on a 
 
 ## Build / run
 
-There is no build step, package manager, linter or test suite. Open `index.html` in a browser. The only external dependency is Google Fonts (Heebo). Everything else is vanilla HTML/CSS/JS.
+There is no build step, linter or test suite. Open `index.html` in a browser. The only npm dependency is `pg`, used by the database code (`npm install`). The only external dependency is Google Fonts (Heebo). Everything else is vanilla HTML/CSS/JS.
 
 ## Files
 
@@ -51,6 +51,7 @@ There is no build step, package manager, linter or test suite. Open `index.html`
 - `README.md`: a short Hebrew description for the team.
 - `PRD.md`: the group's full product spec, in English.
 - `server.js`, `voice.js`, `voice-local.js`, `package.json`, `.env.example`: the voice agent (branch `feature/voice-agent`, see below).
+- `db.js`, `db/`, `.github/workflows/neon_workflow.yml`: the Neon database (branch `feature/neon-db`, see "Database (Neon)" below).
 - `a11y.js`: the accessibility toolbar (see "Accessibility" below).
 
 ## Branches
@@ -68,6 +69,19 @@ Two modes, chosen by `voice.js` (`MODE`): **local** (default) and **OpenAI** (`?
 - **`voice.js`:** builds a floating "שיחה קולית" button and panel, gets the secret, opens a WebRTC connection (mic track, `oai-events` data channel, SDP POST to `/v1/realtime/calls`), and shows the assistant's transcript from `response.output_audio_transcript.*` events.
 - **Not done yet:** tool calls (for example "go to the price screen"), user-speech transcripts and turn-detection settings. The OpenAI guides read so far (voice-agents, voice-webrtc, realtime) don't cover those event shapes, so check the Realtime client-events reference before adding them.
 - The agent's instructions repeat PRD rules (15% deposit, watermark lock-in, disclaimers). If `PRD.md` or the pricing changes, update `INSTRUCTIONS` in `server.js` too.
+
+## Database (Neon, branch `feature/neon-db`)
+
+A Neon Postgres project, **tatooa** (AWS Europe Central 1, Frankfurt; default branch `production`, database `neondb`). **The site does not use it yet:** leads still live in `localStorage` (`Store` in `app.js`). Only the infrastructure is in place.
+
+- **Schema (`db/schema.sql`):** `artists` and `leads`. `leads` mirrors the lead object in `app.js`: client fields as `client_*` columns, `details`/`estimate`/`counter` as `jsonb`, `sim` and `stencil` as data-URL text, and a `check` on `status` (`new`, `countered`, `approved`, `booked`, `declined`). It is safe to run again (`if not exists`).
+- **Seed (`db/seed.sql`):** the 5 demo artists from `ARTISTS`, upserted on `id`, with `is_demo = true`. They are made-up, like in `app.js`.
+- **`db.js`:** a `pg` `Pool` built lazily from `DATABASE_URL`, so `server.js` still starts without `npm install`. `listArtists`, `listLeads(artistId)`, `addLead(lead)` and `updateLead(id, patch)` take and return the same shapes as `ARTISTS` and `Store` in `app.js`. `updateLead` only accepts the patches the inbox sends (`status`, `counter`, `healthSent`, `aftercareSent`).
+- **`npm run db:setup` (`db/setup.js`):** runs the schema and the seed. It reads `.env` with `process.loadEnvFile` (Node 20.12+), or takes `DATABASE_URL` from the environment.
+- **`GET /api/db` in `server.js`:** reports `connected`, the database name and the table count, never the connection string.
+- **GitHub:** the Neon GitHub integration added the `NEON_API_KEY` secret and the `NEON_PROJECT_ID` variable to the repo. `.github/workflows/neon_workflow.yml` creates a Neon branch `preview/pr-<number>` for each pull request (expires after 14 days), runs `db:setup` on it, and deletes it when the PR closes. It skips PRs from forks, which get no secrets. The free plan allows 10 branches per project.
+- **Secrets:** the connection string contains the password. It goes only in `.env` (git-ignored). The repo is public.
+- **Next step, not done:** move `Store` from `localStorage` to API routes in `server.js` that call `db.js`.
 
 ## How app.js works
 
