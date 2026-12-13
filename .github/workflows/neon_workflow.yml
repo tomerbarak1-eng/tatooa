@@ -1,0 +1,58 @@
+name: Neon database branch for each pull request
+
+# For every pull request, creates a Neon database branch (preview/pr-<number>) from production,
+# runs db/setup.js on it (tables + demo artists), and deletes it when the pull request is closed.
+# NEON_API_KEY (secret) and NEON_PROJECT_ID (variable) were added by the Neon GitHub integration.
+# Pull requests from forks get no secrets, so the jobs skip them.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  create_neon_branch:
+    name: Create Neon branch
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Expire the branch after 14 days
+        run: echo "EXPIRES_AT=$(date -u --date '+14 days' +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+
+      - name: Create Neon branch
+        id: neon
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch_name: preview/pr-${{ github.event.number }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          expires_at: ${{ env.EXPIRES_AT }}
+
+      - name: Create tables and demo artists
+        run: |
+          npm install --no-audit --no-fund
+          npm run db:setup
+        env:
+          DATABASE_URL: ${{ steps.neon.outputs.db_url }}
+
+  delete_neon_branch:
+    name: Delete Neon branch
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch: preview/pr-${{ github.event.number }}
+          api_key: ${{ secrets.NEON_API_KEY }}
