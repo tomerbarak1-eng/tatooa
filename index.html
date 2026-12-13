@@ -22,8 +22,8 @@
     <a href="#/cover" data-nav="cover">כיסוי קעקוע</a>
     <a href="#/process" data-nav="process">תהליך היצירה</a>
     <a href="#/artist" data-nav="artist">אזור אמנים</a>
-    <a href="#/account" data-nav="account" id="navAccount">התחברות</a>
   </nav>
+  <a class="account-link" href="#/account" data-nav="account" id="navAccount">התחברות</a>
   <button type="button" class="mute-btn" id="muteBtn" aria-pressed="false"></button>
   <a class="btn primary small top-cta" href="#/studio">להתחיל הדמיה</a>
 </header>
@@ -484,33 +484,6 @@
 
 </main>
 
-<footer class="footer">
-  <div class="footer-grid">
-    <div>
-      <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small lang="en">Tattoo simulation atelier</small></a>
-      <p class="fine">אב־טיפוס של קבוצה 12: תומר ברק, שוהם אטיאס ושירי שלאל.</p>
-    </div>
-    <div>
-      <h2 class="foot-h">ניווט</h2>
-      <ul>
-        <li><a href="#/studio">סטודיו הדמיה</a></li>
-        <li><a href="#/artists">גילוי אמנים</a></li>
-        <li><a href="#/cover">כיסוי קעקוע</a></li>
-        <li><a href="#/process">תהליך היצירה</a></li>
-        <li><a href="#/artist">אזור אמנים</a></li>
-        <li><a href="#/accessibility">הצהרת נגישות</a></li>
-        <li><a href="#/credits">קרדיטים ומקורות</a></li>
-      </ul>
-    </div>
-    <div>
-      <h2 class="foot-h">חשוב לדעת</h2>
-      <p class="fine">הסקיצות וההדמיות להשראה בלבד. השימוש מגיל 18. ההדמיה אינה התחייבות רפואית ואינה מחליפה ייעוץ על אלרגיה לדיו או צלקות קיימות. סקיצות שנוצרות בבינה מלאכותית על בסיס רפרנס הן להשראה בלבד.</p>
-    </div>
-  </div>
-  <p class="footer-legal">TATOOA · אב־טיפוס להדגמה אקדמית. האמנים, המחירים והתשלומים בדויים.</p>
-</footer>
-
-<!-- Decorative: tattoo machine dripping black ink into a cup, forever (line art, top-right). -->
 <div class="inkwell" aria-hidden="true">
   <svg viewBox="0 0 240 190" focusable="false">
     <ellipse class="ink-shadow" cx="206" cy="180" rx="22" ry="3"/>
@@ -540,6 +513,33 @@
   </svg>
 </div>
 
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small lang="en">Tattoo simulation atelier</small></a>
+      <p class="fine">אב־טיפוס של קבוצה 12: תומר ברק, שוהם אטיאס ושירי שלאל.</p>
+    </div>
+    <div>
+      <h2 class="foot-h">ניווט</h2>
+      <ul>
+        <li><a href="#/studio">סטודיו הדמיה</a></li>
+        <li><a href="#/artists">גילוי אמנים</a></li>
+        <li><a href="#/cover">כיסוי קעקוע</a></li>
+        <li><a href="#/process">תהליך היצירה</a></li>
+        <li><a href="#/artist">אזור אמנים</a></li>
+        <li><a href="#/accessibility">הצהרת נגישות</a></li>
+        <li><a href="#/credits">קרדיטים ומקורות</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="foot-h">חשוב לדעת</h2>
+      <p class="fine">הסקיצות וההדמיות להשראה בלבד. השימוש מגיל 18. ההדמיה אינה התחייבות רפואית ואינה מחליפה ייעוץ על אלרגיה לדיו או צלקות קיימות. סקיצות שנוצרות בבינה מלאכותית על בסיס רפרנס הן להשראה בלבד.</p>
+    </div>
+  </div>
+  <p class="footer-legal">TATOOA · אב־טיפוס להדגמה אקדמית. האמנים, המחירים והתשלומים בדויים.</p>
+</footer>
+
+<!-- Decorative: tattoo machine dripping black ink into a cup, forever (line art, top-right). -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="art.js"></script>
 <script src="account.js"></script>
