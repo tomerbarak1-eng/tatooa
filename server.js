@@ -4,7 +4,9 @@
 // 2. POST /api/session asks OpenAI for a short-lived client secret for the Realtime API,
 //    so the real OPENAI_API_KEY (read from .env) never reaches the browser.
 // 3. GET /api/db checks the connection to the Neon database (DATABASE_URL in .env).
-// Parts 1 and 2 use Node 18+ built-ins only. Part 3 needs npm install (the pg package).
+// 4. /api/leads (GET list, POST new lead, PATCH /api/leads/<id>) stores the leads in that database.
+//    Without DATABASE_URL these answer 503, and app.js keeps the leads in localStorage instead.
+// Parts 1 and 2 use Node 18+ built-ins only. Parts 3 and 4 need npm install (the pg package).
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -95,6 +97,85 @@ async function dbStatus(res) {
   }
 }
 
+// Reads a JSON request body, up to 5 MB (a lead carries two images as data URLs).
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => {
+      size += c.length;
+      if (size > 5 * 1024 * 1024) { reject(Object.assign(new Error('too large'), { status: 413 })); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+      catch { reject(Object.assign(new Error('invalid JSON'), { status: 400 })); }
+    });
+    req.on('error', reject);
+  });
+}
+
+// Leads are shown to other people (the artist inbox), so check what comes in.
+const isText = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+const optText = (v, max) => v === undefined || v === null || (typeof v === 'string' && v.length <= max);
+const isImage = v => v === undefined || v === null || (typeof v === 'string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v));
+const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+function leadProblem(l) {
+  if (!isPlainObject(l)) return 'lead must be an object';
+  if (!/^L[a-z0-9]{1,20}$/.test(l.id || '')) return 'bad id';
+  if (!/^a[0-9]{1,3}$/.test(l.artistId || '')) return 'bad artistId';
+  const c = l.client;
+  if (!isPlainObject(c) || !isText(c.name, 100) || !isText(c.phone, 30)) return 'client name and phone are required';
+  if (!optText(c.city, 100) || !optText(c.dates, 200) || !optText(c.notes, 2000)) return 'client field too long';
+  if (!isPlainObject(l.details) || (l.estimate != null && !isPlainObject(l.estimate))) return 'bad details or estimate';
+  if (l.quote != null && !Number.isInteger(l.quote)) return 'bad quote';
+  if (!isImage(l.sim) || !isImage(l.stencil)) return 'images must be PNG or JPEG data URLs';
+  return null;
+}
+
+function patchProblem(p) {
+  if (!isPlainObject(p)) return 'patch must be an object';
+  const allowed = ['status', 'counter', 'healthSent', 'aftercareSent'];
+  if (!Object.keys(p).length || Object.keys(p).some(k => !allowed.includes(k))) return `only ${allowed.join(', ')} can change`;
+  if ('counter' in p && !(isPlainObject(p.counter) && typeof p.counter.price === 'number' && p.counter.price >= 0 && optText(p.counter.date, 200))) return 'bad counter';
+  if (('healthSent' in p && typeof p.healthSent !== 'boolean') || ('aftercareSent' in p && typeof p.aftercareSent !== 'boolean')) return 'flags must be true or false';
+  return null;
+}
+
+async function leadsApi(req, res, url) {
+  // The custom header forces a CORS preflight for cross-site pages, which this server never answers.
+  if (req.headers['x-tatooa'] !== '1') return send(res, 403, { error: 'X-Tatooa: 1 header required' });
+  if (!process.env.DATABASE_URL) return send(res, 503, { error: 'No database: DATABASE_URL is missing in .env.' });
+  const id = decodeURIComponent(url.pathname.slice('/api/leads/'.length));
+  try {
+    const db = require('./db');
+    if (url.pathname === '/api/leads' && req.method === 'GET') {
+      return send(res, 200, { leads: await db.listLeads(url.searchParams.get('artist') || undefined) });
+    }
+    if (url.pathname === '/api/leads' && req.method === 'POST') {
+      const lead = await readJson(req);
+      const problem = leadProblem(lead);
+      if (problem) return send(res, 400, { error: problem });
+      return send(res, 201, { lead: await db.addLead(lead) });
+    }
+    if (url.pathname.startsWith('/api/leads/') && req.method === 'PATCH') {
+      const patch = await readJson(req);
+      const problem = patchProblem(patch);
+      if (problem) return send(res, 400, { error: problem });
+      const lead = await db.updateLead(id, patch);
+      return lead ? send(res, 200, { lead }) : send(res, 404, { error: 'lead not found' });
+    }
+    return send(res, 405, { error: 'method not allowed' });
+  } catch (e) {
+    if (e.status) return send(res, e.status, { error: e.message });
+    if (e.code === 'MODULE_NOT_FOUND') return send(res, 503, { error: 'Run npm install first (the pg package is missing).' });
+    if (e.code === '23505') return send(res, 409, { error: 'a lead with this id already exists' });
+    if (/^23/.test(e.code || '')) return send(res, 400, { error: 'the database rejected this lead (unknown artist or status)' });
+    console.error('Database error:', e.message);
+    return send(res, 502, { error: 'Could not reach the database.' });
+  }
+}
+
 const server = http.createServer((req, res) => {
   // Only answer requests addressed to localhost (blocks DNS-rebinding style abuse of the key).
   if (!HOSTS.has(req.headers.host)) return send(res, 403, { error: 'forbidden host' });
@@ -107,6 +188,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (url.pathname === '/api/db' && req.method === 'GET') return dbStatus(res);
+  if (url.pathname === '/api/leads' || url.pathname.startsWith('/api/leads/')) return leadsApi(req, res, url);
 
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method not allowed' });
   const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);

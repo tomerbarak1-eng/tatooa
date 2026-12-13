@@ -122,18 +122,52 @@
   }
 
   /* ================= LEAD STORAGE ================= */
+  // Run through server.js with DATABASE_URL (npm start), leads live in the Neon database (remote mode).
+  // Opened as a file, or without a database, they stay in localStorage as before.
+  // Reads are synchronous from the in-memory copy; add() and update() also send the change to the server.
   const Store = {
-    key: 'tatooa.leads.v1', mem: null,
+    key: 'tatooa.leads.v1', mem: null, remote: false,
     all() {
+      if (this.remote) return this.mem;
       try { const raw = localStorage.getItem(this.key); if (raw) this.mem = JSON.parse(raw); } catch (e) { /* blocked: keep memory copy */ }
       if (!Array.isArray(this.mem)) this.mem = [];
       return this.mem;
     },
     save() { try { localStorage.setItem(this.key, JSON.stringify(this.mem)); return true; } catch (e) { return false; } },
-    add(lead) { this.all().unshift(lead); return this.save(); },
+    // Local mode returns true/false. Remote mode returns a promise of true/false; on failure the lead is not kept.
+    add(lead) {
+      this.all().unshift(lead);
+      if (!this.remote) return this.save();
+      return this.send('POST', '/api/leads', lead).then(ok => { if (!ok) this.mem = this.mem.filter(l => l !== lead); return ok; });
+    },
     get(id) { return this.all().find(l => l.id === id); },
-    update(id, patch) { const l = this.get(id); if (l) { Object.assign(l, patch); this.save(); } return l; },
-    clear() { this.mem = []; try { localStorage.removeItem(this.key); } catch (e) { } }
+    update(id, patch) {
+      const l = this.get(id); if (!l) return l;
+      Object.assign(l, patch);
+      if (!this.remote) this.save();
+      else this.send('PATCH', '/api/leads/' + encodeURIComponent(id), patch).then(ok => {
+        if (!ok) { toast('השינוי לא נשמר במסד הנתונים. מרעננים את הרשימה.'); this.refresh().then(() => { if (currentScreen === 'artist') renderInbox(); }); }
+      });
+      return l;
+    },
+    clear() { this.mem = []; try { localStorage.removeItem(this.key); } catch (e) { } },
+    async send(method, url, body) {
+      try {
+        const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Tatooa': '1' }, body: JSON.stringify(body) });
+        return r.ok;
+      } catch (e) { return false; }
+    },
+    // Loads the leads from the server. Returns false (and stays in local mode) if there is no server or database.
+    async refresh() {
+      try {
+        const r = await fetch('/api/leads', { headers: { 'X-Tatooa': '1' } });
+        if (!r.ok) return false;
+        const data = await r.json();
+        if (!Array.isArray(data.leads)) return false;
+        this.mem = data.leads; this.remote = true;
+        return true;
+      } catch (e) { return false; }
+    }
   };
 
   /* ================= DRAWING ================= */
@@ -552,7 +586,7 @@
     $('#requestError').hidden = true;
   }
   function initRequest() {
-    $('#requestForm').addEventListener('submit', e => {
+    $('#requestForm').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target, err = $('#requestError');
       const bad = [...f.querySelectorAll('input[required]')].find(i => !i.checkValidity());
@@ -568,7 +602,13 @@
         details: { ...p }, estimate: { low: S.estimate.low, high: S.estimate.high, mid: S.estimate.mid }, quote: S.quote,
         sim: simPreview, stencil: stencilDataURL(), healthSent: false, aftercareSent: false
       };
-      const saved = Store.add(lead);
+      const submit = f.querySelector('[type="submit"]');
+      submit.disabled = true;
+      const saved = await Store.add(lead);
+      submit.disabled = false;
+      if (!saved && Store.remote) {
+        err.textContent = 'השליחה נכשלה: לא הצלחנו לשמור את הפנייה. בדקו את החיבור ונסו שוב.'; err.hidden = false; return;
+      }
       S.lastLeadId = lead.id;
       if (!saved) toast('הדפדפן חוסם שמירה מקומית: הפנייה תישמר רק עד רענון הדף.');
       f.reset();
@@ -594,6 +634,8 @@
     const last = Store.get(S.lastLeadId);
     if (last && sel.dataset.auto !== S.lastLeadId) { sel.value = last.artistId; sel.dataset.auto = S.lastLeadId; }
     renderInbox();
+    // In remote mode, fetch the latest leads (other browsers may have sent new ones).
+    if (Store.remote) Store.refresh().then(ok => { if (ok && currentScreen === 'artist') renderInbox(); });
   }
   function renderInbox() {
     const who = $('#artistSelect').value || 'all';
@@ -785,6 +827,12 @@
   drawHero();
   window.addEventListener('hashchange', route);
   route();
+  // Switch to the database if the server has one. The demo "clear" button only applies to localStorage.
+  Store.refresh().then(ok => {
+    if (!ok) return;
+    $('#clearDemo').hidden = true;
+    if (currentScreen === 'artist') renderInbox();
+  });
   // Re-render canvases once Heebo is loaded (used by the script sketch and the watermark).
   if (document.fonts && document.fonts.load) {
     Promise.all([document.fonts.load('300 64px Heebo'), document.fonts.load('800 40px Heebo'), document.fonts.load('500 20px Heebo')])

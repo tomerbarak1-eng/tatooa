@@ -72,16 +72,20 @@ Two modes, chosen by `voice.js` (`MODE`): **local** (default) and **OpenAI** (`?
 
 ## Database (Neon, branch `feature/neon-db`)
 
-A Neon Postgres project, **tatooa** (AWS Europe Central 1, Frankfurt; default branch `production`, database `neondb`). **The site does not use it yet:** leads still live in `localStorage` (`Store` in `app.js`). Only the infrastructure is in place.
+A Neon Postgres project, **tatooa** (AWS Europe Central 1, Frankfurt; default branch `production`, database `neondb`). **Leads live there when the app runs through `server.js` with `DATABASE_URL`.** Opened as a file, or without `DATABASE_URL`, `Store` falls back to `localStorage` as before.
 
 - **Schema (`db/schema.sql`):** `artists` and `leads`. `leads` mirrors the lead object in `app.js`: client fields as `client_*` columns, `details`/`estimate`/`counter` as `jsonb`, `sim` and `stencil` as data-URL text, and a `check` on `status` (`new`, `countered`, `approved`, `booked`, `declined`). It is safe to run again (`if not exists`).
 - **Seed (`db/seed.sql`):** the 5 demo artists from `ARTISTS`, upserted on `id`, with `is_demo = true`. They are made-up, like in `app.js`.
 - **`db.js`:** a `pg` `Pool` built lazily from `DATABASE_URL`, so `server.js` still starts without `npm install`. `listArtists`, `listLeads(artistId)`, `addLead(lead)` and `updateLead(id, patch)` take and return the same shapes as `ARTISTS` and `Store` in `app.js`. `updateLead` only accepts the patches the inbox sends (`status`, `counter`, `healthSent`, `aftercareSent`).
 - **`npm run db:setup` (`db/setup.js`):** runs the schema and the seed. It reads `.env` with `process.loadEnvFile` (Node 20.12+), or takes `DATABASE_URL` from the environment.
 - **`GET /api/db` in `server.js`:** reports `connected`, the database name and the table count, never the connection string.
+- **`/api/leads` in `server.js`:** `GET` lists leads (`?artist=a1` filters), `POST` adds one, `PATCH /api/leads/<id>` changes `status`, `counter`, `healthSent` or `aftercareSent`. Every call needs the `X-Tatooa: 1` header (forces a CORS preflight that the server never answers) and a localhost Host header. Without `DATABASE_URL` it answers 503. `leadProblem()` and `patchProblem()` validate input: required client name and phone, length limits, ids like `L…`/`a…`, and `sim`/`stencil` only as PNG/JPEG base64 data URLs, because they are rendered in other people's inbox (`<img src>`, `<a href download>`). Bodies are capped at 5 MB.
+- **`Store` in `app.js`:** `Store.refresh()` runs at init; if `GET /api/leads` answers, `Store.remote` is true and the in-memory list comes from the server. Reads stay synchronous. `add()` returns a promise in remote mode and the request form waits for it (the submit button is disabled meanwhile; on failure the lead is dropped and an error is shown). `update()` is optimistic and re-fetches the list if the server refuses. `enterArtist()` re-fetches so leads from other browsers appear. The "clear demo data" button is hidden in remote mode (there is no delete-all endpoint).
+- **Tested:** a headless Chrome run against a local Postgres: the request form saves a row (nothing in `localStorage`), a second browser sees it in the inbox, approve / deposit / health-form clicks update the row and survive a reload. Also checked: `file://` and no-`DATABASE_URL` fall back to `localStorage`, and the API rejects a missing header, a foreign Host, a `javascript:` image, an unknown artist and unknown patch fields.
+- **No authentication yet:** anyone who can reach the server sees every lead in the artist inbox. The server only listens on 127.0.0.1, so this is fine locally, but it must not be deployed publicly before auth is added (Neon Auth is available in the project).
 - **GitHub:** the Neon GitHub integration added the `NEON_API_KEY` secret and the `NEON_PROJECT_ID` variable to the repo. `.github/workflows/neon_workflow.yml` creates a Neon branch `preview/pr-<number>` for each pull request (expires after 14 days), runs `db:setup` on it, and deletes it when the PR closes. It skips PRs from forks, which get no secrets. The free plan allows 10 branches per project.
 - **Secrets:** the connection string contains the password. It goes only in `.env` (git-ignored). The repo is public.
-- **Next step, not done:** move `Store` from `localStorage` to API routes in `server.js` that call `db.js`.
+- **Next steps, not done:** authentication (at least for the artist inbox), and hosting for `server.js`.
 
 ## How app.js works
 
@@ -96,7 +100,7 @@ A Neon Postgres project, **tatooa** (AWS Europe Central 1, Frankfurt; default br
 - **Pricing** (`estimate()`): `mid = max(minimum, (base + area × perCm2[style] × coverage) × placement × complexity × color × coverUp)`, with the range `mid × spread`, rounded to ₪50. All numbers are in `PRICING`. A budget below the low end shows a warning and a suggested smaller size.
 - **Matchmaking:** `rankedArtists()` scores the demo `ARTISTS` by style match, budget fit, cover-up specialty and rating. An artist's quote is `max(min, mid × factor)`.
 - **Deposit:** `depositOf(q)` = 15% (`PRICING.deposit`). The remaining 85% is paid at the studio.
-- **Leads:** `Store` saves them in `localStorage` under `tatooa.leads.v1`, with every access in try/catch and an in-memory fallback. A lead holds the client details, the price details, a watermarked JPEG snapshot (`sim`) and a clean PNG stencil (`stencil`).
+- **Leads:** `Store` saves them in the Neon database through `/api/leads` when the server has one (see "Database (Neon)"), otherwise in `localStorage` under `tatooa.leads.v1`, with every access in try/catch and an in-memory fallback. A lead holds the client details, the price details, a watermarked JPEG snapshot (`sim`) and a clean PNG stencil (`stencil`).
 - **Artist inbox statuses:** `new` → (`countered` →) `approved` → `booked`, or `declined`. The clean stencil can only be downloaded once the status is `booked` (deposit cleared). That is the spec's watermark lock-in.
 
 ## RTL and mobile

@@ -1,8 +1,7 @@
 'use strict';
 // Connection to the Neon Postgres database (project "tatooa", region Frankfurt).
 // DATABASE_URL comes from .env (Neon Console > Connect). It contains the password: never commit it.
-// The site does not use this yet: leads are still saved in localStorage (app.js, Store).
-// These functions are ready for when the leads move to the server.
+// server.js uses it for /api/leads, so the leads the site sends are saved here (app.js, Store).
 let pool = null;
 
 function getPool() {
