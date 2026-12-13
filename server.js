@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = __dirname;
+const db = require('./db');
 
 function loadEnv(file) {
   let text;
@@ -81,6 +82,22 @@ async function createSession(res) {
   }
 }
 
+// GET /api/db-check: proves the server can reach Neon and the schema is loaded. Read-only.
+async function dbCheck(res) {
+  if (!db.isConfigured()) return send(res, 503, { connected: false, error: 'DATABASE_URL is not set in .env' });
+  try {
+    const [row] = await db.query(
+      `SELECT now() AS server_time,
+              (SELECT count(*)::int FROM public.style) AS styles,
+              (SELECT count(*)::int FROM public.placement) AS placements,
+              (SELECT count(*)::int FROM public.pricing_param) AS pricing_params`);
+    send(res, 200, { connected: true, ...row });
+  } catch (e) {
+    console.error('db-check failed:', e.message);
+    send(res, 502, { connected: false, error: 'Could not query the database. See the server log.' });
+  }
+}
+
 const server = http.createServer((req, res) => {
   // Only answer requests addressed to localhost (blocks DNS-rebinding style abuse of the key).
   if (!HOSTS.has(req.headers.host)) return send(res, 403, { error: 'forbidden host' });
@@ -90,6 +107,11 @@ const server = http.createServer((req, res) => {
     // The custom header forces a CORS preflight for cross-site pages, which this server never answers.
     if (req.method !== 'POST' || req.headers['x-tatooa'] !== '1') return send(res, 405, { error: 'POST with X-Tatooa: 1 only' });
     return createSession(res);
+  }
+
+  if (url.pathname === '/api/db-check') {
+    if (req.method !== 'GET') return send(res, 405, { error: 'GET only' });
+    return dbCheck(res);
   }
 
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method not allowed' });
@@ -103,5 +125,6 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`TATOOA is running at http://localhost:${PORT}`);
-  console.log(process.env.OPENAI_API_KEY ? `Voice agent ready (model ${MODEL}).` : 'No OPENAI_API_KEY found: the app works, the voice agent will not connect.');
+  console.log(db.isConfigured() ? 'Database configured (check /api/db-check).' : 'No DATABASE_URL found: the app works, the database is not connected.');
+  console.log(process.env.OPENAI_API_KEY ?`Voice agent ready (model ${MODEL}).` : 'No OPENAI_API_KEY found: the app works, the voice agent will not connect.');
 });
