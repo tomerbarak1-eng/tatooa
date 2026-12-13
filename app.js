@@ -224,7 +224,8 @@
     g.restore();
   }
   function snapshot(w, h, type = 'image/jpeg', q = .82) {
-    const c = mkCanvas(w, h); compose(c.getContext('2d'), w, h); return c.toDataURL(type, q);
+    // Always the chosen area with the tattoo on it, also when the studio still shows the full body.
+    const c = mkCanvas(w, h); compose(c.getContext('2d'), w, h, { body: currentBody() }); return c.toDataURL(type, q);
   }
   function stencilDataURL() {
     const sk = currentSketch(); const s = Math.min(1, 500 / Math.max(sk.width, sk.height));
