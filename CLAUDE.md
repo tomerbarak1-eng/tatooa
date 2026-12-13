@@ -116,14 +116,13 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 
 ## Realistic studio (branch `feature/realistic-studio`)
 
-- **Studio flow:** pick a gender and a side, see a full-body avatar, click an area (or its chip) to zoom in (`S.zoom`), then place the tattoo. `art.js` draws the avatars (`drawFigure`, `figureLayer`; `AREAS` = click windows in figure coordinates 800x1800) and the zoomed skin areas (`BODIES`). The avatars are a stylised game-character look (face, hair, tank top, shorts, sneakers) so they stay modest; the zoomed areas show bare skin. Everything is code-drawn, not photographic.
-- **Realistic sketches:** `plate-*` sketches are scans of public-domain or CC0 plates in `assets/art/` (Redouté, Merian). `renderPlate` crops them, removes the paper and keeps the ink; style `color` keeps the original colours. Credits are in `CREDITS.md` and the `#/credits` page: add a line for every new image.
-- **Do not add:** photos or tattoos scraped from Pinterest or search engines, or photos of people without a written agreement. The PRD's IP clause (section 7) and privacy rules apply. For real body photos see `assets/body/README.md`.
+- **Studio flow (branch `design/realistic`):** pick a body area from thumbnails of real photos, then place the sketch on it. `BODIES` in `art.js` holds, per area, the photo (`assets/photos/`), a 4:5 crop (`box`), the window width in cm (`cm`) and the default tattoo `spot`. Crops must not show a face or an existing tattoo. There are no drawn figures and no gender, side or skin-tone pickers.
+- **Sketches:** all are `PLATES` entries (scans in `assets/art/`). `paper` sets how dark a pixel must be to count as ink (tinted Japanese prints need more), `blank` erases printed writing inside a crop.
+- **Realistic sketches:** `plate-*` sketches are scans of public-domain or CC0 plates in `assets/art/` (Redouté, Merian, Haeckel, and Hokusai, Hiroshige, Hokuba and Dürer from The Met). `renderPlate` crops them, removes the paper and keeps the ink; style `color` keeps the original colours. Credits are in `CREDITS.md` and the `#/credits` page: add a line for every new image.
+- **Do not add:** photos or tattoos scraped from Pinterest or search engines. A new photo needs a license that allows it (the current ones are Unsplash) or a written agreement, plus a line in `CREDITS.md` and on `#/credits`. The PRD's IP clause (section 7) and privacy rules apply.
 - **Watermark:** the on-screen studio preview and the home hero have none (`compose(..., { watermark: false })`). Share images and the lead snapshot sent to artists still carry it, because PRD section 2 ties the clean stencil to the cleared deposit.
-- **Man model photo:** the man's front view is `assets/body/man-model.webp` (413 px, supplied and approved by the group; license still to be recorded in `CREDITS.md`). `MAN` in `art.js` holds the crop and the click windows in photo pixels; `manSkin()` samples his forearm so the zoomed skin matches him, which is why the tone chips are hidden for the man. The back view and the woman remain drawn avatars. If the photo must be replaced, swap the file and re-check the windows (a 4:5 grid overlay is easy to draw on a canvas).
-- **Avatars:** the man (broad build, T-shirt with sleeves, cargo shorts, short hair, stubble) and the woman (tank top, shorts, long hair) are deliberately different people; keep them distinguishable.
 - **Cover-up** needs an uploaded photo of the existing tattoo; the built-in bodies never fake an old tattoo.
-- `server.js` serves `assets/art/*` and `assets/body/*` (jpg and png only).
+- `server.js` serves `assets/art/*`, `assets/photos/*` and `assets/body/*` (jpg, png, webp).
 
 ## Older redesign (Stitch dark UI), superseded by the Atelier design
 

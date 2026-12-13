@@ -569,3 +569,11 @@ p{text-wrap:pretty}
   .facts{flex-wrap:nowrap;gap:14px}
   .facts b{font-size:2rem}
 }
+
+/* body areas: pick from real photos */
+.area-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-bottom:12px}
+.area-btn{display:flex;flex-direction:column;gap:4px;padding:3px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:.72rem;color:var(--ink);line-height:1.2}
+.area-btn canvas{width:100%;aspect-ratio:4/5;display:block}
+.area-btn:hover{border-color:var(--ink)}
+.area-btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.portfolio canvas{aspect-ratio:4/5;background:#1d1a18;filter:none}

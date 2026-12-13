@@ -115,25 +115,18 @@
       <div class="stage">
         <canvas id="stage" width="800" height="1000" tabindex="0" role="img"
           aria-label="הדמיית הקעקוע על הגוף. גררו להזזה. במקלדת: חיצים להזזה, פלוס ומינוס לגודל, סוגריים מרובעים לסיבוב."></canvas>
-        <p class="stage-hint">לחצו על אזור בגוף כדי להתקרב אליו ולמקם קעקוע</p>
-        <div class="actions center"><button type="button" class="btn ghost small" id="zoomOut" hidden>← חזרה לגוף מלא</button></div>
+        <p class="stage-hint">גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב</p>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
       </div>
 
       <div class="panel">
         <fieldset>
           <legend>1. אזור בגוף</legend>
-          <div class="chips" id="genderChips" role="group" aria-label="סוג גוף"></div>
-          <div class="chips" id="viewChips" role="group" aria-label="צד הגוף"></div>
-          <div class="chips" id="bodyChips" role="group" aria-label="אזור בגוף"></div>
+          <div class="area-grid" id="bodyChips" role="group" aria-label="אזור בגוף"></div>
           <label class="upload">
             <input type="file" id="bodyFile" accept="image/*">
             <span>העלאת תמונה של אזור הגוף</span>
           </label>
-          <div class="tones" id="toneWrap">
-            <span class="mini-label" id="toneLabel">גוון עור (בהדמיה המובנית)</span>
-            <div class="chips" id="toneChips" role="group" aria-labelledby="toneLabel"></div>
-          </div>
           <label class="check">
             <input type="checkbox" id="coverUp">
             <span>כיסוי קעקוע ישן (Cover-Up)</span>
@@ -427,7 +420,7 @@
     <div class="page-head">
       <p class="eyebrow" lang="en">Credits</p>
       <h1 id="h-credits" tabindex="-1">קרדיטים ומקורות</h1>
-      <p>הסקיצות הריאליסטיות באתר הן איורים היסטוריים שנמצאים בנחלת הכלל או ברישיון CC0. חתכנו אותם, הסרנו את הנייר והצגנו אותם כדיו. אין כאן קעקועים של אמנים חיים ואין תמונות של אנשים פרטיים.</p>
+      <p>הסקיצות באתר הן יצירות היסטוריות שנמצאות בנחלת הכלל או ברישיון CC0. חתכנו אותן, הסרנו את הנייר והצגנו אותן כדיו. תמונות הגוף הן מ־Unsplash. אין כאן קעקועים של אמנים חיים, ותמונות האמנים הן הדמיות ולא צילומי עבודות.</p>
     </div>
     <div class="statement">
       <ul class="ticks">
@@ -436,8 +429,27 @@
         <li><b>שושן:</b> Pierre-Joseph Redouté, <i lang="en">Red Lily, plate 7, Les Liliacées</i>, Cleveland Museum of Art. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Pierre-Joseph_Redout%C3%A9_(French,_1759-1840)_-_Red_Lily,_plate_7_from_Les_Liliac%C3%A9es_-_2020.164_-_Cleveland_Museum_of_Art.jpg" rel="noopener">Wikimedia Commons</a></li>
         <li><b>עש:</b> Maria Sibylla Merian, <i lang="en">Metamorphosis Insectorum Surinamensium</i>, Minneapolis Institute of Art. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Maria_Merian_Metamorphosis_Insectorum_Surinamensium_MIA_P18717.jpg" rel="noopener">Wikimedia Commons</a></li>
         <li><b>מדוזות ועטלפים:</b> Ernst Haeckel, <i lang="en">Kunstformen der Natur</i> (1904), לוחות Discomedusae ו־Chiroptera. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Discomedusae_8.jpg" rel="noopener">מדוזות</a> · <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Chiroptera.jpg" rel="noopener">עטלפים</a></li>
+        <li><b>הגל הגדול:</b> Katsushika Hokusai, <i lang="en">Under the Wave off Kanagawa (The Great Wave)</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/39799" rel="noopener">The Met</a></li>
+        <li><b>גל בקווים:</b> Katsushika Hokusai, <i lang="en">Wave</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/56186" rel="noopener">The Met</a></li>
+        <li><b>סנוניות:</b> Teisai Hokuba, <i lang="en">Spring Rain Collection, vol. 3: Swallows and Peonies</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/54146" rel="noopener">The Met</a></li>
+        <li><b>עגור:</b> Utagawa Hiroshige, <i lang="en">Crane and Surf</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/36740" rel="noopener">The Met</a></li>
+        <li><b>גולגולת וכנף:</b> Albrecht Dürer, <i lang="en">Coat of Arms with a Skull</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/336220" rel="noopener">The Met</a></li>
+        <li><b>פסיון ונחש:</b> Katsushika Hokusai, <i lang="en">Pheasant and Snake</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/57278" rel="noopener">The Met</a></li>
       </ul>
-      <p class="fine"><b>תמונת מודל הגבר</b> (מבט קדמי בסטודיו) סופקה על ידי הקבוצה, שבדקה ואישרה את השימוש בה באב־טיפוס. מקור ורישיון טרם תועדו ויש להשלים אותם כאן, ולהחליף את התמונה אם יתגלו בעיות זכויות.</p>
+      <h2>תמונות הגוף</h2>
+      <ul class="ticks">
+        <li><b>אמה:</b> <bdi>莎莉 彭</bdi>, <a href="https://unsplash.com/photos/human-elbos-5W2WbZhc2oY" rel="noopener">Unsplash</a></li>
+        <li><b>זרוע:</b> <bdi>engin akyurt</bdi>, <a href="https://unsplash.com/photos/persons-right-hand-on-black-background-Q2rfH3GW39c" rel="noopener">Unsplash</a></li>
+        <li><b>כתף וגב (גבר):</b> <bdi>Romain Taupiac</bdi>, <a href="https://unsplash.com/photos/back-of-a-person-6amw9HraUE4" rel="noopener">Unsplash</a></li>
+        <li><b>גב (אישה) וצלעות:</b> <bdi>engin akyurt</bdi>, <a href="https://unsplash.com/photos/topless-woman-in-black-skirt-f9abTQhRW74" rel="noopener">Unsplash</a></li>
+        <li><b>חזה:</b> <bdi>photoloord Anu</bdi>, <a href="https://unsplash.com/photos/person-in-white-crew-neck-shirt-CywW4f6KRXw" rel="noopener">Unsplash</a></li>
+        <li><b>צוואר:</b> <bdi>Dylann Hendricks</bdi>, <a href="https://unsplash.com/photos/a-close-up-of-a-mans-back-with-no-shirt-on-R8zWqLMYkqw" rel="noopener">Unsplash</a></li>
+        <li><b>שורש כף היד:</b> <bdi>Jorge Rojas</bdi>, <a href="https://unsplash.com/photos/grayscale-photo-of-persons-hand-792DVvbiBBo" rel="noopener">Unsplash</a></li>
+        <li><b>גב כף היד:</b> <bdi>Anastasiya Badun</bdi>, <a href="https://unsplash.com/photos/a-womans-arm-with-an-apple-watch-on-it--mvk44CwAPc" rel="noopener">Unsplash</a></li>
+        <li><b>ירך וקרסול:</b> <bdi>Kateryna Hliznitsova</bdi>, <a href="https://unsplash.com/photos/a-woman-sitting-on-a-chair-with-her-legs-crossed-oBLrDWAerKs" rel="noopener">Unsplash</a></li>
+        <li><b>שוק:</b> <bdi>Maria Luísa Queiroz</bdi>, <a href="https://unsplash.com/photos/persons-feet-on-white-sand-during-daytime-9DPBM3cxrUs" rel="noopener">Unsplash</a></li>
+      </ul>
+      <p class="fine">התמונות בשימוש לפי <a href="https://unsplash.com/license" rel="noopener">רישיון Unsplash</a>, וחתוכות כך שלא רואים פנים.</p>
       <p class="fine">שאר הסקיצות, גוף האישה והמבט האחורי של הגבר הם ציורים מקוריים שנוצרו בקוד לאב־הטיפוס. סטטוס הרישיון נקרא מדפי הקבצים ב־Wikimedia Commons ואינו ייעוץ משפטי.</p>
     </div>
   </section>

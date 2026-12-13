@@ -121,7 +121,7 @@ const server = http.createServer((req, res) => {
 
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method not allowed' });
   const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-  if (!STATIC.has(name) && !/^assets\/(art|body)\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/.test(name)) return send(res, 404, { error: 'not found' });
+  if (!STATIC.has(name) && !/^assets\/(art|body|photos)\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/.test(name)) return send(res, 404, { error: 'not found' });
   fs.readFile(path.join(ROOT, name), (err, buf) => {
     if (err) return send(res, 404, { error: 'not found' });
     send(res, 200, buf, MIME[path.extname(name)] || 'application/octet-stream');
