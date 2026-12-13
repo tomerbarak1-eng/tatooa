@@ -1,6 +1,6 @@
 -- TATOOA database schema for Neon Postgres (project "tatooa", region Frankfurt).
 -- The tables mirror the lead object that app.js saves in localStorage today
--- (Store, key tatooa.leads.v1). The site does not use these tables yet.
+-- (Store, key tatooa.leads.v1). server.js saves the leads here when DATABASE_URL is set.
 -- Safe to run more than once: npm run db:setup
 
 create table if not exists artists (
