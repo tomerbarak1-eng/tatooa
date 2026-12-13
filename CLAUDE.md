@@ -160,3 +160,9 @@ All artists (names, studios, ratings), the pricing table and its multipliers are
 - Without the server (GitHub Pages) the app stays in demo mode with `localStorage`, and there is no sign-in.
 - `.env` needs `DATABASE_URL` (never commit it). The app's tables are in `db/app_schema.sql`; `db/migrations/` is a fuller draft the app does not use.
 - `#/account` has a live database check (`/api/db-check`).
+
+## Body and design library
+
+- The studio starts with a woman/man choice, then a whole-body map (`MAPS` in `art.js`); clicking an area opens close-ups. Close-ups are listed in `SHOTS` as "photo area x y h": a 4:5 window of height h centred on skin point (x, y), all fractions of the photo.
+- Designs are grouped by `CATEGORIES`. Library entries come from `library.js`; `TUNE` in `art.js` adjusts single designs (crop, paper, oval).
+- A new photo or artwork needs a row in `library.js` and in `CREDITS.md`.

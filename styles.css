@@ -577,3 +577,12 @@ p{text-wrap:pretty}
 .area-btn:hover{border-color:var(--ink)}
 .area-btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .portfolio canvas{aspect-ratio:4/5;background:#1d1a18;filter:none}
+
+/* first step: woman or man */
+.gender-start{text-align:center;max-width:640px;margin:0 auto 32px}
+.gender-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.gender-card{padding:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:1.1rem;font-weight:700;color:var(--ink)}
+.gender-card canvas{width:100%;aspect-ratio:4/5;display:block;margin-bottom:8px}
+.gender-card:hover,.gender-card:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.gender-start[hidden],.studio[hidden],#viewChips[hidden],#shotLabel[hidden]{display:none}
+.sketch-grid{max-height:340px;overflow-y:auto;padding:2px}

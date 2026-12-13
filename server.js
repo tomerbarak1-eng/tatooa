@@ -54,7 +54,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'
 };
 // Only these files are served; .env, .git, server.js etc. are never reachable.
-const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'voice.js', 'voice-local.js', 'a11y.js', 'art.js', 'account.js']);
+const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'voice.js', 'voice-local.js', 'a11y.js', 'art.js', 'library.js', 'account.js']);
 const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 
 function send(res, code, body, type = 'application/json; charset=utf-8') {
@@ -121,7 +121,7 @@ const server = http.createServer((req, res) => {
 
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method not allowed' });
   const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-  if (!STATIC.has(name) && !/^assets\/(art|body|photos)\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/.test(name)) return send(res, 404, { error: 'not found' });
+  if (!STATIC.has(name) && !/^assets\/(art|body|photos|lib\/art|lib\/body)\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/.test(name)) return send(res, 404, { error: 'not found' });
   fs.readFile(path.join(ROOT, name), (err, buf) => {
     if (err) return send(res, 404, { error: 'not found' });
     send(res, 200, buf, MIME[path.extname(name)] || 'application/octet-stream');

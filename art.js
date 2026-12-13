@@ -1,10 +1,11 @@
 /* TATOOA artwork: real body photos and real historical artworks (no drawn figures, no drawn sketches).
    Sources and licences are listed in CREDITS.md and on the #/credits screen.
-   Exposes window.TatooaArt = { BODIES, SKETCHES, drawBody(g, kind, w, h), renderSketch(def, style, size), onReady(fn) }. */
+   Exposes window.TatooaArt: body shots (BODIES), the whole-body map (drawMap/hitMap), sketches and their categories. */
 (() => {
   'use strict';
   const W = 800, H = 1000;
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   const imgs = new Map(), readyFns = [];
   function loadImage(src) { // returns the image once loaded, otherwise null; listeners are told when it arrives
@@ -12,33 +13,120 @@
     if (!e) { e = { img: new Image(), ok: false }; e.img.onload = () => { e.ok = true; readyFns.forEach(f => f()); }; e.img.src = src; imgs.set(src, e); }
     return e.ok ? e.img : null;
   }
-
-  /* ---------- body areas: a 4:5 window into a real photo ---------- */
-  // cm = roughly how many centimetres the window is wide (for the size and price estimate);
-  // box = [x, y, width] in photo pixels (height = width * 1.25); spot = default tattoo [x, y, scale] inside the window.
-  const P = 'assets/photos/';
-  const BODIES = {
-    forearm:  { label: 'אמה',        placement: 'forearm',  src: P + 'forearm-elbow.jpg', box: [0, 0, 900],      cm: 18, spot: [.5, .42, .28] },
-    upperarm: { label: 'זרוע',       placement: 'upperarm', src: P + 'upperarm.jpg',      box: [0, 600, 960],    cm: 30, spot: [.52, .63, .26] },
-    shoulder: { label: 'כתף',        placement: 'shoulder', src: P + 'back-man.jpg',      box: [560, 460, 560],  cm: 26, spot: [.55, .45, .36] },
-    back:     { label: 'גב (גבר)',   placement: 'back',     src: P + 'back-man.jpg',      box: [150, 420, 900],  cm: 45, spot: [.5, .3, .42] },
-    backW:    { label: 'גב (אישה)',  placement: 'back',     src: P + 'back-woman.jpg',    box: [200, 450, 800],  cm: 40, spot: [.5, .37, .4] },
-    ribs:     { label: 'צלעות',      placement: 'ribs',     src: P + 'back-woman.jpg',    box: [290, 700, 480],  cm: 24, spot: [.36, .42, .32] },
-    chest:    { label: 'חזה',        placement: 'chest',    src: P + 'chest.jpg',         box: [330, 440, 800],  cm: 32, spot: [.52, .71, .28] },
-    neck:     { label: 'צוואר',      placement: 'neck',     src: P + 'neck.jpg',          box: [0, 250, 1000],   cm: 22, spot: [.4, .47, .22] },
-    wrist:    { label: 'שורש כף היד', placement: 'wrist',    src: P + 'hand.jpg',          box: [150, 675, 900],  cm: 14, spot: [.39, .66, .26] },
-    hand:     { label: 'גב כף היד',  placement: 'hand',     src: P + 'forearm-watch.jpg', box: [450, 0, 640],    cm: 18, spot: [.43, .53, .22] },
-    thigh:    { label: 'ירך',        placement: 'thigh',    src: P + 'legs.jpg',          box: [370, 250, 500],  cm: 22, spot: [.56, .5, .24] },
-    calf:     { label: 'שוק',        placement: 'calf',     src: P + 'feet.jpg',          box: [382, 0, 656],    cm: 16, spot: [.43, .52, .26] },
-    ankle:    { label: 'קרסול',      placement: 'ankle',    src: P + 'legs.jpg',          box: [230, 1000, 560], cm: 16, spot: [.43, .45, .16] }
-  };
-  function drawBody(g, kind, w = W, h = H) {
-    const def = BODIES[kind], img = loadImage(def.src);
-    g.fillStyle = '#1d1a18'; g.fillRect(0, 0, w, h);
-    if (img) g.drawImage(img, def.box[0], def.box[1], def.box[2], def.box[2] * H / W, 0, 0, w, h);
+  // A 4:5 window of height h (fraction of the photo) centred on the point [px, py], kept inside the photo.
+  function windowAt(img, px, py, h) {
+    let hh = h * img.height, ww = hh * W / H;
+    if (ww > img.width) { ww = img.width; hh = ww * H / W; }
+    if (hh > img.height) { hh = img.height; ww = hh * W / H; }
+    return [clamp(px * img.width - ww / 2, 0, img.width - ww), clamp(py * img.height - hh / 2, 0, img.height - hh), ww, hh];
   }
 
+  /* ---------- body areas ---------- */
+  // cm = roughly how many centimetres a close-up window is wide (size and price estimate); scale = starting tattoo width.
+  const AREAS = {
+    neck: { label: 'צוואר', cm: 22, scale: .24 }, shoulder: { label: 'כתף', cm: 28, scale: .34 }, chest: { label: 'חזה', cm: 34, scale: .3 },
+    ribs: { label: 'צלעות', cm: 28, scale: .28 }, back: { label: 'גב', cm: 44, scale: .42 }, upperarm: { label: 'זרוע', cm: 28, scale: .26 },
+    forearm: { label: 'אמה', cm: 20, scale: .24 }, wrist: { label: 'שורש כף היד', cm: 14, scale: .24 }, hand: { label: 'גב כף היד', cm: 18, scale: .2 },
+    thigh: { label: 'ירך', cm: 26, scale: .24 }, calf: { label: 'שוק', cm: 20, scale: .22 }, ankle: { label: 'קרסול', cm: 16, scale: .18 }
+  };
+  const BODIES = {};
+  function add(key, g, area, more) { BODIES[key] = Object.assign({ g, area, placement: area === 'backW' ? 'back' : area, label: AREAS[area].label, cm: AREAS[area].cm }, more); }
+
+  // Hand-framed shots: [key, gender, area, file, box = [x, y, width] in pixels, spot = [x, y, scale] in the window]
+  [['forearm', 'woman', 'forearm', 'forearm-elbow', [0, 0, 900], [.5, .42, .28]], ['forearm-upper', 'woman', 'upperarm', 'forearm-elbow', [480, 480, 720], [.55, .7, .26]],
+    ['thigh', 'woman', 'thigh', 'legs', [370, 250, 500], [.56, .5, .24]], ['calf', 'woman', 'calf', 'feet', [382, 0, 656], [.43, .52, .26]],
+    ['ankle', 'woman', 'ankle', 'legs', [230, 1000, 560], [.43, .45, .16]]
+  ].forEach(([key, g, area, file, box, spot]) => add(key, g, area, { src: 'assets/photos/' + file + '.jpg', box, spot }));
+
+  // Library shots: "photo area x y h" = a window of height h centred on the skin point (x, y), all as fractions of the photo.
+  const SHOTS = {
+    man: `B1 chest .52 .36 .24|B1 ribs .44 .42 .22|B1 forearm .645 .455 .2|B1 upperarm .635 .375 .2|B1 ankle .45 .82 .2|B2 chest .45 .45 .34|B3 back .49 .42 .24
+      |B5 back .5 .55 .55|B5 shoulder .7 .38 .35|B6 back .5 .75 .5|B6 neck .5 .66 .35|B6 shoulder .68 .75 .45
+      |B9 back .53 .65 .6|B10 back .55 .65 .6|B11 chest .48 .42 .42|B11 ribs .45 .68 .35|B11 shoulder .78 .33 .32|B12 chest .5 .65 .9|B12 neck .5 .19 .5|B12 shoulder .82 .45 .75
+      |B13 chest .5 .55 .32|B13 ribs .48 .7 .26|B14 chest .5 .5 .28|B14 upperarm .345 .55 .26|B14 forearm .345 .77 .22|B14 ribs .46 .65 .26|B15 shoulder .5 .6 .38
+      |B18 hand .52 .57 .4|B19 hand .52 .43 .55|B19 wrist .25 .8 .4|B20 hand .46 .42 .45|B21 forearm .36 .8 .3|B21 hand .52 .49 .5|B21 wrist .42 .63 .35|B22 hand .55 .5 .9
+      |B25 calf .47 .42 .3|B26 calf .45 .66 .25|B26 ankle .45 .78 .2|B29 thigh .435 .68 .3|B29 calf .55 .62 .6|B30 calf .55 .45 .7
+      |B34 ankle .55 .6 .35`,
+    woman: `B35 ribs .44 .6 .24|B37 ribs .5 .62 .2|B37 upperarm .28 .35 .24|B38 chest .48 .41 .24|B38 ribs .47 .58 .2|B38 upperarm .29 .48 .24|B40 thigh .47 .605 .22|B40 calf .56 .745 .2
+      |B41 calf .42 .82 .24|B41 thigh .42 .7 .22|B46 back .5 .68 .4|B46 shoulder .68 .62 .3|B46 neck .5 .45 .28
+      |B47 back .5 .7 .55|B48 back .42 .5 .45|B48 ribs .32 .57 .28|B49 back .55 .68 .34|B50 back .42 .6 .36|B51 back .43 .58 .3|B52 back .45 .57 .32
+      |B53 back .48 .78 .4|B53 neck .5 .6 .28|B53 shoulder .25 .72 .3|B54 back .48 .72 .5|B54 neck .47 .45 .4|B55 shoulder .3 .42 .34|B55 back .36 .58 .4|B56 shoulder .32 .65 .34|B56 upperarm .25 .78 .28
+      |B57 shoulder .3 .65 .7|B57 chest .55 .65 .6|B58 neck .55 .65 .35|B59 neck .45 .38 .3|B59 chest .45 .62 .4|B60 chest .52 .62 .36|B60 neck .45 .4 .26|B61 chest .52 .58 .4|B61 neck .55 .3 .35
+      |B63 upperarm .78 .3 .3|B65 hand .5 .52 .5|B65 wrist .42 .82 .35|B66 wrist .55 .78 .6|B66 hand .5 .38 .7|B67 hand .47 .5 .36|B67 forearm .8 .66 .3
+      |B68 forearm .82 .38 .7|B68 hand .45 .48 .7|B69 calf .55 .6 .3|B69 ankle .62 .33 .28|B71 calf .5 .62 .7|B71 thigh .2 .65 .7|B73 thigh .36 .62 .28|B74 thigh .38 .48 .26
+      |B75 thigh .38 .48 .26|B75 calf .4 .7 .24|B77 thigh .48 .36 .26`
+  };
+  for (const [g, list] of Object.entries(SHOTS)) for (const item of list.split('|')) {
+    const [photo, area, x, y, h] = item.trim().split(/\s+/);
+    add(photo + '-' + area, g, area, { src: 'assets/lib/body/' + photo + '.jpg', at: [+x, +y, +h] });
+  }
+  const shotsFor = (g, area) => Object.keys(BODIES).filter(k => BODIES[k].g === g && BODIES[k].area === area);
+  const boxOf = (def, img) => def.box ? [def.box[0], def.box[1], def.box[2], def.box[2] * H / W] : windowAt(img, ...def.at);
+  function spotOf(key) { // where the tattoo starts inside the window, and how wide
+    const def = BODIES[key];
+    if (def.spot) return def.spot;
+    const img = loadImage(def.src), scale = AREAS[def.area].scale;
+    if (!img) return [.5, .5, scale];
+    const [x, y, w, h] = windowAt(img, ...def.at);
+    return [clamp((def.at[0] * img.width - x) / w, .05, .95), clamp((def.at[1] * img.height - y) / h, .05, .95), scale];
+  }
+  function drawBody(g, key, w = W, h = H) {
+    const def = BODIES[key], img = loadImage(def.src);
+    g.fillStyle = '#e9e5df'; g.fillRect(0, 0, w, h);
+    if (img) { const [sx, sy, sw, sh] = boxOf(def, img); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); }
+  }
+
+  /* ---------- whole-body map: click an area to zoom in ---------- */
+  const lib = n => 'assets/lib/body/' + n + '.jpg';
+  const MAPS = {
+    man: {
+      front: { src: lib('B1'), at: [.5, .52, .82], spots: { neck: [.48, .3], shoulder: [.37, .33], chest: [.52, .36], ribs: [.44, .42], upperarm: [.65, .38], forearm: [.65, .455], wrist: [.62, .505], hand: [.39, .5], thigh: [.53, .62], calf: [.5, .73], ankle: [.45, .82] } },
+      back: { src: lib('B3'), at: [.5, .58, .68], spots: { neck: [.5, .33], shoulder: [.43, .375], back: [.49, .425], upperarm: [.57, .435], forearm: [.61, .52], hand: [.63, .58], thigh: [.45, .665], calf: [.44, .775], ankle: [.44, .83] } }
+    },
+    woman: {
+      front: { src: lib('B40'), at: [.5, .52, .92], spots: { neck: [.5, .245], shoulder: [.42, .28], chest: [.5, .315], ribs: [.45, .45], upperarm: [.38, .36], forearm: [.36, .47], wrist: [.36, .52], hand: [.65, .555], thigh: [.47, .605], calf: [.56, .745], ankle: [.55, .83] } },
+      back: { src: lib('B44'), at: [.5, .5, 1], spots: { neck: [.5, .23], shoulder: [.35, .3], back: [.5, .37], upperarm: [.26, .37], forearm: [.28, .45], hand: [.38, .49], thigh: [.43, .76], calf: [.43, .875] } }
+    }
+  };
+  function mapPoints(gender, view) { // hotspot positions in stage pixels, once the photo is loaded
+    const m = MAPS[gender][view], img = loadImage(m.src);
+    if (!img) return null;
+    const box = windowAt(img, ...m.at), [sx, sy, sw, sh] = box;
+    return { img, box, points: Object.entries(m.spots).map(([area, [x, y]]) => ({ area, x: (x * img.width - sx) / sw * W, y: (y * img.height - sy) / sh * H })) };
+  }
+  function drawMap(g, gender, view, hover, labels = true) {
+    g.fillStyle = '#e9e5df'; g.fillRect(0, 0, W, H);
+    const m = mapPoints(gender, view);
+    if (!m) return;
+    g.drawImage(m.img, ...m.box, 0, 0, W, H);
+    if (!labels) return;
+    g.save(); g.font = '600 24px Heebo, Arial, sans-serif'; g.direction = 'rtl'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    for (const p of m.points) {
+      const on = p.area === hover, text = AREAS[p.area].label, tw = g.measureText(text).width + 26, left = p.x < W * .49 || p.area === 'neck';
+      const bx = clamp(left ? p.x - 90 - tw : p.x + 90, 8, W - tw - 8);
+      g.strokeStyle = on ? '#9b1c24' : 'rgba(29,26,24,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(left ? bx + tw : bx, p.y); g.stroke();
+      g.fillStyle = on ? '#9b1c24' : '#fff'; g.strokeStyle = '#9b1c24'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, on ? 14 : 10, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = on ? '#9b1c24' : 'rgba(29,26,24,.82)'; g.beginPath(); g.roundRect(bx, p.y - 19, tw, 38, 19); g.fill();
+      g.fillStyle = '#fff'; g.fillText(text, bx + tw / 2, p.y + 1);
+    }
+    g.restore();
+  }
+  function hitMap(gender, view, x, y) {
+    const m = mapPoints(gender, view);
+    if (!m) return null;
+    let best = null, bestD = 60;
+    for (const p of m.points) {
+      let d = Math.hypot(x - p.x, y - p.y);
+      const left = p.x < W * .49 || p.area === 'neck';
+      if (Math.abs(y - p.y) < 20 && (left ? x < p.x - 80 && x > p.x - 260 : x > p.x + 80 && x < p.x + 260)) d = 0;   // the label itself
+      if (d < bestD) { bestD = d; best = p.area; }
+    }
+    return best;
+  }
+  const mapAreas = (gender, view) => Object.keys(MAPS[gender][view].spots);
+
   /* ---------- sketches: public-domain and CC0 artworks (see CREDITS.md) ---------- */
+  const CATEGORIES = { plants: 'צומח', animals: 'חיות', birds: 'ציפורים', sea: 'ים', insects: 'חרקים', figures: 'דמויות', tools: 'כלים', sky: 'שמיים ונוף', symbols: 'סמלים' };
   // crop = [x0, y0, x1, y1] as fractions of the scanned plate. The paper is removed so only the ink stays.
   const PLATES = [
     { id: 'plate-iris', name: 'איריס', src: 'assets/art/iris-redoute.jpg', crop: [.406, .07, .885, .86] },
@@ -66,7 +154,15 @@
     { id: 'plate-wing', name: 'כנף', src: 'assets/art/skull-durer-met.jpg', crop: [.52, .045, .9, .47] },
     { id: 'plate-pheasant', name: 'פסיון ונחש', src: 'assets/art/pheasant-snake-met.jpg', crop: [.17, .12, .64, .92], paper: .26 }
   ];
-  const SKETCHES = PLATES.map(p => ({ id: p.id, name: p.name, plate: p }));
+  const PLATE_CATEGORY = { moth: 'insects', 'moth-big': 'insects', 'jelly-yellow': 'sea', 'jelly-blue': 'sea', 'jelly-disk': 'sea', 'bat-wings': 'animals', 'bat-ears': 'animals',
+    wave: 'sea', 'wave-lines': 'sea', swallow: 'birds', 'swallow-low': 'birds', crane: 'birds', pheasant: 'birds', skull: 'symbols', wing: 'symbols' };
+  // Per-design adjustments for the library: crop (fractions), paper (ink threshold), oval (soft oval edge for full scenes).
+  const TUNE = {};
+  for (const n of [6, 7, 20, 45, 63, 74, 75, 82, 86, 87, 88, 89, 90, 91]) TUNE['T' + n] = { oval: true };
+  for (const n of [34, 35, 36]) TUNE['T' + n] = { crop: [.17, .17, .83, .83] };
+  const SKETCHES = PLATES.map(p => ({ id: p.id, name: p.name, cat: PLATE_CATEGORY[p.id.slice(6)] || 'plants', plate: p }))
+    .concat((window.TatooaLibrary || []).map(([n, cat, title, who]) => ({ id: n, name: title + ' · ' + who, cat,
+      plate: Object.assign({ src: 'assets/lib/art/' + n + '.jpg', crop: [.04, .04, .96, .96] }, TUNE[n]) })));
   const smooth = t => t * t * (3 - 2 * t);
   function renderPlate(def, style, size) {
     const img = loadImage(def.plate.src);
@@ -86,8 +182,9 @@
       if (style === 'blackwork') a = Math.min(1, Math.max(0, (a - .15) * 2.4));
       else if (style === 'minimal') a = a > .38 ? 1 : 0;
       else if (style === 'fineline') a *= .85;
-      const e = Math.min(x, w - 1 - x, y, h - 1 - y) / (Math.min(w, h) * .09);   // soft edge so the crop never shows a hard line
-      a *= smooth(Math.min(1, e));
+      const e = def.plate.oval ? (1 - Math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2))) / .28
+        : Math.min(x, w - 1 - x, y, h - 1 - y) / (Math.min(w, h) * .09);   // soft edge so the crop never shows a hard line
+      a *= smooth(clamp(e, 0, 1));
       if (def.plate.blank && def.plate.blank.some(([x0, y0, x1, y1]) => x >= x0 * w && x <= x1 * w && y >= y0 * h && y <= y1 * h)) a = 0;   // writing printed on the sheet
       if (style === 'color') { d[i] = Math.max(0, r * .85); d[i + 1] = Math.max(0, gr * .85); d[i + 2] = Math.max(0, b * .85); }
       else { d[i] = 22; d[i + 1] = 24; d[i + 2] = 32; }
@@ -96,7 +193,10 @@
     g.putImageData(im, 0, 0); return c;
   }
 
-  Object.values(BODIES).forEach(b => loadImage(b.src));
-
-  window.TatooaArt = { BODIES, SKETCHES, drawBody, renderSketch: (def, style, size = 600) => renderPlate(def, style, size), onReady: fn => readyFns.push(fn), W, H };
+  window.TatooaArt = {
+    BODIES, AREAS, SKETCHES, CATEGORIES, W, H, drawBody, spotOf, shotsFor, drawMap, hitMap, mapAreas,
+    renderSketch: (def, style, size = 600) => renderPlate(def, style, size),
+    isReady: key => !!loadImage(BODIES[key].src), sketchReady: def => !def.plate || !!loadImage(def.plate.src),
+    onReady: fn => readyFns.push(fn)
+  };
 })();

@@ -111,18 +111,31 @@
       <h1 id="h-studio" tabindex="-1">סטודיו הדמיה</h1>
       <p>בחרו אזור בגוף וסקיצה, ומקמו אותה על התמונה.</p>
     </div>
+    <div class="gender-start" id="genderStart">
+      <h2>של מי הגוף בהדמיה?</h2>
+      <div class="gender-cards">
+        <button type="button" class="gender-card" data-gender="woman"><canvas id="start-woman" width="800" height="1000" aria-hidden="true"></canvas><span>אישה</span></button>
+        <button type="button" class="gender-card" data-gender="man"><canvas id="start-man" width="800" height="1000" aria-hidden="true"></canvas><span>גבר</span></button>
+      </div>
+      <button type="button" class="btn text" data-upload>או העלו תמונה שלכם</button>
+    </div>
     <div class="studio">
       <div class="stage">
         <canvas id="stage" width="800" height="1000" tabindex="0" role="img"
           aria-label="הדמיית הקעקוע על הגוף. גררו להזזה. במקלדת: חיצים להזזה, פלוס ומינוס לגודל, סוגריים מרובעים לסיבוב."></canvas>
         <p class="stage-hint">גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב</p>
+        <div class="actions center"><button type="button" class="btn ghost small" id="backToMap" hidden>← חזרה לגוף מלא</button></div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
       </div>
 
       <div class="panel">
         <fieldset>
           <legend>1. אזור בגוף</legend>
-          <div class="area-grid" id="bodyChips" role="group" aria-label="אזור בגוף"></div>
+          <div class="chips" id="genderChips" role="group" aria-label="גבר או אישה"></div>
+          <div class="chips" id="viewChips" role="group" aria-label="צד הגוף"></div>
+          <div class="chips" id="areaChips" role="group" aria-label="אזור בגוף"></div>
+          <span class="mini-label" id="shotLabel">תמונות לאזור שבחרתם</span>
+          <div class="area-grid" id="bodyChips" role="group" aria-labelledby="shotLabel"></div>
           <label class="upload">
             <input type="file" id="bodyFile" accept="image/*">
             <span>העלאת תמונה של אזור הגוף</span>
@@ -136,6 +149,7 @@
 
         <fieldset>
           <legend>2. סקיצה</legend>
+          <div class="chips" id="categoryChips" role="group" aria-label="קטגוריית עיצובים"></div>
           <div class="sketch-grid" id="sketchGrid"></div>
           <label class="upload">
             <input type="file" id="sketchFile" accept="image/*">
@@ -439,17 +453,14 @@
       <h2>תמונות הגוף</h2>
       <ul class="ticks">
         <li><b>אמה:</b> <bdi>莎莉 彭</bdi>, <a href="https://unsplash.com/photos/human-elbos-5W2WbZhc2oY" rel="noopener">Unsplash</a></li>
-        <li><b>זרוע:</b> <bdi>engin akyurt</bdi>, <a href="https://unsplash.com/photos/persons-right-hand-on-black-background-Q2rfH3GW39c" rel="noopener">Unsplash</a></li>
-        <li><b>כתף וגב (גבר):</b> <bdi>Romain Taupiac</bdi>, <a href="https://unsplash.com/photos/back-of-a-person-6amw9HraUE4" rel="noopener">Unsplash</a></li>
-        <li><b>גב (אישה) וצלעות:</b> <bdi>engin akyurt</bdi>, <a href="https://unsplash.com/photos/topless-woman-in-black-skirt-f9abTQhRW74" rel="noopener">Unsplash</a></li>
-        <li><b>חזה:</b> <bdi>photoloord Anu</bdi>, <a href="https://unsplash.com/photos/person-in-white-crew-neck-shirt-CywW4f6KRXw" rel="noopener">Unsplash</a></li>
-        <li><b>צוואר:</b> <bdi>Dylann Hendricks</bdi>, <a href="https://unsplash.com/photos/a-close-up-of-a-mans-back-with-no-shirt-on-R8zWqLMYkqw" rel="noopener">Unsplash</a></li>
-        <li><b>שורש כף היד:</b> <bdi>Jorge Rojas</bdi>, <a href="https://unsplash.com/photos/grayscale-photo-of-persons-hand-792DVvbiBBo" rel="noopener">Unsplash</a></li>
-        <li><b>גב כף היד:</b> <bdi>Anastasiya Badun</bdi>, <a href="https://unsplash.com/photos/a-womans-arm-with-an-apple-watch-on-it--mvk44CwAPc" rel="noopener">Unsplash</a></li>
         <li><b>ירך וקרסול:</b> <bdi>Kateryna Hliznitsova</bdi>, <a href="https://unsplash.com/photos/a-woman-sitting-on-a-chair-with-her-legs-crossed-oBLrDWAerKs" rel="noopener">Unsplash</a></li>
         <li><b>שוק:</b> <bdi>Maria Luísa Queiroz</bdi>, <a href="https://unsplash.com/photos/persons-feet-on-white-sand-during-daytime-9DPBM3cxrUs" rel="noopener">Unsplash</a></li>
       </ul>
-      <p class="fine">התמונות בשימוש לפי <a href="https://unsplash.com/license" rel="noopener">רישיון Unsplash</a>, וחתוכות כך שלא רואים פנים.</p>
+      <details><summary>עוד 55 תמונות גוף</summary><ul id="photoCredits"></ul></details>
+      <p class="fine">התמונות בשימוש לפי <a href="https://unsplash.com/license" rel="noopener">רישיון Unsplash</a>. התקריבים חתוכים לאזור הגוף; תמונות הגוף המלא במסך הבחירה מציגות את האדם כולו.</p>
+      <h2>העיצובים בספרייה</h2>
+      <p>100 יצירות מ־Cleveland Museum of Art, ברישיון CC0.</p>
+      <details><summary>רשימת היצירות</summary><ul id="artCredits"></ul></details>
       <p class="fine">שאר הסקיצות, גוף האישה והמבט האחורי של הגבר הם ציורים מקוריים שנוצרו בקוד לאב־הטיפוס. סטטוס הרישיון נקרא מדפי הקבצים ב־Wikimedia Commons ואינו ייעוץ משפטי.</p>
     </div>
   </section>
@@ -553,6 +564,7 @@
 
 <!-- Decorative: tattoo machine dripping black ink into a cup, forever (line art, top-right). -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="library.js"></script>
 <script src="art.js"></script>
 <script src="account.js"></script>
 <script src="app.js"></script>
