@@ -22,8 +22,8 @@
     <a href="#/cover" data-nav="cover">כיסוי קעקוע</a>
     <a href="#/process" data-nav="process">תהליך היצירה</a>
     <a href="#/artist" data-nav="artist">אזור אמנים</a>
-    <a href="#/account" data-nav="account" id="navAccount">התחברות</a>
   </nav>
+  <a class="account-link" href="#/account" data-nav="account" id="navAccount">התחברות</a>
   <button type="button" class="mute-btn" id="muteBtn" aria-pressed="false"></button>
   <a class="btn primary small top-cta" href="#/studio">להתחיל הדמיה</a>
 </header>
@@ -111,29 +111,35 @@
       <h1 id="h-studio" tabindex="-1">סטודיו הדמיה</h1>
       <p>בחרו אזור בגוף וסקיצה, ומקמו אותה על התמונה.</p>
     </div>
+    <div class="gender-start" id="genderStart">
+      <h2>של מי הגוף בהדמיה?</h2>
+      <div class="gender-cards">
+        <button type="button" class="gender-card" data-gender="woman"><canvas id="start-woman" width="800" height="1000" aria-hidden="true"></canvas><span>אישה</span></button>
+        <button type="button" class="gender-card" data-gender="man"><canvas id="start-man" width="800" height="1000" aria-hidden="true"></canvas><span>גבר</span></button>
+      </div>
+      <button type="button" class="btn text" data-upload>או העלו תמונה שלכם</button>
+    </div>
     <div class="studio">
       <div class="stage">
         <canvas id="stage" width="800" height="1000" tabindex="0" role="img"
           aria-label="הדמיית הקעקוע על הגוף. גררו להזזה. במקלדת: חיצים להזזה, פלוס ומינוס לגודל, סוגריים מרובעים לסיבוב."></canvas>
-        <p class="stage-hint">לחצו על אזור בגוף כדי להתקרב אליו ולמקם קעקוע</p>
-        <div class="actions center"><button type="button" class="btn ghost small" id="zoomOut" hidden>← חזרה לגוף מלא</button></div>
+        <p class="stage-hint">גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב</p>
+        <div class="actions center"><button type="button" class="btn ghost small" id="backToMap" hidden>← חזרה לגוף מלא</button></div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
       </div>
 
       <div class="panel">
         <fieldset>
           <legend>1. אזור בגוף</legend>
-          <div class="chips" id="genderChips" role="group" aria-label="סוג גוף"></div>
+          <div class="chips" id="genderChips" role="group" aria-label="גבר או אישה"></div>
           <div class="chips" id="viewChips" role="group" aria-label="צד הגוף"></div>
-          <div class="chips" id="bodyChips" role="group" aria-label="אזור בגוף"></div>
+          <div class="chips" id="areaChips" role="group" aria-label="אזור בגוף"></div>
+          <span class="mini-label" id="shotLabel">תמונות לאזור שבחרתם</span>
+          <div class="area-grid" id="bodyChips" role="group" aria-labelledby="shotLabel"></div>
           <label class="upload">
             <input type="file" id="bodyFile" accept="image/*">
             <span>העלאת תמונה של אזור הגוף</span>
           </label>
-          <div class="tones" id="toneWrap">
-            <span class="mini-label" id="toneLabel">גוון עור (בהדמיה המובנית)</span>
-            <div class="chips" id="toneChips" role="group" aria-labelledby="toneLabel"></div>
-          </div>
           <label class="check">
             <input type="checkbox" id="coverUp">
             <span>כיסוי קעקוע ישן (Cover-Up)</span>
@@ -143,6 +149,7 @@
 
         <fieldset>
           <legend>2. סקיצה</legend>
+          <div class="chips" id="categoryChips" role="group" aria-label="קטגוריית עיצובים"></div>
           <div class="sketch-grid" id="sketchGrid"></div>
           <label class="upload">
             <input type="file" id="sketchFile" accept="image/*">
@@ -427,7 +434,7 @@
     <div class="page-head">
       <p class="eyebrow" lang="en">Credits</p>
       <h1 id="h-credits" tabindex="-1">קרדיטים ומקורות</h1>
-      <p>הסקיצות הריאליסטיות באתר הן איורים היסטוריים שנמצאים בנחלת הכלל או ברישיון CC0. חתכנו אותם, הסרנו את הנייר והצגנו אותם כדיו. אין כאן קעקועים של אמנים חיים ואין תמונות של אנשים פרטיים.</p>
+      <p>הסקיצות באתר הן יצירות היסטוריות שנמצאות בנחלת הכלל או ברישיון CC0. חתכנו אותן, הסרנו את הנייר והצגנו אותן כדיו. תמונות הגוף הן מ־Unsplash. אין כאן קעקועים של אמנים חיים, ותמונות האמנים הן הדמיות ולא צילומי עבודות.</p>
     </div>
     <div class="statement">
       <ul class="ticks">
@@ -436,8 +443,24 @@
         <li><b>שושן:</b> Pierre-Joseph Redouté, <i lang="en">Red Lily, plate 7, Les Liliacées</i>, Cleveland Museum of Art. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Pierre-Joseph_Redout%C3%A9_(French,_1759-1840)_-_Red_Lily,_plate_7_from_Les_Liliac%C3%A9es_-_2020.164_-_Cleveland_Museum_of_Art.jpg" rel="noopener">Wikimedia Commons</a></li>
         <li><b>עש:</b> Maria Sibylla Merian, <i lang="en">Metamorphosis Insectorum Surinamensium</i>, Minneapolis Institute of Art. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Maria_Merian_Metamorphosis_Insectorum_Surinamensium_MIA_P18717.jpg" rel="noopener">Wikimedia Commons</a></li>
         <li><b>מדוזות ועטלפים:</b> Ernst Haeckel, <i lang="en">Kunstformen der Natur</i> (1904), לוחות Discomedusae ו־Chiroptera. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Discomedusae_8.jpg" rel="noopener">מדוזות</a> · <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Chiroptera.jpg" rel="noopener">עטלפים</a></li>
+        <li><b>הגל הגדול:</b> Katsushika Hokusai, <i lang="en">Under the Wave off Kanagawa (The Great Wave)</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/39799" rel="noopener">The Met</a></li>
+        <li><b>גל בקווים:</b> Katsushika Hokusai, <i lang="en">Wave</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/56186" rel="noopener">The Met</a></li>
+        <li><b>סנוניות:</b> Teisai Hokuba, <i lang="en">Spring Rain Collection, vol. 3: Swallows and Peonies</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/54146" rel="noopener">The Met</a></li>
+        <li><b>עגור:</b> Utagawa Hiroshige, <i lang="en">Crane and Surf</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/36740" rel="noopener">The Met</a></li>
+        <li><b>גולגולת וכנף:</b> Albrecht Dürer, <i lang="en">Coat of Arms with a Skull</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/336220" rel="noopener">The Met</a></li>
+        <li><b>פסיון ונחש:</b> Katsushika Hokusai, <i lang="en">Pheasant and Snake</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/57278" rel="noopener">The Met</a></li>
       </ul>
-      <p class="fine"><b>תמונת מודל הגבר</b> (מבט קדמי בסטודיו) סופקה על ידי הקבוצה, שבדקה ואישרה את השימוש בה באב־טיפוס. מקור ורישיון טרם תועדו ויש להשלים אותם כאן, ולהחליף את התמונה אם יתגלו בעיות זכויות.</p>
+      <h2>תמונות הגוף</h2>
+      <ul class="ticks">
+        <li><b>אמה:</b> <bdi>莎莉 彭</bdi>, <a href="https://unsplash.com/photos/human-elbos-5W2WbZhc2oY" rel="noopener">Unsplash</a></li>
+        <li><b>ירך וקרסול:</b> <bdi>Kateryna Hliznitsova</bdi>, <a href="https://unsplash.com/photos/a-woman-sitting-on-a-chair-with-her-legs-crossed-oBLrDWAerKs" rel="noopener">Unsplash</a></li>
+        <li><b>שוק:</b> <bdi>Maria Luísa Queiroz</bdi>, <a href="https://unsplash.com/photos/persons-feet-on-white-sand-during-daytime-9DPBM3cxrUs" rel="noopener">Unsplash</a></li>
+      </ul>
+      <details><summary>עוד 55 תמונות גוף</summary><ul id="photoCredits"></ul></details>
+      <p class="fine">התמונות בשימוש לפי <a href="https://unsplash.com/license" rel="noopener">רישיון Unsplash</a>. התקריבים חתוכים לאזור הגוף; תמונות הגוף המלא במסך הבחירה מציגות את האדם כולו.</p>
+      <h2>העיצובים בספרייה</h2>
+      <p>100 יצירות מ־Cleveland Museum of Art, ברישיון CC0.</p>
+      <details><summary>רשימת היצירות</summary><ul id="artCredits"></ul></details>
       <p class="fine">שאר הסקיצות, גוף האישה והמבט האחורי של הגבר הם ציורים מקוריים שנוצרו בקוד לאב־הטיפוס. סטטוס הרישיון נקרא מדפי הקבצים ב־Wikimedia Commons ואינו ייעוץ משפטי.</p>
     </div>
   </section>
@@ -484,33 +507,6 @@
 
 </main>
 
-<footer class="footer">
-  <div class="footer-grid">
-    <div>
-      <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small lang="en">Tattoo simulation atelier</small></a>
-      <p class="fine">אב־טיפוס של קבוצה 12: תומר ברק, שוהם אטיאס ושירי שלאל.</p>
-    </div>
-    <div>
-      <h2 class="foot-h">ניווט</h2>
-      <ul>
-        <li><a href="#/studio">סטודיו הדמיה</a></li>
-        <li><a href="#/artists">גילוי אמנים</a></li>
-        <li><a href="#/cover">כיסוי קעקוע</a></li>
-        <li><a href="#/process">תהליך היצירה</a></li>
-        <li><a href="#/artist">אזור אמנים</a></li>
-        <li><a href="#/accessibility">הצהרת נגישות</a></li>
-        <li><a href="#/credits">קרדיטים ומקורות</a></li>
-      </ul>
-    </div>
-    <div>
-      <h2 class="foot-h">חשוב לדעת</h2>
-      <p class="fine">הסקיצות וההדמיות להשראה בלבד. השימוש מגיל 18. ההדמיה אינה התחייבות רפואית ואינה מחליפה ייעוץ על אלרגיה לדיו או צלקות קיימות. סקיצות שנוצרות בבינה מלאכותית על בסיס רפרנס הן להשראה בלבד.</p>
-    </div>
-  </div>
-  <p class="footer-legal">TATOOA · אב־טיפוס להדגמה אקדמית. האמנים, המחירים והתשלומים בדויים.</p>
-</footer>
-
-<!-- Decorative: tattoo machine dripping black ink into a cup, forever (line art, top-right). -->
 <div class="inkwell" aria-hidden="true">
   <svg viewBox="0 0 240 190" focusable="false">
     <ellipse class="ink-shadow" cx="206" cy="180" rx="22" ry="3"/>
@@ -540,7 +536,35 @@
   </svg>
 </div>
 
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <a class="brand" href="#/home" aria-label="TATOOA – דף הבית"><b>TATOOA</b><small lang="en">Tattoo simulation atelier</small></a>
+      <p class="fine">אב־טיפוס של קבוצה 12: תומר ברק, שוהם אטיאס ושירי שלאל.</p>
+    </div>
+    <div>
+      <h2 class="foot-h">ניווט</h2>
+      <ul>
+        <li><a href="#/studio">סטודיו הדמיה</a></li>
+        <li><a href="#/artists">גילוי אמנים</a></li>
+        <li><a href="#/cover">כיסוי קעקוע</a></li>
+        <li><a href="#/process">תהליך היצירה</a></li>
+        <li><a href="#/artist">אזור אמנים</a></li>
+        <li><a href="#/accessibility">הצהרת נגישות</a></li>
+        <li><a href="#/credits">קרדיטים ומקורות</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="foot-h">חשוב לדעת</h2>
+      <p class="fine">הסקיצות וההדמיות להשראה בלבד. השימוש מגיל 18. ההדמיה אינה התחייבות רפואית ואינה מחליפה ייעוץ על אלרגיה לדיו או צלקות קיימות. סקיצות שנוצרות בבינה מלאכותית על בסיס רפרנס הן להשראה בלבד.</p>
+    </div>
+  </div>
+  <p class="footer-legal">TATOOA · אב־טיפוס להדגמה אקדמית. האמנים, המחירים והתשלומים בדויים.</p>
+</footer>
+
+<!-- Decorative: tattoo machine dripping black ink into a cup, forever (line art, top-right). -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="library.js"></script>
 <script src="art.js"></script>
 <script src="account.js"></script>
 <script src="app.js"></script>

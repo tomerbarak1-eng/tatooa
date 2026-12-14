@@ -509,3 +509,80 @@ html.a11y-hc .error{color:#ffd60a}
 .db-status.on{color:#1d6b3a}
 .db-status.off{color:var(--accent)}
 @media (max-width:720px){.auth-layout{grid-template-columns:1fr}}
+
+/* ===== polish: calmer chrome, more room for the work ===== */
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+
+/* header: the account is a separate button, always on screen */
+.account-link{white-space:nowrap;text-decoration:none;font-size:.9rem;font-weight:600;min-height:40px;display:inline-flex;align-items:center;
+  padding:4px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:11rem;overflow:hidden;text-overflow:ellipsis}
+.account-link:hover,.account-link.active{border-color:var(--ink)}
+
+/* tighter screen titles, so the content starts higher */
+.screen-head{margin-bottom:18px}
+.screen-head .eyebrow{margin-bottom:8px}
+.screen-head h1{font-size:clamp(1.8rem,3.4vw,2.7rem);margin-bottom:.25em}
+.stepper{padding-top:12px}
+
+/* studio: the whole stage fits in the window */
+@media (min-width:901px){
+  .stage{width:100%;max-width:max(320px,calc((100vh - 175px) * .8));justify-self:center}
+}
+
+/* gentle feedback on cards and buttons */
+.btn,.account-link,.chip,.sketch-btn{transition:background-color .18s,border-color .18s,color .18s,transform .18s}
+.artist{transition:box-shadow .2s,transform .2s}
+.artist:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(17,17,17,.06),0 18px 40px rgba(17,17,17,.11)}
+
+/* floating voice button: quieter and smaller, it should not cover the page */
+.voice-btn{background:var(--ink);min-height:44px;padding:8px 16px;font-size:.86rem;border-radius:999px}
+.voice-btn:hover{background:var(--accent)}
+.voice-btn.on{background:var(--accent)}
+
+/* ink drawing: at the foot of the page, and in the side margin only when the screen is wide enough for it */
+.inkwell{position:static;width:120px;margin:40px auto 0;margin-inline-start:clamp(16px,6vw,96px)}
+@media (min-width:1600px){
+  .inkwell{position:fixed;inset-inline-start:8px;top:104px;width:160px;margin:0}
+}
+
+@media (max-width:900px){
+  .hero-visual{order:0;max-width:300px}
+  .brand b{font-size:1.7rem}
+  .brand small{display:none}
+  .top-cta{display:none}
+  .account-link{margin-inline-start:0}
+  .mute-btn{margin-inline-start:auto}
+  #stage{max-width:calc(66vh * .8)}
+  .lead .sim img{max-width:200px;margin:0 auto}
+  .footer{padding-bottom:120px}
+}
+@media (prefers-reduced-motion:reduce){.artist:hover{transform:none}}
+
+/* studio: title and hint on one line, so the body map starts higher */
+@media (min-width:901px){
+  [data-screen="studio"] .screen-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;max-width:none;margin-bottom:14px}
+  [data-screen="studio"] .screen-head :is(h1,p){margin:0}
+  [data-screen="studio"] .screen-head .eyebrow{display:none}
+}
+@media (max-width:520px){
+  .facts{flex-wrap:nowrap;gap:14px}
+  .facts b{font-size:2rem}
+}
+
+/* body areas: pick from real photos */
+.area-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-bottom:12px}
+.area-btn{display:flex;flex-direction:column;gap:4px;padding:3px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:.72rem;color:var(--ink);line-height:1.2}
+.area-btn canvas{width:100%;aspect-ratio:4/5;display:block}
+.area-btn:hover{border-color:var(--ink)}
+.area-btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.portfolio canvas{aspect-ratio:4/5;background:#1d1a18;filter:none}
+
+/* first step: woman or man */
+.gender-start{text-align:center;max-width:640px;margin:0 auto 32px}
+.gender-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.gender-card{padding:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:1.1rem;font-weight:700;color:var(--ink)}
+.gender-card canvas{width:100%;aspect-ratio:4/5;display:block;margin-bottom:8px}
+.gender-card:hover,.gender-card:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.gender-start[hidden],.studio[hidden],#viewChips[hidden],#shotLabel[hidden]{display:none}
+.sketch-grid{max-height:340px;overflow-y:auto;padding:2px}
