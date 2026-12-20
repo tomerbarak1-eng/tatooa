@@ -1,14 +1,13 @@
 'use strict';
-// Local dev server for the TATOOA prototype.
-// 1. Serves the static files (index.html, app.js, styles.css, voice.js).
-// 2. POST /api/session asks OpenAI for a short-lived client secret for the Realtime API,
-//    so the real OPENAI_API_KEY (read from .env) never reaches the browser.
+// TATOOA backend: JSON API only (no static files; those are served by ../frontend).
+//   POST /api/session      short-lived OpenAI Realtime client secret (the real key stays here)
+//   /api/auth/*, /api/leads  sign-in and quote requests (api.js, db.js -> Neon)
+//   GET  /api/db-check, GET /healthz
 // No dependencies: Node 18+ built-ins only.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = __dirname;
 const db = require('./db');
 const api = require('./api');
 
@@ -21,9 +20,10 @@ function loadEnv(file) {
     if (process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
   }
 }
-loadEnv(path.join(ROOT, '.env'));
+loadEnv(path.join(__dirname, '.env'));
 
-const PORT = Number(process.env.PORT) || 8787;
+const ON_RAILWAY = !!process.env.RAILWAY_ENVIRONMENT_NAME;
+const PORT = Number(process.env.PORT) || 8790;
 const MODEL = process.env.REALTIME_MODEL || 'gpt-realtime-2.1';
 const VOICE = process.env.REALTIME_VOICE || 'marin';
 
@@ -49,13 +49,13 @@ const INSTRUCTIONS = `
 בתחילת השיחה הציגי את עצמך במשפט אחד ושאלי איך אפשר לעזור.
 `.trim();
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'
-};
-// Only these files are served; .env, .git, server.js etc. are never reachable.
-const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'voice.js', 'voice-local.js', 'a11y.js', 'art.js', 'library.js', 'account.js']);
-const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+// Which Host headers are accepted: localhost (blocks DNS-rebinding abuse of the keys), the Railway private
+// network, and anything listed in ALLOWED_HOSTS (comma separated, for example a public backend domain).
+const EXTRA_HOSTS = new Set((process.env.ALLOWED_HOSTS || '').split(',').map(h => h.trim().toLowerCase()).filter(Boolean));
+function hostAllowed(hostHeader) {
+  const host = String(hostHeader || '').toLowerCase().replace(/:\d+$/, '');
+  return host === 'localhost' || host === '127.0.0.1' || host.endsWith('.railway.internal') || EXTRA_HOSTS.has(host);
+}
 
 function send(res, code, body, type = 'application/json; charset=utf-8') {
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
@@ -99,9 +99,9 @@ async function dbCheck(res) {
 }
 
 const server = http.createServer((req, res) => {
-  // Only answer requests addressed to localhost (blocks DNS-rebinding style abuse of the key).
-  if (!HOSTS.has(req.headers.host)) return send(res, 403, { error: 'forbidden host' });
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  if (url.pathname === '/healthz') return send(res, 200, { ok: true }); // for Railway health checks
+  if (!hostAllowed(req.headers.host)) return send(res, 403, { error: 'forbidden host' });
 
   if (url.pathname === '/api/session') {
     // The custom header forces a CORS preflight for cross-site pages, which this server never answers.
@@ -118,18 +118,12 @@ const server = http.createServer((req, res) => {
     if (req.method !== 'GET') return send(res, 405, { error: 'GET only' });
     return dbCheck(res);
   }
-
-  if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method not allowed' });
-  const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-  if (!STATIC.has(name) && !/^assets\/(art|body|photos|lib\/art|lib\/body)\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/.test(name)) return send(res, 404, { error: 'not found' });
-  fs.readFile(path.join(ROOT, name), (err, buf) => {
-    if (err) return send(res, 404, { error: 'not found' });
-    send(res, 200, buf, MIME[path.extname(name)] || 'application/octet-stream');
-  });
+  send(res, 404, { error: 'not found' });
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`TATOOA is running at http://localhost:${PORT}`);
-  console.log(db.isConfigured() ? 'Database configured (check /api/db-check).' : 'No DATABASE_URL found: the app works, the database is not connected.');
-  console.log(process.env.OPENAI_API_KEY ?`Voice agent ready (model ${MODEL}).` : 'No OPENAI_API_KEY found: the app works, the voice agent will not connect.');
+// Railway reaches services over IPv6 on the private network, so listen on :: there; locally stay on 127.0.0.1.
+server.listen(PORT, ON_RAILWAY ? '::' : '127.0.0.1', () => {
+  console.log(`TATOOA backend is running on port ${PORT}`);
+  console.log(db.isConfigured() ? 'Database configured (check /api/db-check).' : 'No DATABASE_URL found: the API runs, the database is not connected.');
+  console.log(process.env.OPENAI_API_KEY ? `Voice agent ready (model ${MODEL}).` : 'No OPENAI_API_KEY found: the voice agent will not connect.');
 });
