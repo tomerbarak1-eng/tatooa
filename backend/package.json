@@ -1,0 +1,8 @@
+{
+  "name": "tatooa-backend",
+  "version": "0.2.0",
+  "private": true,
+  "description": "TATOOA API: sign-in, quote requests (Neon Postgres) and the voice-agent session",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

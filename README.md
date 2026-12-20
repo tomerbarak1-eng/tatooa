@@ -2,6 +2,13 @@
 
 אב־טיפוס לחיץ של TATOOA, מרקטפלייס דו־צדדי שמחבר בין לקוחות לאמני קעקועים (קבוצה 12: תומר ברק, שוהם אטיאס ושירי שלאל).
 
+## מבנה הפרויקט
+
+- `frontend/`: האתר (HTML, CSS, JS, תמונות) ושרת קטן שמגיש אותו ומעביר קריאות `/api` ל־backend.
+- `backend/`: ה־API (הזדהות, פניות, העוזרת הקולית) והחיבור ל־Neon.
+- הרצה מקומית: `node backend/server.js` ובחלון נוסף `node frontend/server.js`, ואז http://localhost:8787. את `.env` שמים ב־`backend/`.
+- בענן (Railway): סביבת production מחוברת לענף `main`, וסביבת dev לענף `dev`. בכל סביבה שני שירותים, `frontend` ו־`backend`.
+
 ## איך פותחים
 פותחים את `index.html` בדפדפן (Chrome מומלץ). אין התקנה ואין שלב בנייה.
 
@@ -30,7 +37,7 @@
 3. צריך חיבור לאינטרנט (הזיהוי של Chrome עובד דרך גוגל) וקול עברי מותקן ב-Windows.
 
 **2. מצב OpenAI (שיחה חופשית).** פותחים http://localhost:8787/?voice=openai. דורש מפתח API וקרדיט בחשבון OpenAI:
-1. מעתיקים את `.env.example` לקובץ `.env` ומדביקים אחרי `OPENAI_API_KEY=` את המפתח. הקובץ `.env` לא עולה ל-GitHub.
+1. מעתיקים את `backend/.env.example` ל־`backend/.env` ומדביקים אחרי `OPENAI_API_KEY=` את המפתח. הקובץ `.env` לא עולה ל-GitHub.
 2. המפתח האמיתי נשאר בשרת המקומי (`server.js`). הדפדפן מקבל ממנו רק מפתח זמני.
 
 ## נגישות (ענף feature/accessibility)
@@ -40,7 +47,7 @@
 
 ## התחברות ומסד נתונים
 
-1. העתיקו את `.env.example` ל-`.env` והדביקו ב-`DATABASE_URL` את מחרוזת החיבור מ-Neon (פרויקט TATOOA, כפתור Connect). לא מעלים את הקובץ לגיטהאב.
+1. העתיקו את `backend/.env.example` ל-`backend/.env` והדביקו ב-`DATABASE_URL` את מחרוזת החיבור מ-Neon (פרויקט TATOOA, כפתור Connect). לא מעלים את הקובץ לגיטהאב.
 2. הריצו `node server.js` ופתחו את http://localhost:8787/#/account.
 3. בראש המסך צריך להופיע "מחובר ל-Neon". אחרי הרשמה ושליחת בקשה, הפנייה מופיעה ב"אזור אמנים" ובטבלה `leads` ב-Neon.
 

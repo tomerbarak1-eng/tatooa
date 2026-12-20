@@ -46,14 +46,19 @@ function sessionPair(req) {
   } catch { return null; }
 }
 
-function setSession(res, pair) {
+// Behind the frontend proxy the browser's own address arrives in X-Forwarded-Host / X-Forwarded-Proto.
+const publicHost = req => req.headers['x-forwarded-host'] || req.headers.host;
+const isHttps = req => req.headers['x-forwarded-proto'] === 'https';
+
+function setSession(req, res, pair) {
+  const secure = isHttps(req) ? '; Secure' : '';
   res.setHeader('Set-Cookie', pair
-    ? `${COOKIE}=${encodeURIComponent(pair)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${WEEK}`
-    : `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`);
+    ? `${COOKIE}=${encodeURIComponent(pair)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${WEEK}${secure}`
+    : `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`);
 }
 
 async function neonAuth(req, path, { method = 'GET', body, pair } = {}) {
-  const headers = { Origin: `http://${req.headers.host}` };
+  const headers = { Origin: `${isHttps(req) ? 'https' : 'http'}://${publicHost(req)}` };
   if (body) headers['Content-Type'] = 'application/json';
   if (pair) headers.Cookie = pair;
   let r;
@@ -102,7 +107,7 @@ async function signIn(req, res, send, isSignup) {
     throw fail(r.status >= 400 && r.status < 500 ? r.status : 502, AUTH_ERRORS[code] || 'ההתחברות נכשלה.');
   }
   if (!r.pair) throw fail(502, 'שירות ההזדהות לא החזיר חיבור.');
-  setSession(res, r.pair);
+  setSession(req, res, r.pair);
   send(res, isSignup ? 201 : 200, { user: publicUser(r.data.user) });
 }
 
@@ -118,7 +123,7 @@ async function authApi(req, res, url, send) {
   if (action === 'logout' && req.method === 'POST') {
     const pair = sessionPair(req);
     if (pair) await neonAuth(req, '/sign-out', { method: 'POST', body: {}, pair }).catch(() => { });
-    setSession(res, null);
+    setSession(req, res, null);
     return send(res, 200, { user: null });
   }
   return send(res, 404, { error: 'not found' });

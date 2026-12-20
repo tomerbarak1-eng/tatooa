@@ -2,6 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Layout, run and deploy (frontend / backend)
+
+The repo has two folders; paths elsewhere in this file (`app.js`, `art.js`, `assets/`, `server.js`, `api.js`, `db/`) are relative to the folder that owns them.
+
+- `frontend/`: the static site (`index.html`, `app.js`, `art.js`, `styles.css`, `assets/`, …) and `server.js`, which serves those files and forwards `/api/*` to the backend (`BACKEND_URL`, default `http://127.0.0.1:8790`). The browser only talks to this address, so the sign-in cookie stays same-site.
+- `backend/`: the API only (`server.js`, `api.js`, `db.js`, `db/`, `.env.example`). It reads `backend/.env`. `GET /healthz` is the health check.
+- **Run locally:** `node backend/server.js` (port 8790) and `node frontend/server.js` (port 8787), then open http://localhost:8787. Port 8788 is reserved by Windows on some machines.
+- **Database:** Neon project `TATOOA` (`proud-sunset-90959498`). Branch `production` is the live data; branch `dev` is a copy with its own password. Neon CLI: `neon login`, then `neonctl ... --project-id proud-sunset-90959498`.
+- **Railway:** project with two environments, `production` (deploys branch `main`) and `dev` (branch `dev`). Each has services `frontend` (root directory `frontend`) and `backend` (root directory `backend`). The backend needs `DATABASE_URL` of the matching Neon branch; the frontend needs `BACKEND_URL`.
+- GitHub Pages cannot serve this layout; the public address is the Railway `frontend` domain.
+
 ## Overview
 
 A clickable MVP prototype of TATOOA, a two-sided marketplace that connects tattoo clients with tattoo artists. It is a university project (Group 12: Tomer Barak, Shoham Atias, Shiri Shalal), built from their product spec in `PRD.md`. The UI is in Hebrew, right-to-left (`<html lang="he" dir="rtl">`).
