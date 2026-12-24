@@ -44,8 +44,8 @@
     gender: null, view: 'front', mode: 'map', area: null, hover: null, category: 'plants', // mode 'map' = whole body, 'close' = one area
     sketchId: 'plate-iris', userSketch: null, style: 'realism',
     x: 0.5, y: 0.42, scale: 0.28, rot: 0, opacity: 0.92,
-    placement: 'forearm', areaCm: 18,
-    price: null,            // price form values, filled on entering #/price
+    placement: 'forearm', areaCm: 18, compare: false,   // compare: the before/after slider is open over the studio canvas
+    price: null,           // price form values, filled on entering #/price
     estimate: null, artistId: null, quote: null, lastLeadId: null
   };
 
@@ -147,27 +147,30 @@
     g.fillText('TATOOA · הדמיה להשראה בלבד', pad + w * .25, h - pad - bh / 2);
     g.restore();
   }
-  function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null } = {}) {
+  // bare: draw only the skin, with no tattoo. Used for the "before" half of the before/after slider.
+  function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null, bare = false } = {}) {
     const st = state;
     g.save();
     g.clearRect(0, 0, w, h); g.fillStyle = '#1d1a18'; g.fillRect(0, 0, w, h);
     drawCover(g, body || currentBody(), w, h);
-    const sk = sketch || currentSketch();
-    const sw = st.scale * w, shh = sw * sk.height / sk.width;
-    g.save();
-    g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
-    g.globalAlpha = st.opacity * .94; g.globalCompositeOperation = 'multiply';
-    g.filter = 'blur(.55px)';               // ink bleeds a little into skin
-    g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);
-    g.filter = 'none'; g.globalAlpha = .28; g.globalCompositeOperation = 'soft-light';
-    g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
-    g.restore();
-    if (outline) {
-      g.save(); g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
-      g.lineWidth = 2; g.strokeStyle = 'rgba(20,18,16,.45)';
-      g.strokeRect(-sw / 2 - 6, -shh / 2 - 6, sw + 12, shh + 12);
-      g.setLineDash([10, 8]); g.strokeStyle = 'rgba(255,255,255,.8)';
-      g.strokeRect(-sw / 2 - 6, -shh / 2 - 6, sw + 12, shh + 12); g.restore();
+    if (!bare) {
+      const sk = sketch || currentSketch();
+      const sw = st.scale * w, shh = sw * sk.height / sk.width;
+      g.save();
+      g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
+      g.globalAlpha = st.opacity * .94; g.globalCompositeOperation = 'multiply';
+      g.filter = 'blur(.55px)';               // ink bleeds a little into skin
+      g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);
+      g.filter = 'none'; g.globalAlpha = .28; g.globalCompositeOperation = 'soft-light';
+      g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
+      g.restore();
+      if (outline) {
+        g.save(); g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
+        g.lineWidth = 2; g.strokeStyle = 'rgba(20,18,16,.45)';
+        g.strokeRect(-sw / 2 - 6, -shh / 2 - 6, sw + 12, shh + 12);
+        g.setLineDash([10, 8]); g.strokeStyle = 'rgba(255,255,255,.8)';
+        g.strokeRect(-sw / 2 - 6, -shh / 2 - 6, sw + 12, shh + 12); g.restore();
+      }
     }
     if (watermark) drawWatermark(g, w, h);
     g.restore();
@@ -187,15 +190,66 @@
     return { w, h: w * sk.height / sk.width };
   }
 
+  /* ================= BEFORE / AFTER SLIDER ================= */
+  // A box with a drag handle: bare skin ("before") on the right, the tattoo ("after") on the left.
+  // Mouse, touch and pen drag it; the hidden range input gives keyboard and screen-reader users the same control.
+  function initCompare(box) {
+    const range = $('.ba-range', box);
+    let dragging = false;
+    const set = v => {
+      v = clamp(Math.round(v), 0, 100);
+      box.style.setProperty('--pos', v); range.value = v;
+      range.setAttribute('aria-valuetext', `הקעקוע מוצג ב־${v}% מהתמונה`);
+    };
+    const at = e => { const r = box.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
+    box.addEventListener('pointerdown', e => { if (e.button) return; dragging = true; box.setPointerCapture(e.pointerId); set(at(e)); });
+    box.addEventListener('pointermove', e => { if (dragging) set(at(e)); });
+    const stop = () => { dragging = false; };
+    box.addEventListener('pointerup', stop); box.addEventListener('pointercancel', stop);
+    range.addEventListener('input', () => set(+range.value));
+    set(50);
+    return set;
+  }
+  const motionOK = () => !matchMedia('(prefers-reduced-motion:reduce)').matches && !document.documentElement.classList.contains('a11y-nomotion');
+  const heroSet = initCompare($('#heroBA'));
+  // The hero rests at 70, so the whole tattoo shows with a strip of bare skin beside it.
+  heroSet(motionOK() ? 6 : 70);        // starts on bare skin; heroSweep() slides the tattoo into view the first time the home screen opens
+  let swept = false;
+  function heroSweep() {
+    if (swept) return; swept = true;
+    if (!motionOK()) { heroSet(70); return; }   // a11y.js may switch animations off after this file ran
+    const box = $('#heroBA'); let stop = false, t0 = 0;
+    const halt = () => { stop = true; };
+    box.addEventListener('pointerdown', halt, { once: true });
+    $('.ba-range', box).addEventListener('keydown', halt, { once: true });
+    const step = t => {
+      if (stop) return;
+      t0 = t0 || t; const k = Math.min(1, (t - t0) / 1600);
+      heroSet(6 + 64 * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   /* ================= STUDIO ================= */
   const stage = $('#stage'), sg = stage.getContext('2d');
+  const stageBA = $('#stageBA'), stageBefore = $('#stageBefore'), compareBtn = $('#compareBtn');
+  const stageSet = initCompare(stageBA);
   let raf = 0;
   const onMap = () => S.bodySrc === 'builtin' && S.mode === 'map';
+  function paintCompare() { if (S.compare && !onMap()) compose(stageBefore.getContext('2d'), W, H, { bare: true, watermark: false }); }
+  function syncCompare() {
+    if (onMap()) S.compare = false;
+    const on = S.compare;
+    stageBA.hidden = !on; stage.tabIndex = on ? -1 : 0;
+    compareBtn.hidden = onMap(); compareBtn.setAttribute('aria-pressed', String(on));
+    compareBtn.textContent = on ? 'חזרה לעריכה' : 'השוואה: לפני / אחרי';
+  }
   function draw() {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       if (onMap()) { TatooaArt.drawMap(sg, S.gender || 'woman', S.view, S.hover); $('#sizeReadout').textContent = ''; }
-      else { compose(sg, W, H, { outline: true, watermark: false }); updateReadout(); }
+      else { compose(sg, W, H, { outline: !S.compare, watermark: false }); paintCompare(); updateReadout(); }
     });
   }
   function updateReadout() {
@@ -215,7 +269,9 @@
     $('#areaChips').innerHTML = areas.map(a => chip(TatooaArt.AREAS[a].label, !onMap() && S.bodySrc === 'builtin' && S.area === a, `data-area="${a}"`)).join('');
     renderShotGrid();
     $('#backToMap').hidden = onMap();
-    $('.stage-hint').textContent = onMap() ? 'לחצו על אזור בגוף כדי להתקרב אליו' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
+    syncCompare();
+    $('.stage-hint').textContent = onMap() ? 'לחצו על אזור בגוף כדי להתקרב אליו'
+      : S.compare ? 'גררו את הקו כדי להשוות. "חזרה לעריכה" מחזירה את ההזזה.' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
     stage.style.cursor = onMap() ? 'default' : 'grab';
     $('#coverUp').checked = S.coverUp;
     $('#coverHint').hidden = false;
@@ -289,6 +345,15 @@
     $('#viewChips').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; S.view = b.dataset.view; renderStudioControls(); draw(); });
     $('#areaChips').addEventListener('click', e => { const b = e.target.closest('[data-area]'); if (b) openArea(b.dataset.area); });
     $('#backToMap').addEventListener('click', showMap);
+    compareBtn.addEventListener('click', () => {
+      S.compare = !S.compare; renderStudioControls();
+      if (S.compare) {
+        stageSet((S.x + S.scale / 2) * 100 + 8);   // start just right of the tattoo, so all of it shows next to bare skin
+        paintCompare();                              // paint now so the overlay never shows a stale frame
+        stageBA.querySelector('.ba-range').focus({ preventScroll: true });
+      } else stage.focus({ preventScroll: true });
+      draw();
+    });
     $('#categoryChips').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; S.category = b.dataset.category; renderSketchGrid(); });
     $('#styleChips').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; S.style = b.dataset.style; renderStudioControls(); draw(); });
     $('#sketchGrid').addEventListener('click', e => { const b = e.target.closest('[data-sketch]'); if (!b) return; S.sketchId = b.dataset.sketch; renderStudioControls(); draw(); });
@@ -448,9 +513,27 @@
       budget: $('#pBudget').value === '' ? '' : Math.max(0, parseFloat($('#pBudget').value) || 0)
     };
   }
+  // Draws the estimated range on a bar, with a pin for the user's budget (green: inside, amber: a bit low, red: far below).
+  // Purely visual: the numbers and the budget message next to it say the same thing in words.
+  function renderPriceBar(p, e) {
+    const budget = p.budget === '' ? 0 : p.budget;
+    const max = Math.min(Math.max(e.high * 1.25, budget * 1.12), e.high * 2.2);
+    const at = v => clamp(v / max * 100, 0, 100);
+    const bar = $('#priceBar');
+    bar.style.setProperty('--lo', at(e.low).toFixed(1)); bar.style.setProperty('--hi', at(e.high).toFixed(1));
+    bar.style.setProperty('--mid', at(e.mid).toFixed(1));
+    $('#pbLow').textContent = fmt(e.low); $('#pbHigh').textContent = fmt(e.high);
+    const pin = $('#pbPin'), label = $('#pbPinLabel');
+    pin.hidden = label.hidden = !budget;
+    if (!budget) return;
+    const state = budget >= e.low ? 'ok' : budget < e.low * .6 ? 'bad' : 'low';
+    bar.style.setProperty('--bd', at(budget).toFixed(1)); bar.dataset.state = state;
+    label.textContent = `התקציב שלכם · ${fmt(budget)}`;
+  }
   function renderPrice() {
     const p = S.price, e = estimate(p); S.estimate = e;
     $('#priceRange').textContent = `${fmt(e.low)} – ${fmt(e.high)}`;
+    renderPriceBar(p, e);
     const rows = [
       ['גודל', `${cm(p.w)} × ${cm(p.h)} ס״מ (≈ ${Math.round(e.area)} סמ״ר)`],
       ['סגנון', `${STYLES[p.style]} · ${fmt(e.per)} לסמ״ר מכוסה`],
@@ -625,6 +708,34 @@
     $('#clearDemo').hidden = Store.remote();
     $('#leadEmpty').hidden = signedOut || leads.length > 0;
     $('#leadList').innerHTML = leads.map(leadCard).join('');
+    renderSampleLead(signedOut || leads.length === 0);
+  }
+  // A made-up request shown while the inbox is locked or empty, so an artist (or a visitor) can see what a lead looks like.
+  // It is never saved and its buttons are switched off.
+  let sampleLead = null;
+  function getSampleLead() {
+    if (sampleLead) return sampleLead;
+    const d = { w: 6, h: 15, placement: 'forearm', style: 'realism', color: 'bw', complexity: 2, coverUp: false, budget: 1500 };
+    const e = estimate(d), a = ARTISTS[2];
+    const c = mkCanvas(400, 500);
+    compose(c.getContext('2d'), 400, 500, {
+      body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 600),
+      state: { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 }
+    });
+    const lead = {
+      id: 'sample', artistId: a.id, status: 'new', createdAt: Date.now(), details: d, estimate: e, quote: Math.max(a.min, round50(e.mid * a.factor)),
+      client: { name: 'לקוח/ה לדוגמה', phone: '050-0000000', city: '', dates: '', notes: 'כאן יופיעו ההערות שהלקוח/ה כתב/ה בבקשה.' },
+      sim: c.toDataURL('image/jpeg', .82), stencil: ''
+    };
+    if (TatooaArt.isReady('forearm')) sampleLead = lead;   // do not keep a frame drawn before the photo arrived
+    return lead;
+  }
+  function renderSampleLead(show) {
+    $('#leadSample').hidden = !show;
+    if (!show) return;
+    const host = $('#leadSampleCard');
+    host.innerHTML = leadCard(getSampleLead());
+    host.querySelectorAll('button').forEach(b => { b.disabled = true; });
   }
   function leadCard(l) {
     const a = ARTISTS.find(x => x.id === l.artistId), d = l.details, dep = depositOf(l.quote);
@@ -781,6 +892,7 @@
     if (name === 'done' && !enterDone()) return;
     if (name === 'artist') enterArtist();
     if (name === 'studio') draw();
+    if (name === 'home') heroSweep();
     if (name === 'account') Account.checkDatabase();
 
     $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
@@ -802,7 +914,9 @@
   function drawHero() {
     const c = $('#heroCanvas');
     const sk = renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 700);
-    compose(c.getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), sketch: sk, state: { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 } });
+    const state = { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 };
+    compose(c.getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), sketch: sk, state });
+    compose($('#heroBefore').getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), bare: true });
   }
   // Photos and scans load after the page; redraw everything that shows them, once per burst of arrivals.
   let artTimer = 0;
@@ -812,6 +926,7 @@
       if (S.spotFor && TatooaArt.isReady(S.spotFor)) { placeAt(S.spotFor); S.spotFor = null; syncSliders(); }
       renderStudioControls(); drawHero(); draw();
       if (currentScreen === 'artists') enterArtists();
+      if (currentScreen === 'artist') renderInbox();
     }, 60);
   });
   initSound();
