@@ -158,5 +158,7 @@ window.TatooaPhotos = [
   ["B73","engin akyurt","https://unsplash.com/photos/person-in-white-button-fly-shorts-a9fG6Yx-3n8"],
   ["B74","engin akyurt","https://unsplash.com/photos/woman-wearing-red-floral-shorts-Na0y8Ned0kI"],
   ["B75","engin akyurt","https://unsplash.com/photos/person-in-denim-shorts-and-sneakers-dmQuh6QZVHw"],
-  ["B77","Apostolos Vamvouras","https://unsplash.com/photos/woman-in-black-boots-nk8nBcFZEeE"]
+  ["B77","Apostolos Vamvouras","https://unsplash.com/photos/woman-in-black-boots-nk8nBcFZEeE"],
+  ["B78","Anton K Wibowo","https://unsplash.com/photos/young-woman-posing-in-casual-outfit-with-black-handbag-zEGIgG2aYyQ"],
+  ["B79","Praise Judah","https://unsplash.com/photos/man-in-black-t-shirt-and-shorts-with-sunglasses-13eaC9bFjGQ"]
 ];
