@@ -92,6 +92,8 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B74.jpg` | engin akyurt | [Unsplash](https://unsplash.com/photos/woman-wearing-red-floral-shorts-Na0y8Ned0kI) |
 | `B75.jpg` | engin akyurt | [Unsplash](https://unsplash.com/photos/person-in-denim-shorts-and-sneakers-dmQuh6QZVHw) |
 | `B77.jpg` | Apostolos Vamvouras | [Unsplash](https://unsplash.com/photos/woman-in-black-boots-nk8nBcFZEeE) |
+| `B78.jpg` | Anton K Wibowo | [Unsplash](https://unsplash.com/photos/young-woman-posing-in-casual-outfit-with-black-handbag-zEGIgG2aYyQ) |
+| `B79.jpg` | Praise Judah | [Unsplash](https://unsplash.com/photos/man-in-black-t-shirt-and-shorts-with-sunglasses-13eaC9bFjGQ) |
 
 ## Design library (`assets/lib/art/`)
 
@@ -158,7 +160,7 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `T57.jpg` | Floral Designs with Birds and Griffon | Giacomo Cavenezia | [CMA](https://clevelandart.org/art/1952.292) |
 | `T58.jpg` | The Archangel Michael Piercing the Dragon | Martin Schongauer | [CMA](https://clevelandart.org/art/1952.99) |
 | `T59.jpg` | St. George Killing the Dragon | Albrecht Dürer | [CMA](https://clevelandart.org/art/1922.248) |
-| `T60.jpg` | The Angel of the Annunciation
+| `T60.jpg` | The Angel of the Annunciation
  | Martin Schongauer | [CMA](https://clevelandart.org/art/1958.173) |
 | `T61.jpg` | Dancer as Kuzunoha, Fox Spirit Disguised as a Woman | Katsukawa Shunei | [CMA](https://clevelandart.org/art/1921.350) |
 | `T62.jpg` | Ichikawa Danjuro V as a Travelling Warrior | Katsukawa Shunkō | [CMA](https://clevelandart.org/art/1921.322) |
