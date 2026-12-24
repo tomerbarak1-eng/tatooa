@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script src="agegate.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -592,6 +593,28 @@
 
 <!-- Decorative: tattoo machine dripping black ink into a cup, forever (line art, top-right). -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Age gate (agegate.js): asks on every new visit; "under 18" blocks the site for that session. -->
+<div class="agegate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageText" hidden>
+  <div class="age-card">
+    <div data-age="ask">
+      <p class="eyebrow" lang="en">Age check</p>
+      <h2 class="age-title" id="ageTitle">האתר מיועד לגיל 18 ומעלה</h2>
+      <p id="ageText">TATOOA מציג הדמיות קעקוע ומחבר בין לקוחות לאמני קעקועים, ולכן השימוש בו מותר רק מגיל 18. כדי להמשיך, אשרו את גילכם.</p>
+      <div class="age-actions">
+        <button type="button" class="btn primary" id="ageYes">אני בן/בת 18 ומעלה</button>
+        <button type="button" class="btn ghost" id="ageNo">אני מתחת לגיל 18</button>
+      </div>
+      <p class="age-fine">זו הצהרה שלכם בלבד. נשאל אתכם שוב בכל כניסה חדשה לאתר.</p>
+    </div>
+    <div data-age="blocked" hidden>
+      <p class="eyebrow" lang="en">Age check</p>
+      <h2 class="age-title" id="ageBlockedTitle" tabindex="-1">הגישה לאתר אינה אפשרית</h2>
+      <p>TATOOA מיועד למי שמעל גיל 18, ולכן אי אפשר להמשיך. נשמח לראות אתכם כשתגיעו לגיל 18.</p>
+    </div>
+  </div>
+</div>
+
 <script src="library.js"></script>
 <script src="art.js"></script>
 <script src="account.js"></script>
