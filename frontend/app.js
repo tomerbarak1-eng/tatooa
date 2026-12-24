@@ -271,7 +271,7 @@
     $('#backToMap').hidden = onMap();
     syncCompare();
     $('.stage-hint').textContent = onMap() ? 'לחצו על אזור בגוף כדי להתקרב אליו'
-      : S.compare ? 'גררו את הקו כדי להשוות. "חזרה לעריכה" מחזירה את ההזזה.' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
+      : S.compare ? 'גררו את הקו כדי להשוות, וגררו כל מקום אחר כדי להזיז את הקעקוע.' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
     stage.style.cursor = onMap() ? 'default' : 'grab';
     $('#coverUp').checked = S.coverUp;
     $('#coverHint').hidden = false;
