@@ -1,6 +1,6 @@
 # Credits
 
-The realistic tattoo sketches in `assets/art/` are made from scans of historical illustrations that are in the public domain or released under CC0. They are cropped, the paper is removed in the browser (`renderPlate` in `art.js`), and the result is shown as ink. No tattoo by a living artist is used as a sketch.
+The realistic tattoo sketches in `assets/art/` are made from scans of historical illustrations that are in the public domain or released under CC0. They are cropped, the paper is removed in the browser (`renderPlate` in `art.js`), and the result is shown as ink. No tattoo by a living artist is used as a sketch. The one exception to "scans" is the category "סמלים קטנים" (hearts, arrows, lines, stars and similar, `MINI` in `art.js`): plain geometric shapes drawn in code, so there is no source image and nothing to credit.
 
 | Sketch | Work | Author | License | Source |
 |---|---|---|---|---|
@@ -94,6 +94,7 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B77.jpg` | Apostolos Vamvouras | [Unsplash](https://unsplash.com/photos/woman-in-black-boots-nk8nBcFZEeE) |
 | `B78.jpg` | Anton K Wibowo | [Unsplash](https://unsplash.com/photos/young-woman-posing-in-casual-outfit-with-black-handbag-zEGIgG2aYyQ) |
 | `B79.jpg` | Praise Judah | [Unsplash](https://unsplash.com/photos/man-in-black-t-shirt-and-shorts-with-sunglasses-13eaC9bFjGQ) |
+| `B80.jpg` | Or Hakim | [Unsplash](https://unsplash.com/photos/a-man-with-his-arms-crossed-gSugamZkz5g) |
 
 ## Design library (`assets/lib/art/`)
 
