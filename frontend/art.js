@@ -128,7 +128,7 @@
   const mapAreas = (gender, view) => Object.keys(MAPS[gender][view].spots);
 
   /* ---------- sketches: public-domain and CC0 artworks (see CREDITS.md) ---------- */
-  const CATEGORIES = { plants: 'צומח', animals: 'חיות', birds: 'ציפורים', sea: 'ים', insects: 'חרקים', figures: 'דמויות', tools: 'כלים', sky: 'שמיים ונוף', symbols: 'סמלים' };
+  const CATEGORIES = { colorful: 'צבעוניים', plants: 'צומח', animals: 'חיות', birds: 'ציפורים', sea: 'ים', insects: 'חרקים', figures: 'דמויות', tools: 'כלים', sky: 'שמיים ונוף', symbols: 'סמלים' };
   // crop = [x0, y0, x1, y1] as fractions of the scanned plate. The paper is removed so only the ink stays.
   const PLATES = [
     { id: 'plate-iris', name: 'איריס', src: 'assets/art/iris-redoute.jpg', crop: [.406, .07, .885, .86] },
@@ -166,6 +166,14 @@
     .concat((window.TatooaLibrary || []).map(([n, cat, title, who]) => ({ id: n, name: title + ' · ' + who, cat,
       plate: Object.assign({ src: 'assets/lib/art/' + n + '.jpg', crop: [.04, .04, .96, .96] }, TUNE[n]) })));
   const smooth = t => t * t * (3 - 2 * t);
+  // Colour style: sat = saturation boost, deepen = tone curve (above 1 = richer darks), gain = overall brightness,
+  // ramp / pow = how quickly pale colour becomes opaque (a smaller ramp and pow = more opaque).
+  const COLOR_INK = { sat: 1.85, deepen: 1.2, gain: .92, ramp: .4, pow: .7 };
+  // The most colourful designs (measured on the page-corrected scans, about 36 of 123), shown together as the "colourful" category.
+  const COLORFUL = new Set(['plate-lily-bloom', 'plate-jelly-yellow', 'plate-lily', 'T95', 'plate-iris-bloom', 'T24', 'T93', 'plate-wave', 'T40', 'plate-flowers', 'T29', 'plate-iris',
+    'T49', 'T55', 'T44', 'plate-jelly-disk', 'T51', 'T6', 'T90', 'T50', 'T20', 'plate-jelly-blue', 'T33', 'T94', 'T19', 'plate-rosebud', 'plate-moth-big', 'T82', 'T87', 'T91',
+    'plate-moth', 'T86', 'T43', 'T39', 'T62', 'T74']);
+  const inCategory = (def, cat) => cat === 'colorful' ? COLORFUL.has(def.id) : def.cat === cat;
   function renderPlate(def, style, size) {
     const img = loadImage(def.plate.src);
     if (!img) return mk(size, size);                         // blank until the scan has loaded; app.js redraws on ready
@@ -176,11 +184,27 @@
     const samples = []; for (let i = 0; i < n; i += Math.max(1, (n / 3000) | 0)) samples.push(.299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]);
     samples.sort((a, b) => a - b); const paper = Math.max(120, samples[Math.floor(samples.length * .9)]);   // the colour of the page
     const lo = (def.plate.paper || .08) + (style === 'fineline' || style === 'minimal' ? .09 : 0);
+    const col = style === 'color';
+    // Colour style: judge every pixel against the colour of the page (its cream or grey tint), so pale pinks, yellows and
+    // blues count as ink and do not all fade to sepia; then push the saturation and deepen the tone so the colours hold up on skin.
+    let pr = 255, pg = 255, pb = 255;
+    if (col) {
+      let sr = 0, sg = 0, sb = 0, cnt = 0;
+      for (let i = 0; i < n; i += Math.max(1, (n / 4000) | 0)) { const l = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]; if (l >= paper * .97) { sr += d[i * 4]; sg += d[i * 4 + 1]; sb += d[i * 4 + 2]; cnt++; } }
+      if (cnt) { pr = Math.max(60, sr / cnt); pg = Math.max(60, sg / cnt); pb = Math.max(60, sb / cnt); }
+    }
+    const C = COLOR_INK;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4, r = d[i], gr = d[i + 1], b = d[i + 2];
-      const lum = .299 * r + .587 * gr + .114 * b, mn = Math.min(r, gr, b);
-      const dark = 1 - (.45 * lum + .55 * mn) / paper;                 // 0 on blank paper, 1 for solid ink
-      let a = Math.min(1, Math.max(0, (dark - lo) / .6)); a = Math.pow(a, .85);
+      let nr = 1, ng = 1, nb = 1, dark;
+      if (col) {
+        nr = Math.min(1, r / pr); ng = Math.min(1, gr / pg); nb = Math.min(1, b / pb);
+        dark = 1 - (.45 * (.299 * nr + .587 * ng + .114 * nb) + .55 * Math.min(nr, ng, nb));
+      } else {
+        const lum = .299 * r + .587 * gr + .114 * b, mn = Math.min(r, gr, b);
+        dark = 1 - (.45 * lum + .55 * mn) / paper;                       // 0 on blank paper, 1 for solid ink
+      }
+      let a = Math.min(1, Math.max(0, (dark - lo) / (col ? C.ramp : .6))); a = Math.pow(a, col ? C.pow : .85);
       if (style === 'blackwork') a = Math.min(1, Math.max(0, (a - .15) * 2.4));
       else if (style === 'minimal') a = a > .38 ? 1 : 0;
       else if (style === 'fineline') a *= .85;
@@ -188,15 +212,18 @@
         : Math.min(x, w - 1 - x, y, h - 1 - y) / (Math.min(w, h) * .09);   // soft edge so the crop never shows a hard line
       a *= smooth(clamp(e, 0, 1));
       if (def.plate.blank && def.plate.blank.some(([x0, y0, x1, y1]) => x >= x0 * w && x <= x1 * w && y >= y0 * h && y <= y1 * h)) a = 0;   // writing printed on the sheet
-      if (style === 'color') { d[i] = Math.max(0, r * .85); d[i + 1] = Math.max(0, gr * .85); d[i + 2] = Math.max(0, b * .85); }
-      else { d[i] = 22; d[i + 1] = 24; d[i + 2] = 32; }
+      if (col) {
+        const L = .299 * nr + .587 * ng + .114 * nb, k = C.sat;
+        const f = v => Math.round(255 * C.gain * Math.pow(Math.min(1, Math.max(0, L + (v - L) * k)), C.deepen));
+        d[i] = f(nr); d[i + 1] = f(ng); d[i + 2] = f(nb);
+      } else { d[i] = 22; d[i + 1] = 24; d[i + 2] = 32; }
       d[i + 3] = Math.round(a * 255);
     }
     g.putImageData(im, 0, 0); return c;
   }
 
   window.TatooaArt = {
-    BODIES, AREAS, SKETCHES, CATEGORIES, W, H, drawBody, spotOf, shotsFor, drawMap, hitMap, mapAreas,
+    BODIES, AREAS, SKETCHES, CATEGORIES, inCategory, W, H, drawBody, spotOf, shotsFor, drawMap, hitMap, mapAreas,
     renderSketch: (def, style, size = 600) => renderPlate(def, style, size),
     isReady: key => !!loadImage(BODIES[key].src), sketchReady: def => !def.plate || !!loadImage(def.plate.src),
     onReady: fn => readyFns.push(fn)
