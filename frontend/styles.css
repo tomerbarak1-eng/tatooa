@@ -386,20 +386,6 @@ main,.stepper{position:relative;z-index:1}   /* page content paints above the de
   .facts{flex-wrap:wrap}
 }
 
-/* ===== Voice agent (voice.js) ===== */
-.voice{position:fixed;bottom:18px;inset-inline-start:16px;z-index:50;display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:min(360px,calc(100vw - 32px))}
-.voice-btn{font:inherit;font-weight:600;letter-spacing:.02em;cursor:pointer;border:0;border-radius:var(--radius);min-height:46px;padding:10px 22px;background:var(--accent);color:#fff;box-shadow:var(--shadow)}
-.voice-btn:hover{background:var(--accent-2)}
-.voice-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.voice-btn.on{background:var(--ink)}
-.voice-panel{background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);width:100%}
-.voice-title{margin:0 0 4px;font-family:var(--serif);font-weight:700;font-size:1.1rem}
-.voice-status{margin:0 0 8px;font-size:.9rem;color:var(--muted)}
-.voice-status.err{color:var(--warn);font-weight:600}
-.voice-log{max-height:180px;overflow:auto}
-.voice-line{margin:0 0 6px;font-size:.95rem}
-@media (max-width:900px){.voice{bottom:72px}}
-.voice-line.voice-user{color:var(--muted);font-weight:600}
 
 /* Sound on/off toggle in the top bar */
 .mute-btn{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);width:44px;height:44px;font-size:1rem;line-height:1;cursor:pointer;color:inherit;flex:none}
@@ -411,7 +397,7 @@ main,.stepper{position:relative;z-index:1}   /* page content paints above the de
 .foot-h{font-family:var(--font);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:700}
 .ph small{color:#4a4845}
 /* focus rings that stay visible on dark surfaces */
-.card.dark :focus-visible,.pillars :focus-visible,.btn.primary:focus-visible,.voice-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;box-shadow:0 0 0 5px #fff}
+.card.dark :focus-visible,.pillars :focus-visible,.btn.primary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;box-shadow:0 0 0 5px #fff}
 .statement{max-width:50rem}
 .statement h2{margin-top:1.6em}
 .statement .ticks li{margin-bottom:12px}
@@ -442,7 +428,7 @@ mark{background:#ffe9a6;color:#111;padding:1px 6px}
 .a11y-reset{background:transparent;margin-inline-end:8px}
 .a11y-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
 .a11y-foot a{font-weight:600}
-@media (max-width:900px){.a11y{bottom:18px}.voice{bottom:76px}}
+@media (max-width:900px){.a11y{bottom:18px}}
 
 /* modes (set on <html> by a11y.js) */
 html.a11y-links a:not(.btn):not(.brand){text-decoration:underline !important;text-underline-offset:3px;text-decoration-thickness:2px}
@@ -462,12 +448,12 @@ html.a11y-hc .brand small,html.a11y-hc .eyebrow,html.a11y-hc .tag-line{color:#ff
 html.a11y-hc a{color:#ffd60a}
 html.a11y-hc .topbar nav a{color:#fff}
 html.a11y-hc .topbar nav a.active{color:#ffd60a;border-bottom-color:#ffd60a}
-html.a11y-hc .btn.primary,html.a11y-hc .btn.dark,html.a11y-hc .btn.accent,html.a11y-hc .btn.ball,html.a11y-hc .a11y-btn,html.a11y-hc .voice-btn,html.a11y-hc .voice-btn.on{background:#ffd60a;color:#000;border:2px solid #fff}
-html.a11y-hc .btn.primary:hover,html.a11y-hc .btn.dark:hover,html.a11y-hc .btn.accent:hover,html.a11y-hc .btn.ball:hover,html.a11y-hc .a11y-btn:hover,html.a11y-hc .voice-btn:hover{background:#fff;color:#000}
+html.a11y-hc .btn.primary,html.a11y-hc .btn.dark,html.a11y-hc .btn.accent,html.a11y-hc .btn.ball,html.a11y-hc .a11y-btn{background:#ffd60a;color:#000;border:2px solid #fff}
+html.a11y-hc .btn.primary:hover,html.a11y-hc .btn.dark:hover,html.a11y-hc .btn.accent:hover,html.a11y-hc .btn.ball:hover,html.a11y-hc .a11y-btn:hover{background:#fff;color:#000}
 html.a11y-hc .btn.ghost{border:2px solid #fff;color:#fff}
 html.a11y-hc .btn.ghost:hover{background:#fff;color:#000}
 html.a11y-hc .btn.text{color:#ffd60a}
-html.a11y-hc .card,html.a11y-hc fieldset,html.a11y-hc .a11y-panel,html.a11y-hc .voice-panel,html.a11y-hc .flow,html.a11y-hc .callout,html.a11y-hc .big-cta{background:#000;border:2px solid #fff}
+html.a11y-hc .card,html.a11y-hc fieldset,html.a11y-hc .a11y-panel,html.a11y-hc .flow,html.a11y-hc .callout,html.a11y-hc .big-cta{background:#000;border:2px solid #fff}
 html.a11y-hc .card.dark,html.a11y-hc .pillars{background:#000;color:#fff;border:2px solid #fff}
 html.a11y-hc .pillars li{border-color:#fff}
 html.a11y-hc .pillars h3,html.a11y-hc .pillars p,html.a11y-hc .pillars .no{color:#fff}
@@ -535,10 +521,6 @@ p{text-wrap:pretty}
 .artist{transition:box-shadow .2s,transform .2s}
 .artist:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(17,17,17,.06),0 18px 40px rgba(17,17,17,.11)}
 
-/* floating voice button: quieter and smaller, it should not cover the page */
-.voice-btn{background:var(--ink);min-height:44px;padding:8px 16px;font-size:.86rem;border-radius:999px}
-.voice-btn:hover{background:var(--accent)}
-.voice-btn.on{background:var(--accent)}
 
 /* ink drawing: at the foot of the page, and in the side margin only when the screen is wide enough for it */
 .inkwell{position:static;width:120px;margin:40px auto 0;margin-inline-start:clamp(16px,6vw,96px)}
