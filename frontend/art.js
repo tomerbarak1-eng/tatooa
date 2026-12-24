@@ -1,4 +1,4 @@
-/* TATOOA artwork: real body photos and real historical artworks (no drawn figures, no drawn sketches).
+/* TATOOA artwork: real body photos and real historical artworks (no drawn figures), plus a set of small geometric symbols drawn in code (MINI).
    Sources and licences are listed in CREDITS.md and on the #/credits screen.
    Exposes window.TatooaArt: body shots (BODIES), the whole-body map (drawMap/hitMap), sketches and their categories. */
 (() => {
@@ -128,7 +128,7 @@
   const mapAreas = (gender, view) => Object.keys(MAPS[gender][view].spots);
 
   /* ---------- sketches: public-domain and CC0 artworks (see CREDITS.md) ---------- */
-  const CATEGORIES = { colorful: 'צבעוניים', plants: 'צומח', animals: 'חיות', birds: 'ציפורים', sea: 'ים', insects: 'חרקים', figures: 'דמויות', tools: 'כלים', sky: 'שמיים ונוף', symbols: 'סמלים' };
+  const CATEGORIES = { colorful: 'צבעוניים', mini: 'סמלים קטנים', plants: 'צומח', animals: 'חיות', birds: 'ציפורים', sea: 'ים', insects: 'חרקים', figures: 'דמויות', tools: 'כלים', sky: 'שמיים ונוף', symbols: 'סמלים' };
   // crop = [x0, y0, x1, y1] as fractions of the scanned plate. The paper is removed so only the ink stays.
   const PLATES = [
     { id: 'plate-iris', name: 'איריס', src: 'assets/art/iris-redoute.jpg', crop: [.406, .07, .885, .86] },
@@ -222,9 +222,97 @@
     g.putImageData(im, 0, 0); return c;
   }
 
+  /* ---------- small symbols: hearts, arrows, lines, stars and other emoji-like marks ----------
+     Plain geometric shapes drawn here on a 100 x 100 box (no source image, so nothing to credit).
+     A part is [path, mode, colour?, options?]. Modes: f = solid shape (outline only in fine styles), s = line, d = small solid dot,
+     k = fill that only shows in the colour style, x = line cut out of the solid shape (an outline in fine styles).
+     Options: m = also draw the mirror image, n and a = n copies turned by a degrees around the centre, w = line width factor. */
+  const f2 = v => +v.toFixed(1);
+  const ring = (cx, cy, r) => `M${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}Z`;
+  const starPath = (n, R, r) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = (-90 + i * 180 / n) * Math.PI / 180, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + f2(50 + q * Math.cos(a)) + ' ' + f2(50 + q * Math.sin(a)); } return d + 'Z'; };
+  const sparkle = (cx, cy, r) => `M${cx} ${cy - r}Q${f2(cx + r * .1)} ${f2(cy - r * .1)} ${cx + r} ${cy}Q${f2(cx + r * .1)} ${f2(cy + r * .1)} ${cx} ${cy + r}Q${f2(cx - r * .1)} ${f2(cy + r * .1)} ${cx - r} ${cy}Q${f2(cx - r * .1)} ${f2(cy - r * .1)} ${cx} ${cy - r}Z`;
+  const pill = (x0, y, x1, h) => `M${x0 + h / 2} ${y}H${x1 - h / 2}A${h / 2} ${h / 2} 0 0 1 ${x1 - h / 2} ${y + h}H${x0 + h / 2}A${h / 2} ${h / 2} 0 0 1 ${x0 + h / 2} ${y}Z`;
+  const HEART = 'M50 90C22 70 7 52 7 32C7 17 18 8 31 8C40 8 47 13 50 21C53 13 60 8 69 8C82 8 93 17 93 32C93 52 78 70 50 90Z';
+  const SQUARE = 'M20 8H80A12 12 0 0 1 92 20V80A12 12 0 0 1 80 92H20A12 12 0 0 1 8 80V20A12 12 0 0 1 20 8Z';
+  const MINI = [
+    ['heart', 'לב', '#d7263d', [[HEART, 'f']]],
+    ['heart-broken', 'לב שבור', '#d7263d', [[HEART, 'f'], ['M50 21L40 36L60 52L44 70L50 90', 'x', null, { w: 1.7 }]]],
+    ['star', 'כוכב', '#ffb703', [[starPath(5, 47, 20), 'f']]],
+    ['star-six', 'כוכב שישה קודקודים', '#4361ee', [[starPath(6, 47, 27), 'f']]],
+    ['sparkle', 'ניצוץ', '#7b2cbf', [[sparkle(50, 50, 46), 'f']]],
+    ['sparkles', 'ניצוצות', '#f72585', [[sparkle(40, 58, 34), 'f'], [sparkle(78, 22, 17), 'f'], [sparkle(80, 78, 12), 'f']]],
+    ['arrow-fat', 'חץ עבה', '#1d3557', [['M6 38H58V16L95 50L58 84V62H6Z', 'f']]],
+    ['arrow-thin', 'חץ דק', '#1d3557', [['M8 50H90', 's'], ['M64 24L92 50L64 76', 's']]],
+    ['arrow-curve', 'חץ מעוקל', '#1d3557', [['M14 80C14 42 38 24 80 28', 's'], ['M60 8L82 28L64 48', 's']]],
+    ['arrow-both', 'חץ דו־כיווני', '#1d3557', [['M12 50H88', 's'], ['M30 30L9 50L30 70', 's'], ['M70 30L91 50L70 70', 's']]],
+    ['arrow-diagonal', 'חץ אלכסוני', '#1d3557', [['M16 84L82 18', 's'], ['M42 16H84V58', 's']]],
+    ['line', 'פס', '#e63946', [[pill(6, 40, 94, 20), 'f']]],
+    ['lines-two', 'שני פסים', '#e63946', [[pill(6, 24, 94, 18), 'f'], [pill(6, 58, 94, 18), 'f']]],
+    ['lines-three', 'שלושה פסים', '#e63946', [[pill(10, 14, 90, 14), 'f'], [pill(10, 43, 90, 14), 'f'], [pill(10, 72, 90, 14), 'f']]],
+    ['dashes', 'קו מקווקו', '#e63946', [[pill(3, 43, 31, 14), 'f'], [pill(36, 43, 64, 14), 'f'], [pill(69, 43, 97, 14), 'f']]],
+    ['wave', 'גל', '#0077b6', [['M5 52Q19 22 33 52T61 52T89 52', 's', null, { w: 1.4 }]]],
+    ['zigzag', 'זיגזג', '#f77f00', [['M6 62L24 36L42 62L60 36L78 62L94 36', 's', null, { w: 1.4 }]]],
+    ['plus', 'פלוס', '#d7263d', [['M38 8H62V38H92V62H62V92H38V62H8V38H38Z', 'f']]],
+    ['cross-x', 'איקס', '#d7263d', [['M20 20L80 80', 's', null, { w: 1.7 }], ['M80 20L20 80', 's', null, { w: 1.7 }]]],
+    ['check', 'וי', '#2a9d8f', [['M14 54L38 78L88 24', 's', null, { w: 1.8 }]]],
+    ['lightning', 'ברק', '#ffb703', [['M62 4L18 56H44L36 96L82 40H55Z', 'f']]],
+    ['moon', 'ירח', '#7b2cbf', [['M64 6A46 46 0 1 0 94 68A36 36 0 1 1 64 6Z', 'f']]],
+    ['sun', 'שמש', '#f77f00', [[ring(50, 50, 19), 'f'], ['M50 10V22', 's', null, { n: 12, a: 30 }]]],
+    ['cloud', 'ענן', '#48cae4', [['M28 78C10 78 6 56 24 52C22 32 44 24 56 38C64 24 86 30 84 50C100 50 100 78 82 78Z', 'f']]],
+    ['drop', 'טיפה', '#0096c7', [['M50 6C50 6 18 46 18 64C18 82 32 94 50 94C68 94 82 82 82 64C82 46 50 6 50 6Z', 'f']]],
+    ['flame', 'להבה', '#e63946', [['M50 4C54 28 82 40 82 64C82 84 68 96 50 96C32 96 18 84 18 64C18 50 28 42 34 30C36 40 42 44 46 42C50 34 46 16 50 4Z', 'f']]],
+    ['leaf', 'עלה', '#2d6a4f', [['M12 88C12 44 40 14 90 10C88 62 60 88 12 88Z', 'f'], ['M16 84L58 42', 'x']]],
+    ['crown', 'כתר', '#ffb703', [['M10 82L8 30L32 52L50 14L68 52L92 30L90 82Z', 'f'], ['M12 68H88', 'x']]],
+    ['gem', 'יהלום', '#00b4d8', [['M26 18H74L96 42L50 92L4 42Z', 'f'], ['M4 42H96', 'x'], ['M36 42L50 18L64 42L50 92Z', 'x']]],
+    ['spade', 'ספייד', '#2b2d42', [['M50 6C50 6 8 40 8 62C8 78 22 84 34 78C40 76 44 72 46 68C46 80 42 88 34 94H66C58 88 54 80 54 68C56 72 60 76 66 78C78 84 92 78 92 62C92 40 50 6 50 6Z', 'f']]],
+    ['eye', 'עין', '#3a0ca3', [['M4 50Q50 6 96 50Q50 94 4 50Z', 's'], [ring(50, 50, 15), 's'], [ring(50, 50, 6), 'd']]],
+    ['smiley', 'סמיילי', '#ffd60a', [[ring(50, 50, 42), 'k'], [ring(50, 50, 42), 's'], [ring(36, 40, 5), 'd', '#1b1a22'], [ring(64, 40, 5), 'd', '#1b1a22'], ['M28 60Q50 84 72 60', 's', '#1b1a22']]],
+    ['infinity', 'אינסוף', '#7209b7', [['M50 50C62 30 90 30 90 50C90 70 62 70 50 50C38 30 10 30 10 50C10 70 38 70 50 50Z', 's', null, { w: 1.3 }]]],
+    ['circle', 'עיגול', '#e63946', [[ring(50, 50, 38), 's', null, { w: 1.4 }]]],
+    ['dot', 'נקודה', '#e63946', [[ring(50, 50, 18), 'd']]],
+    ['dots-three', 'שלוש נקודות', '#e63946', [[ring(18, 50, 11), 'd'], [ring(50, 50, 11), 'd'], [ring(82, 50, 11), 'd']]],
+    ['triangle', 'משולש', '#e76f51', [['M50 10L92 86H8Z', 's', null, { w: 1.3 }]]],
+    ['rhombus', 'מעוין', '#06d6a0', [['M50 6L92 50L50 94L8 50Z', 'f']]],
+    ['paw', 'כפה', '#8d5524', [[ring(20, 46, 10), 'f'], [ring(38, 26, 10), 'f'], [ring(62, 26, 10), 'f'], [ring(80, 46, 10), 'f'], ['M50 48C36 48 24 62 24 74C24 86 36 88 50 82C64 88 76 86 76 74C76 62 64 48 50 48Z', 'f']]],
+    ['butterfly', 'פרפר', '#f72585', [['M48 46C40 14 8 6 8 32C8 50 30 58 48 50Z', 'f', null, { m: 1 }], ['M48 54C30 58 16 70 22 84C30 96 46 78 48 56Z', 'f', null, { m: 1 }], ['M50 28C53 28 55 36 55 50C55 64 52 82 50 84C48 82 45 64 45 50C45 36 47 28 50 28Z', 'f', '#2b2d42'], ['M48 32C44 22 40 16 36 12', 's', '#2b2d42', { m: 1, w: .7 }]]],
+    ['anchor', 'עוגן', '#1d3557', [[ring(50, 18, 9), 's'], ['M50 27V90', 's'], ['M32 42H68', 's'], ['M12 62C14 82 32 90 50 90C68 90 86 82 88 62', 's'], ['M6 68L12 60L20 68', 's', null, { w: .8 }], ['M94 68L88 60L80 68', 's', null, { w: .8 }]]],
+    ['note', 'תו מוזיקלי', '#3a0ca3', [['M26 78A15 11 -20 1 0 58 70A15 11 -20 1 0 26 78Z', 'f'], ['M58 70V12L86 26V40L64 30', 's', null, { w: 1.2 }]]],
+    ['flower', 'פרח', '#f72585', [['M50 46C40 34 40 14 50 6C60 14 60 34 50 46Z', 'f', null, { n: 6, a: 60 }], [ring(50, 50, 11), 'f', '#ffb703']]],
+    ['snowflake', 'פתית שלג', '#48cae4', [['M50 8V92', 's', null, { n: 3, a: 60 }], ['M50 22L40 12M50 22L60 12M50 36L42 28M50 36L58 28', 's', null, { n: 6, a: 60, w: .8 }]]],
+    ['dice', 'קובייה', '#e63946', [[SQUARE, 'k'], [SQUARE, 's'], [ring(30, 30, 6), 'd'], [ring(70, 30, 6), 'd'], [ring(50, 50, 6), 'd'], [ring(30, 70, 6), 'd'], [ring(70, 70, 6), 'd']]]
+  ];
+  const INK = '#16181f', OUTLINE = '#1b1a22';
+  function renderMini(def, style, size) {
+    const c = mk(size, size), g = c.getContext('2d'), fine = style === 'fineline' || style === 'minimal', col = style === 'color';
+    const lw = style === 'fineline' ? 2.2 : style === 'minimal' ? 3.4 : style === 'blackwork' ? 7 : 5;
+    g.scale(size / 100, size / 100); g.lineJoin = 'round'; g.lineCap = 'round';
+    const run = (fn, o) => { for (let j = 0; j < (o.n || 1); j++) for (const mir of o.m ? [0, 1] : [0]) {
+      g.save(); if (mir) { g.translate(100, 0); g.scale(-1, 1); } g.translate(50, 50); g.rotate(j * (o.a || 0) * Math.PI / 180); g.translate(-50, -50); fn(); g.restore(); } };
+    for (const [d, mode, c2, o = {}] of def.mini.parts) {
+      const p = new Path2D(d), w = lw * (o.w || 1), tint = c2 || def.mini.color;
+      if (mode === 'k') { if (col) run(() => { g.fillStyle = tint; g.fill(p); }, o); continue; }
+      if (mode === 'x') {                                                  // a line through the solid shape: an outline in the fine styles
+        if (fine) run(() => { g.strokeStyle = INK; g.lineWidth = w * .7; g.stroke(p); }, o);
+        else run(() => { g.globalCompositeOperation = 'destination-out'; g.lineWidth = w * .8; g.stroke(p); }, o);
+        continue;
+      }
+      if (mode === 'd') run(() => { g.fillStyle = col ? (c2 || OUTLINE) : INK; g.fill(p); if (fine) { g.strokeStyle = g.fillStyle; g.lineWidth = lw * .6; g.stroke(p); } }, o);
+      else if (mode === 's') run(() => {
+        if (col) { g.strokeStyle = OUTLINE; g.lineWidth = w + 3.6; g.stroke(p); }
+        g.strokeStyle = col ? tint : INK; g.lineWidth = w; g.stroke(p);
+      }, o);
+      else run(() => {                                                    // f
+        if (!fine) { g.fillStyle = col ? tint : INK; g.fill(p, 'evenodd'); }
+        g.strokeStyle = col ? OUTLINE : INK; g.lineWidth = col ? 3.6 : lw; g.stroke(p);
+      }, o);
+    }
+    return c;
+  }
+  SKETCHES.push(...MINI.map(([id, name, color, parts]) => ({ id: 'mini-' + id, name, cat: 'mini', mini: { color, parts } })));
+
   window.TatooaArt = {
     BODIES, AREAS, SKETCHES, CATEGORIES, inCategory, W, H, drawBody, spotOf, shotsFor, drawMap, hitMap, mapAreas,
-    renderSketch: (def, style, size = 600) => renderPlate(def, style, size),
+    renderSketch: (def, style, size = 600) => def.mini ? renderMini(def, style, size) : renderPlate(def, style, size),
     isReady: key => !!loadImage(BODIES[key].src), sketchReady: def => !def.plate || !!loadImage(def.plate.src),
     onReady: fn => readyFns.push(fn)
   };
