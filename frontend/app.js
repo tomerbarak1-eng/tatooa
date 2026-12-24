@@ -302,7 +302,7 @@
   function renderSketchGrid() {
     $('#categoryChips').innerHTML = Object.entries(TatooaArt.CATEGORIES).map(([k, v]) => chip(v, S.category === k, `data-category="${k}"`)).join('');
     const grid = $('#sketchGrid'), scrolled = grid.dataset.category === S.category ? grid.scrollTop : 0; grid.innerHTML = ''; grid.dataset.category = S.category;
-    const items = SKETCHES.filter(s => s.cat === S.category).map(s => ({ id: s.id, name: s.name, cv: renderSketch(s, S.style, 240) }));
+    const items = SKETCHES.filter(s => TatooaArt.inCategory(s, S.category)).map(s => ({ id: s.id, name: s.name, cv: renderSketch(s, S.style, 240) }));
     if (S.userSketch) items.push({ id: 'user', name: 'הסקיצה שלי', cv: S.userSketch });
     for (const it of items) {
       const t = mkCanvas(120, 120), tg = t.getContext('2d');
@@ -354,7 +354,9 @@
       } else stage.focus({ preventScroll: true });
       draw();
     });
-    $('#categoryChips').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; S.category = b.dataset.category; renderSketchGrid(); });
+    $('#categoryChips').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; S.category = b.dataset.category;
+      if (S.category === 'colorful' && S.style !== 'color') { S.style = 'color'; renderStudioControls(); draw(); toast('עברנו לסגנון צבעוני, כדי שהצבעים של העיצובים יופיעו.'); }   // the colours only show in the colour style
+      else renderSketchGrid(); });
     $('#styleChips').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; S.style = b.dataset.style; renderStudioControls(); draw(); });
     $('#sketchGrid').addEventListener('click', e => { const b = e.target.closest('[data-sketch]'); if (!b) return; S.sketchId = b.dataset.sketch; renderStudioControls(); draw(); });
     $('#coverUp').addEventListener('change', e => {
