@@ -55,9 +55,16 @@
           <li><b>15%</b><small>מקדמה, חלק מהמחיר</small></li>
         </ul>
       </div>
-      <div class="hero-visual" aria-hidden="true">
+      <div class="hero-visual">
         <div class="hero-frame">
-          <canvas id="heroCanvas" width="800" height="1000"></canvas>
+          <div class="ba" id="heroBA">
+            <canvas id="heroCanvas" width="800" height="1000" aria-hidden="true"></canvas>
+            <canvas class="ba-before" id="heroBefore" width="800" height="1000" aria-hidden="true"></canvas>
+            <input type="range" class="ba-range" min="0" max="100" value="50" aria-label="השוואת לפני ואחרי: הזיזו כדי לראות את העור בלי הקעקוע ואיתו">
+            <span class="ba-line" aria-hidden="true"><i class="ba-grip"></i></span>
+            <span class="ba-tag ba-tag-before" aria-hidden="true">לפני</span>
+            <span class="ba-tag ba-tag-after" aria-hidden="true">אחרי</span>
+          </div>
           <div class="hero-cap"><span lang="en">Illustration</span><i>להמחשה בלבד</i></div>
         </div>
       </div>
@@ -121,10 +128,22 @@
     </div>
     <div class="studio">
       <div class="stage">
-        <canvas id="stage" width="800" height="1000" tabindex="0" role="img"
-          aria-label="הדמיית הקעקוע על הגוף. גררו להזזה. במקלדת: חיצים להזזה, פלוס ומינוס לגודל, סוגריים מרובעים לסיבוב."></canvas>
+        <div class="stage-frame">
+          <canvas id="stage" width="800" height="1000" tabindex="0" role="img"
+            aria-label="הדמיית הקעקוע על הגוף. גררו להזזה. במקלדת: חיצים להזזה, פלוס ומינוס לגודל, סוגריים מרובעים לסיבוב."></canvas>
+          <div class="ba ba-over" id="stageBA" hidden>
+            <canvas class="ba-before" id="stageBefore" width="800" height="1000" aria-hidden="true"></canvas>
+            <input type="range" class="ba-range" min="0" max="100" value="50" aria-label="השוואת לפני ואחרי: הזיזו כדי לראות את העור בלי הקעקוע ואיתו">
+            <span class="ba-line" aria-hidden="true"><i class="ba-grip"></i></span>
+            <span class="ba-tag ba-tag-before" aria-hidden="true">לפני</span>
+            <span class="ba-tag ba-tag-after" aria-hidden="true">אחרי</span>
+          </div>
+        </div>
         <p class="stage-hint">גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב</p>
-        <div class="actions center"><button type="button" class="btn ghost small" id="backToMap" hidden>← חזרה לגוף מלא</button></div>
+        <div class="actions center">
+          <button type="button" class="btn ghost small" id="compareBtn" aria-pressed="false" hidden>השוואה: לפני / אחרי</button>
+          <button type="button" class="btn ghost small" id="backToMap" hidden>← חזרה לגוף מלא</button>
+        </div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
       </div>
 
@@ -228,6 +247,13 @@
       <div class="card result" aria-live="polite">
         <p class="mini-label">טווח מחיר משוער</p>
         <p class="range-big" id="priceRange"></p>
+        <div class="pbar" id="priceBar" aria-hidden="true">
+          <span class="pbar-pinlabel" id="pbPinLabel" hidden>התקציב שלכם</span>
+          <span class="pbar-pin" id="pbPin" hidden></span>
+          <div class="pbar-track"><span class="pbar-band"></span><span class="pbar-mid"></span></div>
+          <span class="pbar-edge pbar-lo" id="pbLow"></span>
+          <span class="pbar-edge pbar-hi" id="pbHigh"></span>
+        </div>
         <ul class="breakdown" id="priceBreakdown"></ul>
         <div class="alert" id="budgetAlert" hidden></div>
         <p class="fine">הערכה לפי טבלת מחירים זמנית להדגמה. בפיילוט היא תתבסס על סקר מחירים של כ־50 אמנים, ואחר כך על מאגר שמתעדכן אוטומטית. המחיר הסופי נקבע על ידי האמן/ית.</p>
@@ -314,6 +340,10 @@
       <h2>אין עדיין פניות</h2>
       <p>עשו הדמיה כלקוח/ה ושלחו בקשה להצעת מחיר. היא תופיע כאן.</p>
       <a class="btn primary" href="#/studio">להדמיה</a>
+    </div>
+    <div class="lead-sample" id="leadSample" hidden>
+      <p class="mini-label">כך נראית פנייה שמגיעה אליכם · דוגמה להמחשה בלבד</p>
+      <div class="sample-card" id="leadSampleCard" role="group" aria-label="דוגמה לפנייה. הנתונים בדויים והכפתורים כבויים."></div>
     </div>
     <p class="fine">הצטרפות חינם. אימות רישיון עסק, יומן מלא וסליקת מקדמה בתוך האפליקציה יתווספו אחרי שלב ה־MVP. כאן הם מוצגים כסימולציה.</p>
     <button type="button" class="btn text danger" id="clearDemo">מחיקת נתוני ההדגמה</button>
