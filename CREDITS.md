@@ -94,6 +94,7 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B77.jpg` | Apostolos Vamvouras | [Unsplash](https://unsplash.com/photos/woman-in-black-boots-nk8nBcFZEeE) |
 | `B78.jpg` | Anton K Wibowo | [Unsplash](https://unsplash.com/photos/young-woman-posing-in-casual-outfit-with-black-handbag-zEGIgG2aYyQ) |
 | `B79.jpg` | Praise Judah | [Unsplash](https://unsplash.com/photos/man-in-black-t-shirt-and-shorts-with-sunglasses-13eaC9bFjGQ) |
+| `B80.jpg` | Or Hakim | [Unsplash](https://unsplash.com/photos/a-man-with-his-arms-crossed-gSugamZkz5g) |
 
 ## Design library (`assets/lib/art/`)
 

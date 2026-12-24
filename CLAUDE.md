@@ -181,6 +181,6 @@ All artists (names, studios, ratings), the pricing table and its multipliers are
 ## Body and design library
 
 - The studio starts with a woman/man choice, then a whole-body map (`MAPS` in `art.js`); clicking an area opens close-ups. Close-ups are listed in `SHOTS` as "photo area x y h": a 4:5 window of height h centred on skin point (x, y), all fractions of the photo.
-- The front maps (and so the gender-choice cards) use clothed photos so the first screen is not revealing: woman `B78`, man `B79` (everyday clothes, Unsplash). Clothing hides chest, ribs and shoulders there, so those areas open close-ups from other library photos. The man's back map (`B3`) is still a shirtless photo.
+- The front maps (and so the gender-choice cards) use clothed photos so the first screen is not revealing: woman `B78`, man `B79` (everyday clothes, Unsplash). Clothing hides chest, ribs and shoulders there, so those areas open close-ups from other library photos. The man's back map is `B80` (beige t-shirt and jeans, cut off at the thigh, so that view has no calf or ankle spot); the back close-ups behind its spots still crop bare skin from other library photos (for example `B3`).
 - Designs are grouped by `CATEGORIES`. Library entries come from `library.js`; `TUNE` in `art.js` adjusts single designs (crop, paper, oval).
 - A new photo or artwork needs a row in `library.js` and in `CREDITS.md`.
