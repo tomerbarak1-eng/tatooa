@@ -627,3 +627,21 @@ html.a11y-hc .pbar-band{background:#ffd60a}
 html.a11y-hc .pbar-mid{background:#000}
 html.a11y-hc .pbar-edge{color:#fff}
 html.a11y-hc .sample-card::before{background:#ffd60a;color:#000}
+
+/* ===== age gate (18+) pop-up, see agegate.js ===== */
+html.age-need body{overflow:hidden}
+html.age-need body > :not(#ageGate):not(.a11y){visibility:hidden}                          /* hidden until the gate is ready, and for good when under 18 */
+html.age-need.age-ask body > :not(#ageGate):not(.a11y){visibility:visible;filter:blur(4px)} /* asking: the page shows blurred behind the pop-up */
+.agegate{position:fixed;inset:0;z-index:50;display:flex;padding:20px;overflow:auto;background:rgba(17,17,17,.6)}
+.agegate[hidden]{display:none}
+html.age-minor .agegate{background:var(--paper)}
+.age-card{margin:auto;width:min(520px,100%);padding:34px 30px 26px;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-top:5px solid var(--accent);box-shadow:var(--shadow)}
+.age-card p{margin:0 0 10px}
+.age-title{font-family:var(--serif);font-size:1.75rem;line-height:1.25;margin:6px 0 12px}
+.age-title:focus{outline:none}
+.age-actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 14px}
+.age-actions .btn{flex:1 1 200px}
+.age-card .age-fine{font-size:.85rem;color:var(--muted);margin:0}
+html.a11y-hc .agegate{background:rgba(0,0,0,.88)}
+html.age-minor.a11y-hc .agegate{background:#000}
+html.a11y-hc .age-card{border:2px solid #fff;border-top-color:#ffd60a}

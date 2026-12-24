@@ -62,6 +62,7 @@ There is no build step, package manager, linter or test suite. Open `index.html`
 - `README.md`: a short Hebrew description for the team.
 - `PRD.md`: the group's full product spec, in English.
 - `a11y.js`: the accessibility toolbar (see "Accessibility" below).
+- `agegate.js`: the 18+ pop-up (see "Age gate" below). Every new frontend file must also be listed in the `STATIC` set in `frontend/server.js`, or the server answers 404.
 
 ## Branches
 
@@ -113,6 +114,13 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 - **`a11y.js`:** a self-contained toolbar ("נגישות", bottom end of the page): text size 100/115/130/150% (`--a11y-scale` on `<html>`, so use `rem`, never `px`, for text), high contrast, underlined links, readable font, stop animations, stronger focus. It sets `a11y-*` classes on `<html>`, remembers choices in `localStorage` (`tatooa.a11y.v1`), and turns "stop animations" on by default when the OS asks for reduced motion. The styles are the last block of `styles.css`. When you add a coloured surface, add a matching `html.a11y-hc` override.
 - **Statement:** `#/accessibility` (linked from the footer and the toolbar). The coordinator is Tomer Barak (set by Tomer). The phone and email are **placeholders (`<mark>`) on purpose**: fill them with the group's real details before publishing, never invent them.
 - **Checked:** a custom script for contrast, headings, landmarks, names, language and font size on every screen in normal, high-contrast and 150% text modes, plus overflow at 320px. A first axe-core run (before the fixes) found landmark, heading-order and ARIA issues. **Not done:** a human screen-reader test (NVDA/VoiceOver/TalkBack), an external accessibility audit, or an axe re-run after the fixes.
+
+## Age gate (branch `feature/age-gate`)
+
+- A pop-up (`#ageGate`, `agegate.js`, styles at the end of `styles.css`) asks "are you 18 or older?" on every new visit. It implements the PRD's legal-age (18+) confirmation.
+- "18+" is kept in `sessionStorage` (`tatooa.age.v1`), so a new tab or visit asks again and a reload in the same tab does not. "Under 18" stores `minor` and blocks the whole site for that session: the page content stays `visibility:hidden` and `inert`.
+- `agegate.js` is loaded from `<head>` and adds `age-need` to `<html>` before the body is parsed, so the page never flashes. While asking, the page shows blurred behind the pop-up and is `inert`; the accessibility toolbar (`.a11y`) is left usable on purpose.
+- It is a self-declaration, not a verification: it runs in the browser and a new tab can answer again. Don't describe it as age verification. The request form still has its own 18+ checkbox (`#rAge`).
 
 ## Realistic studio (branch `feature/realistic-studio`)
 
