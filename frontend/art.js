@@ -82,7 +82,8 @@
     man: {
       // Everyday clothes (B79), so the first screen is not revealing; the close-ups behind the spots still show bare skin only.
       front: { src: lib('B79'), at: [.5, .52, .72], spots: { neck: [.53, .275], shoulder: [.63, .315], chest: [.53, .37], ribs: [.46, .455], upperarm: [.655, .43], forearm: [.655, .5], wrist: [.4, .51], hand: [.43, .57], thigh: [.6, .655], calf: [.46, .72], ankle: [.63, .765] } },
-      back: { src: lib('B3'), at: [.5, .58, .68], spots: { neck: [.5, .33], shoulder: [.43, .375], back: [.49, .425], upperarm: [.57, .435], forearm: [.61, .52], hand: [.63, .58], thigh: [.45, .665], calf: [.44, .775], ankle: [.44, .83] } }
+      // B80 is clothed too and cut off at the thigh, so this view has no calf or ankle spot; the back close-ups still show bare skin only.
+      back: { src: lib('B80'), at: [.5, .52, .78], spots: { neck: [.49, .278], shoulder: [.37, .33], back: [.5, .43], upperarm: [.3, .47], forearm: [.692, .489], hand: [.628, .52], thigh: [.44, .8] } }
     },
     woman: {
       front: { src: lib('B78'), at: [.5, .52, .833], spots: { neck: [.49, .25], shoulder: [.61, .285], chest: [.53, .34], ribs: [.44, .46], upperarm: [.62, .42], forearm: [.33, .37], wrist: [.335, .27], hand: [.545, .585], thigh: [.34, .64], calf: [.35, .745], ankle: [.68, .79] } },
