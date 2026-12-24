@@ -1,14 +1,10 @@
-/* TATOOA age gate: a pop-up that asks "are you 18 or older?" on every new visit.
-   - "18+" is remembered only in sessionStorage, so a new tab or a new visit asks again (a reload in the same tab does not).
-   - "under 18" blocks the whole site for the rest of that session.
+/* TATOOA age gate: a pop-up that asks "are you 18 or older?" every time the page is opened or reloaded.
+   - Nothing is stored: the answer lives only until the page is reloaded or closed. Moving between screens (#/studio ...) does not ask again.
+   - "under 18" blocks the whole site until the page is reloaded.
    It is a self-declaration, not a verification. Loaded from <head> so the page never flashes before the gate. */
 (function () {
   'use strict';
-  var KEY = 'tatooa.age.v1', root = document.documentElement, memory = null;
-  function read() { try { return sessionStorage.getItem(KEY); } catch (e) { return memory; } }
-  function write(v) { memory = v; try { sessionStorage.setItem(KEY, v); } catch (e) { /* storage blocked: the answer lives until the page closes */ } }
-
-  if (read() === 'adult') return;
+  var root = document.documentElement;
   root.classList.add('age-need'); // CSS hides the page until init() has built the gate
 
   function init() {
@@ -31,15 +27,14 @@
       document.getElementById('ageBlockedTitle').focus();
     }
     function enter() {
-      write('adult');
       root.classList.remove('age-need', 'age-ask', 'age-minor');
       lock(false); gate.hidden = true;
       var main = document.getElementById('main'); if (main) main.focus({ preventScroll: true });
     }
 
     document.getElementById('ageYes').addEventListener('click', enter);
-    document.getElementById('ageNo').addEventListener('click', function () { write('minor'); showBlocked(); });
-    if (read() === 'minor') showBlocked(); else showAsk();
+    document.getElementById('ageNo').addEventListener('click', showBlocked);
+    showAsk();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

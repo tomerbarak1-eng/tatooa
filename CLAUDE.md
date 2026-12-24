@@ -117,10 +117,10 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 
 ## Age gate (branch `feature/age-gate`)
 
-- A pop-up (`#ageGate`, `agegate.js`, styles at the end of `styles.css`) asks "are you 18 or older?" on every new visit. It implements the PRD's legal-age (18+) confirmation.
-- "18+" is kept in `sessionStorage` (`tatooa.age.v1`), so a new tab or visit asks again and a reload in the same tab does not. "Under 18" stores `minor` and blocks the whole site for that session: the page content stays `visibility:hidden` and `inert`.
+- A pop-up (`#ageGate`, `agegate.js`, styles at the end of `styles.css`) asks "are you 18 or older?" every time the page is opened or reloaded. It implements the PRD's legal-age (18+) confirmation.
+- Nothing is stored. "18+" lasts until the page is reloaded or closed; moving between screens (`#/studio` ...) does not ask again. "Under 18" blocks the whole site (page content stays `visibility:hidden` and `inert`) until the next reload, which asks again.
 - `agegate.js` is loaded from `<head>` and adds `age-need` to `<html>` before the body is parsed, so the page never flashes. While asking, the page shows blurred behind the pop-up and is `inert`; the accessibility toolbar (`.a11y`) is left usable on purpose.
-- It is a self-declaration, not a verification: it runs in the browser and a new tab can answer again. Don't describe it as age verification. The request form still has its own 18+ checkbox (`#rAge`).
+- It is a self-declaration, not a verification: it runs in the browser and a reload can answer again. Don't describe it as age verification. The request form still has its own 18+ checkbox (`#rAge`).
 
 ## Realistic studio (branch `feature/realistic-studio`)
 

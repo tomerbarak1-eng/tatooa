@@ -594,7 +594,7 @@
 <!-- Decorative: tattoo machine dripping black ink into a cup, forever (line art, top-right). -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- Age gate (agegate.js): asks on every new visit; "under 18" blocks the site for that session. -->
+<!-- Age gate (agegate.js): asks on every page load and reload; "under 18" blocks the site until the next reload. -->
 <div class="agegate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageText" hidden>
   <div class="age-card">
     <div data-age="ask">
@@ -605,7 +605,7 @@
         <button type="button" class="btn primary" id="ageYes">אני בן/בת 18 ומעלה</button>
         <button type="button" class="btn ghost" id="ageNo">אני מתחת לגיל 18</button>
       </div>
-      <p class="age-fine">זו הצהרה שלכם בלבד. נשאל אתכם שוב בכל כניסה חדשה לאתר.</p>
+      <p class="age-fine">זו הצהרה שלכם בלבד. נשאל אתכם שוב בכל כניסה לאתר וגם בכל רענון של הדף.</p>
     </div>
     <div data-age="blocked" hidden>
       <p class="eyebrow" lang="en">Age check</p>
