@@ -47,6 +47,7 @@
         <p class="intro">מעלים תמונה של אזור הגוף, ממקמים את הסקיצה, מקבלים הערכת מחיר ושולחים בקשה להצעת מחיר לאמנים שמתאימים לסגנון ולתקציב שלכם.</p>
         <div class="cta-row">
           <a class="btn primary" href="#/studio">להתחיל הדמיה ←</a>
+          <button type="button" class="btn ghost" id="introVideoCta" hidden>▶ צפו בסרטון</button>
           <a class="btn text" href="#/artist">אני אמן/ית</a>
         </div>
         <p class="fine">ההדמיה והערכת המחיר בחינם.</p>
@@ -70,6 +71,23 @@
         </div>
       </div>
     </div>
+
+    <!-- Intro video slot (introvideo.js). Hidden until data-src is filled in with a YouTube/Vimeo link or a direct https .mp4/.webm link.
+         Optional: data-poster (image link), data-captions (.vtt file, direct video only), data-title. Preview the empty frame with ?introvideo in the address. -->
+    <section class="intro-video" id="introVideo" aria-labelledby="introVideoTitle" hidden data-src="" data-poster="" data-captions="" data-title="סרטון היכרות עם TATOOA">
+      <div class="iv-copy">
+        <p class="eyebrow" lang="en">Watch</p>
+        <h2 id="introVideoTitle">הכירו את TATOOA בסרטון קצר</h2>
+        <p>הפרזנטורית שלנו מציגה בכמה רגעים איך מדמים קעקוע על הגוף, מקבלים הערכת מחיר ושולחים בקשה לאמנים.</p>
+        <p class="iv-note" id="ivNote"></p>
+      </div>
+      <div class="iv-player" id="ivPlayer">
+        <button type="button" class="iv-play" id="ivPlay">
+          <span class="iv-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+          <span class="iv-label" aria-hidden="true">לחצו להפעלה</span>
+        </button>
+      </div>
+    </section>
 
     <h2 class="section-title">מסע היצירה בארבעה שלבים</h2>
     <ol class="flow">
@@ -619,6 +637,7 @@
 <script src="art.js"></script>
 <script src="account.js"></script>
 <script src="app.js"></script>
+<script src="introvideo.js"></script>
 <script src="a11y.js"></script>
 </body>
 </html>

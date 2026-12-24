@@ -62,6 +62,7 @@ There is no build step, package manager, linter or test suite. Open `index.html`
 - `README.md`: a short Hebrew description for the team.
 - `PRD.md`: the group's full product spec, in English.
 - `a11y.js`: the accessibility toolbar (see "Accessibility" below).
+- `introvideo.js`: the home-page intro video slot (see "Intro video slot" below).
 - `agegate.js`: the 18+ pop-up (see "Age gate" below). Every new frontend file must also be listed in the `STATIC` set in `frontend/server.js`, or the server answers 404.
 
 ## Branches
@@ -121,6 +122,14 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 - Nothing is stored. "18+" lasts until the page is reloaded or closed; moving between screens (`#/studio` ...) does not ask again. "Under 18" blocks the whole site (page content stays `visibility:hidden` and `inert`) until the next reload, which asks again.
 - `agegate.js` is loaded from `<head>` and adds `age-need` to `<html>` before the body is parsed, so the page never flashes. While asking, the page shows blurred behind the pop-up and is `inert`; the accessibility toolbar (`.a11y`) is left usable on purpose.
 - It is a self-declaration, not a verification: it runs in the browser and a reload can answer again. Don't describe it as age verification. The request form still has its own 18+ checkbox (`#rAge`).
+
+## Intro video slot (branch `feature/intro-video-slot`)
+
+- Home screen, directly under the hero: `<section id="introVideo">` (dark band, copy on one side, 16:9 player on the other) plus a "▶ צפו בסרטון" button in the hero's `.cta-row` (`#introVideoCta`) that scrolls to it and focuses the play button. Logic is in `introvideo.js` (listed in `STATIC`), styles are the last block of `styles.css` (with `html.a11y-hc` overrides).
+- **Empty by default:** while `data-src` on `#introVideo` is empty the section and the button stay hidden, so the page looks exactly as before. Add `?introvideo` to the address to preview the empty frame.
+- **To publish the video** (the short external video of the presenter, not made yet): host it outside the repo (the static server only serves images, so no mp4 here), then fill `data-src` in `frontend/index.html` with a YouTube or Vimeo link (opens as a youtube-nocookie / Vimeo `dnt` embed) or a direct https link to an `.mp4`/`.webm`. Optional: `data-poster` (image link), `data-captions` (`.vtt`, direct files only; for YouTube/Vimeo turn captions on in the host), `data-title`. Captions or a transcript should exist before it goes live.
+- **No autoplay, no third-party request before the click:** the section is a poster/play-button "facade"; the iframe or `<video>` is created on click, and leaving the home screen puts the facade back so nothing keeps playing in the background. A failed load shows a message with a link to open the file directly.
+- Copy on the band is generic on purpose (no presenter name or claims): fill in real facts only when the group has them. Tested: no video (hidden), YouTube facade, direct file (`<video>` with captions track and error fallback), 375px, high contrast + 150% text. Not tested with a real video file.
 
 ## Realistic studio (branch `feature/realistic-studio`)
 
