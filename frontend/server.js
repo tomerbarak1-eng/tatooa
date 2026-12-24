@@ -18,7 +18,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'
 };
 // Only these files are served; server.js and package.json are never reachable.
-const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'voice.js', 'voice-local.js', 'a11y.js', 'art.js', 'library.js', 'account.js']);
+const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'a11y.js', 'art.js', 'library.js', 'account.js']);
 const ASSET = /^assets\/(art|body|photos|lib\/art|lib\/body)\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/;
 const LOCAL_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 
