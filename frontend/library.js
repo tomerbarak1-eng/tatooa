@@ -105,7 +105,6 @@ window.TatooaLibrary = [
 ];
 window.TatooaPhotos = [
   ["B1","Victor Melo","https://unsplash.com/photos/shirtless-man-fastening-light-grey-trousers-BGcoZ18cQuA"],
-  ["B2","gabbiistudios","https://unsplash.com/photos/shirtless-man-in-white-shorts-siuX-TMxIcM"],
   ["B3","Aram","https://unsplash.com/photos/a-shirtless-man-in-an-orange-shorts-is-standing-in-a-parking-lot-UCOFtwBLWxU"],
   ["B5","Adrian \"Rosco\" Stef","https://unsplash.com/photos/a-man-with-no-shirt-standing-in-front-of-a-window-tzxgV19rT08"],
   ["B6","DIEGO SÁNCHEZ","https://unsplash.com/photos/back-view-of-a-young-mans-shoulders-and-head-ENMjfGTcLHM"],
@@ -113,7 +112,6 @@ window.TatooaPhotos = [
   ["B10","Ian Noble","https://unsplash.com/photos/a-man-standing-on-a-dock-next-to-a-body-of-water-8SrDAMZDWYY"],
   ["B11","Dean Enkelaar","https://unsplash.com/photos/a-shirtless-man-standing-in-front-of-a-mirror-CufSfm9UBpM"],
   ["B12","David Underland","https://unsplash.com/photos/a-close-up-of-a-mans-chest-FbAZ5gNTjI4"],
-  ["B13","Nora Hutton","https://unsplash.com/photos/topless-man-with-black-necktie-lZbVsMmSp1M"],
   ["B14","Christian Buehner","https://unsplash.com/photos/topless-man-wearing-blue-jeans-vbdil5l6AZE"],
   ["B15","Olumide Adekunle","https://unsplash.com/photos/a-man-wearing-a-thick-chain-around-his-neck-bO9NamxqHLI"],
   ["B18","Kira auf der Heide","https://unsplash.com/photos/persons-left-palm-QyCH5jwrD_A"],

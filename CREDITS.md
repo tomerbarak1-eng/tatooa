@@ -38,7 +38,6 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | File | Photographer | Source |
 |---|---|---|
 | `B1.jpg` | Victor Melo | [Unsplash](https://unsplash.com/photos/shirtless-man-fastening-light-grey-trousers-BGcoZ18cQuA) |
-| `B2.jpg` | gabbiistudios | [Unsplash](https://unsplash.com/photos/shirtless-man-in-white-shorts-siuX-TMxIcM) |
 | `B3.jpg` | Aram | [Unsplash](https://unsplash.com/photos/a-shirtless-man-in-an-orange-shorts-is-standing-in-a-parking-lot-UCOFtwBLWxU) |
 | `B5.jpg` | Adrian "Rosco" Stef | [Unsplash](https://unsplash.com/photos/a-man-with-no-shirt-standing-in-front-of-a-window-tzxgV19rT08) |
 | `B6.jpg` | DIEGO SÁNCHEZ | [Unsplash](https://unsplash.com/photos/back-view-of-a-young-mans-shoulders-and-head-ENMjfGTcLHM) |
@@ -46,7 +45,6 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B10.jpg` | Ian Noble | [Unsplash](https://unsplash.com/photos/a-man-standing-on-a-dock-next-to-a-body-of-water-8SrDAMZDWYY) |
 | `B11.jpg` | Dean Enkelaar | [Unsplash](https://unsplash.com/photos/a-shirtless-man-standing-in-front-of-a-mirror-CufSfm9UBpM) |
 | `B12.jpg` | David Underland | [Unsplash](https://unsplash.com/photos/a-close-up-of-a-mans-chest-FbAZ5gNTjI4) |
-| `B13.jpg` | Nora Hutton | [Unsplash](https://unsplash.com/photos/topless-man-with-black-necktie-lZbVsMmSp1M) |
 | `B14.jpg` | Christian Buehner | [Unsplash](https://unsplash.com/photos/topless-man-wearing-blue-jeans-vbdil5l6AZE) |
 | `B15.jpg` | Olumide Adekunle | [Unsplash](https://unsplash.com/photos/a-man-wearing-a-thick-chain-around-his-neck-bO9NamxqHLI) |
 | `B18.jpg` | Kira auf der Heide | [Unsplash](https://unsplash.com/photos/persons-left-palm-QyCH5jwrD_A) |
