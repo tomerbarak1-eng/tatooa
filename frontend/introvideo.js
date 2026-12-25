@@ -2,7 +2,8 @@
    The section stays hidden until index.html gives it a video: set data-src on #introVideo to
      - a YouTube or Vimeo link (opens in a privacy-friendly embed), or
      - a direct https link to an .mp4 / .webm file.
-   Optional: data-poster (image link), data-captions (a .vtt file, only for direct video files), data-title.
+   Optional: data-poster (image link), data-captions (a .vtt file, only for direct video files), data-title,
+   data-ratio (width/height of the video, e.g. "4/5"; a portrait ratio gives a narrow player, default 16/9).
    Nothing is loaded from the video host until the visitor presses play, and nothing autoplays on its own.
    Add ?introvideo to the address to preview the empty frame before the video exists. */
 (function () {
@@ -34,11 +35,18 @@
   var src = parse(box.dataset.src), preview = /[?&]introvideo(=|&|$)/.test(location.search);
   if (!src && !preview) return; // nothing to show yet: the page stays exactly as it was
 
+  var ratio = /^\s*(\d{1,4})\s*[\/:]\s*(\d{1,4})\s*$/.exec(box.dataset.ratio || ''); // optional, e.g. "4/5" for a portrait video
+  if (ratio && +ratio[1] > 0 && +ratio[2] > 0) {
+    box.style.setProperty('--iv-ratio', ratio[1] + ' / ' + ratio[2]);
+    if (+ratio[2] > +ratio[1]) box.classList.add('iv-portrait');
+  }
   var poster = web(box.dataset.poster), captions = web(box.dataset.captions);
   if (poster) { var img = document.createElement('img'); img.className = 'iv-poster'; img.alt = ''; img.loading = 'lazy'; img.src = poster.href; button.prepend(img); }
   button.setAttribute('aria-label', src ? 'הפעלת הסרטון: ' + title : 'כאן יופיע הסרטון');
   if (src) {
-    if (note) note.textContent = 'הסרטון נטען מ־' + src.host + ' רק אחרי הלחיצה על ההפעלה.';
+    if (note) note.textContent = src.kind === 'file' && src.url.indexOf(location.origin + '/') === 0
+      ? 'הסרטון נטען רק אחרי הלחיצה על ההפעלה.'
+      : 'הסרטון נטען מ־' + src.host + ' רק אחרי הלחיצה על ההפעלה.';
   } else { // preview of the empty frame
     button.disabled = true; box.classList.add('iv-preview');
     var lab = button.querySelector('.iv-label'); if (lab) lab.textContent = 'תצוגה מקדימה: כאן יופיע הסרטון';

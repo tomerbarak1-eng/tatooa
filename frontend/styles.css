@@ -654,7 +654,7 @@ html.a11y-hc .age-card{border:2px solid #fff;border-top-color:#ffd60a}
 .intro-video h2{color:#fff;font-size:clamp(1.5rem,3vw,2.3rem);margin:0 0 .4em}
 .intro-video p{color:#e9e7e2}
 .intro-video .iv-note{font-size:.85rem;color:#c9c6c0;margin:14px 0 0}
-.iv-player{position:relative;aspect-ratio:16/9;background:#000;border:1px solid #444;overflow:hidden}
+.iv-player{position:relative;aspect-ratio:var(--iv-ratio,16/9);background:#000;border:1px solid #444;overflow:hidden}
 .iv-player iframe,.iv-player video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
 .iv-play{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0;border:0;color:#fff;font:inherit;font-weight:700;cursor:pointer;background:radial-gradient(circle at 50% 40%,#3a3a3a,#111 70%)}
 .iv-play:disabled{cursor:default}
@@ -670,8 +670,13 @@ html.a11y-hc .age-card{border:2px solid #fff;border-top-color:#ffd60a}
 .intro-video a{color:#fff}
 .iv-error{position:absolute;inset:0;margin:0;display:grid;place-content:center;gap:8px;padding:20px;text-align:center;background:#111;color:#fff}
 .intro-video.iv-preview .iv-play-icon{opacity:.55}
+/* A portrait video (data-ratio taller than wide) gets a narrow player instead of black bars on both sides. */
+.intro-video.iv-portrait{grid-template-columns:minmax(0,1fr) minmax(0,380px)}
+.intro-video.iv-portrait .iv-player{width:100%}
 @media (max-width:900px){
   .intro-video{grid-template-columns:1fr;margin-top:32px}
+  .intro-video.iv-portrait{grid-template-columns:1fr}
+  .intro-video.iv-portrait .iv-player{max-width:min(100%,400px);justify-self:center}
 }
 html.a11y-hc .intro-video{background:#000;border:2px solid #fff;border-bottom-color:#ffd60a}
 html.a11y-hc .intro-video .eyebrow{color:#ffd60a}
