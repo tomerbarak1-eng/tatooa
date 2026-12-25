@@ -26,7 +26,7 @@ The body areas in the studio, the home page picture and the artists' example ima
 | File (`assets/photos/`) | Used for | Photographer | Source |
 |---|---|---|---|
 | `forearm-elbow.jpg` | אמה | 莎莉 彭 | [Unsplash](https://unsplash.com/photos/human-elbos-5W2WbZhc2oY) |
-| `legs.jpg` | ירך וקרסול | Kateryna Hliznitsova | [Unsplash](https://unsplash.com/photos/a-woman-sitting-on-a-chair-with-her-legs-crossed-oBLrDWAerKs) |
+| `legs.jpg` | קרסול | Kateryna Hliznitsova | [Unsplash](https://unsplash.com/photos/a-woman-sitting-on-a-chair-with-her-legs-crossed-oBLrDWAerKs) |
 | `feet.jpg` | שוק | Maria Luísa Queiroz | [Unsplash](https://unsplash.com/photos/persons-feet-on-white-sand-during-daytime-9DPBM3cxrUs) |
 
 The Unsplash License covers the photograph. It does not promise that the person in it signed a model release, so check this before any commercial use.
@@ -38,15 +38,11 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | File | Photographer | Source |
 |---|---|---|
 | `B1.jpg` | Victor Melo | [Unsplash](https://unsplash.com/photos/shirtless-man-fastening-light-grey-trousers-BGcoZ18cQuA) |
-| `B2.jpg` | gabbiistudios | [Unsplash](https://unsplash.com/photos/shirtless-man-in-white-shorts-siuX-TMxIcM) |
 | `B3.jpg` | Aram | [Unsplash](https://unsplash.com/photos/a-shirtless-man-in-an-orange-shorts-is-standing-in-a-parking-lot-UCOFtwBLWxU) |
 | `B5.jpg` | Adrian "Rosco" Stef | [Unsplash](https://unsplash.com/photos/a-man-with-no-shirt-standing-in-front-of-a-window-tzxgV19rT08) |
 | `B6.jpg` | DIEGO SÁNCHEZ | [Unsplash](https://unsplash.com/photos/back-view-of-a-young-mans-shoulders-and-head-ENMjfGTcLHM) |
-| `B9.jpg` | Kiros Amin | [Unsplash](https://unsplash.com/photos/a-shirtless-man-talks-on-the-phone-NtGRAxQ_Els) |
-| `B10.jpg` | Ian Noble | [Unsplash](https://unsplash.com/photos/a-man-standing-on-a-dock-next-to-a-body-of-water-8SrDAMZDWYY) |
 | `B11.jpg` | Dean Enkelaar | [Unsplash](https://unsplash.com/photos/a-shirtless-man-standing-in-front-of-a-mirror-CufSfm9UBpM) |
 | `B12.jpg` | David Underland | [Unsplash](https://unsplash.com/photos/a-close-up-of-a-mans-chest-FbAZ5gNTjI4) |
-| `B13.jpg` | Nora Hutton | [Unsplash](https://unsplash.com/photos/topless-man-with-black-necktie-lZbVsMmSp1M) |
 | `B14.jpg` | Christian Buehner | [Unsplash](https://unsplash.com/photos/topless-man-wearing-blue-jeans-vbdil5l6AZE) |
 | `B15.jpg` | Olumide Adekunle | [Unsplash](https://unsplash.com/photos/a-man-wearing-a-thick-chain-around-his-neck-bO9NamxqHLI) |
 | `B18.jpg` | Kira auf der Heide | [Unsplash](https://unsplash.com/photos/persons-left-palm-QyCH5jwrD_A) |
@@ -59,23 +55,16 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B29.jpg` | Adam Davis | [Unsplash](https://unsplash.com/photos/a-man-in-shorts-and-a-t-shirt-is-playing-with-a-frisbee-jQRxx47932o) |
 | `B30.jpg` | Samuel Arkwright | [Unsplash](https://unsplash.com/photos/runners-legs-moving-swiftly-on-a-track-MoiQCBPc9CY) |
 | `B34.jpg` | Hans | [Unsplash](https://unsplash.com/photos/persons-feet-on-gray-concrete-floor-wAq-Y9Q7W78) |
-| `B35.jpg` | ALCOCK MULLER | [Unsplash](https://unsplash.com/photos/a-black-and-white-photo-of-a-woman-in-a-bikini-top-duiKl2qkkgY) |
 | `B37.jpg` | Brian Lawson | [Unsplash](https://unsplash.com/photos/a-woman-in-white-top-and-blue-pants-posing-for-a-picture-vgqTH5STxzc) |
 | `B38.jpg` | Julia Rekamie | [Unsplash](https://unsplash.com/photos/woman-in-pink-sports-bra-and-pink-leggings-Z72YujnOrlY) |
 | `B40.jpg` | NIKITA SHIROKOV | [Unsplash](https://unsplash.com/photos/a-woman-in-short-shorts-and-a-crop-top-KXnD_siq7NI) |
 | `B41.jpg` | engin akyurt | [Unsplash](https://unsplash.com/photos/woman-in-white-shirt-and-shorts-iJF-H5aR_A4) |
 | `B44.jpg` | engin akyurt | [Unsplash](https://unsplash.com/photos/person-in-white-t-shirt-and-shorts-wwYDLL62PS8) |
 | `B46.jpg` | Serafima Lazarenko | [Unsplash](https://unsplash.com/photos/woman-in-white-spaghetti-strap-top-ICxbglsycAQ) |
-| `B47.jpg` | Oleg Ivanov | [Unsplash](https://unsplash.com/photos/woman-lying-on-white-bed-zYHuntvIm0I) |
-| `B48.jpg` | Darius Bashar | [Unsplash](https://unsplash.com/photos/woman-top-less-near-plants-during-daytime-8v7RvsF-j2U) |
 | `B49.jpg` | Rafaella Mendes Diniz | [Unsplash](https://unsplash.com/photos/woman-with-long-brown-hair-looking-back-AoL-mVxprmk) |
-| `B50.jpg` | Giorgio Trovato | [Unsplash](https://unsplash.com/photos/woman-in-black-brassiere-standing-near-body-of-water-during-daytime-7JRK9g-wjQ8) |
-| `B51.jpg` | Liubov Yelisieieva | [Unsplash](https://unsplash.com/photos/woman-in-backless-black-dress-3MVvDQR_wVU) |
-| `B52.jpg` | Diana Yıldırım | [Unsplash](https://unsplash.com/photos/a-womans-back-is-shown-in-a-black-and-white-photo-2duX1ioRsuc) |
 | `B53.jpg` | Klara Kulikova | [Unsplash](https://unsplash.com/photos/woman-in-white-tank-top-ooHoj0n6Tw0) |
 | `B54.jpg` | GMB Fitness | [Unsplash](https://unsplash.com/photos/a-woman-with-her-back-to-the-camera-Rtczb9jxBtk) |
 | `B55.jpg` | Eugenia Pan'kiv | [Unsplash](https://unsplash.com/photos/woman-in-black-spaghetti-strap-top-OaWuVj8vkUA) |
-| `B56.jpg` | Alexander Krivitskiy | [Unsplash](https://unsplash.com/photos/a-woman-in-a-brown-dress-with-her-eyes-closed-1JgxhP34etE) |
 | `B57.jpg` | Leo_Visions | [Unsplash](https://unsplash.com/photos/a-woman-wearing-a-straw-hat-and-a-white-top-ru-AITXViAA) |
 | `B58.jpg` | Angélica Echeverry | [Unsplash](https://unsplash.com/photos/person-with-gold-ring-on-neck-5KY5LP_zc44) |
 | `B59.jpg` | Alexander Mass | [Unsplash](https://unsplash.com/photos/a-delicate-ring-rests-on-a-womans-collarbone-lO3ATV4hrKc) |

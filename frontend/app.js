@@ -31,8 +31,8 @@
   // Demo artists – made-up.
   const ARTISTS = [
     { id: 'a1', name: 'נועה ל.', studio: 'סטודיו קו דק', city: 'תל אביב', styles: ['fineline', 'minimal'], rating: 4.9, reviews: 128, factor: 1.1, min: 400, portfolio: [['B19-wrist', 'plate-rosebud'], ['forearm', 'plate-iris'], ['ankle', 'plate-swallow']] },
-    { id: 'a2', name: 'עידו ב.', studio: 'Black Ink', city: 'רמת גן', styles: ['blackwork', 'minimal'], rating: 4.7, reviews: 86, factor: 1.0, min: 500, coverUp: true, portfolio: [['B14-upperarm', 'plate-wave-lines'], ['forearm', 'plate-wing'], ['B5-back', 'plate-bat-wings']] },
-    { id: 'a3', name: 'מאיה ש.', studio: 'Realism Lab', city: 'חיפה', styles: ['realism', 'blackwork'], rating: 4.8, reviews: 64, factor: 1.25, min: 900, coverUp: true, portfolio: [['B14-upperarm', 'plate-skull'], ['B5-back', 'plate-wing'], ['B12-chest', 'plate-moth-big']] },
+    { id: 'a2', name: 'עידו ב.', studio: 'Black Ink', city: 'רמת גן', styles: ['blackwork', 'minimal'], rating: 4.7, reviews: 86, factor: 1.0, min: 500, coverUp: true, portfolio: [['B6-shoulder', 'plate-wave-lines'], ['forearm', 'plate-wing'], ['B5-back', 'plate-bat-wings']] },
+    { id: 'a3', name: 'מאיה ש.', studio: 'Realism Lab', city: 'חיפה', styles: ['realism', 'blackwork'], rating: 4.8, reviews: 64, factor: 1.25, min: 900, coverUp: true, portfolio: [['B15-shoulder', 'plate-skull'], ['B5-back', 'plate-wing'], ['B12-chest', 'plate-moth-big']] },
     { id: 'a4', name: 'אורי כ.', studio: 'Color Room', city: 'באר שבע', styles: ['color', 'fineline'], rating: 4.6, reviews: 41, factor: 0.9, min: 350, portfolio: [['forearm', 'plate-crane'], ['B46-back', 'plate-jelly-yellow'], ['calf', 'plate-pheasant']] },
     { id: 'a5', name: 'דנה ר.', studio: 'Geometry Studio', city: 'ירושלים', styles: ['minimal', 'fineline', 'blackwork'], rating: 4.8, reviews: 97, factor: 0.95, min: 400, portfolio: [['B59-neck', 'plate-moth'], ['forearm', 'plate-lily'], ['B55-shoulder', 'plate-jelly-disk']] }
   ];
@@ -106,13 +106,10 @@
 
   /* ================= DRAWING ================= */
   const bodyCache = new Map();
-  // Every built-in photo is covered with cloth except the opening where the tattoo goes (art.js, drawBody).
-  // plain = true skips the cloth: only the home page picture uses it, a bare forearm that shows nothing else.
-  function builtinBody(key, plain = false) {
-    const ck = plain ? key + '|plain' : key;
-    if (bodyCache.has(ck)) return bodyCache.get(ck);
-    const c = mkCanvas(W, H); TatooaArt.drawBody(c.getContext('2d'), key, W, H, !plain);
-    if (TatooaArt.isReady(key)) bodyCache.set(ck, c);
+  function builtinBody(key) {
+    if (bodyCache.has(key)) return bodyCache.get(key);
+    const c = mkCanvas(W, H); TatooaArt.drawBody(c.getContext('2d'), key);
+    if (TatooaArt.isReady(key)) bodyCache.set(key, c);
     return c;
   }
 
@@ -128,7 +125,6 @@
     if (S.sketchId === 'user' && S.userSketch) return S.userSketch;
     return renderSketch(SKETCHES.find(s => s.id === S.sketchId) || SKETCHES[0], S.style);
   }
-  function currentOpening() { return S.bodySrc === 'builtin' && !onMap() && BODIES[S.bodyKind] ? S.bodyKind : null; }
   function currentBody() {
     if (S.bodySrc === 'upload' && S.userBody) return S.userBody;
     return builtinBody(S.bodyKind);
@@ -152,8 +148,7 @@
     g.restore();
   }
   // bare: draw only the skin, with no tattoo. Used for the "before" half of the before/after slider.
-  // opening: the built-in shot whose cloth opening the tattoo is clipped to (ink never shows on the cloth). Without `body` it is the current shot.
-  function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null, bare = false, opening = body ? null : currentOpening() } = {}) {
+  function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null, bare = false } = {}) {
     const st = state;
     g.save();
     g.clearRect(0, 0, w, h); g.fillStyle = '#1d1a18'; g.fillRect(0, 0, w, h);
@@ -162,7 +157,6 @@
       const sk = sketch || currentSketch();
       const sw = st.scale * w, shh = sw * sk.height / sk.width;
       g.save();
-      if (opening) g.clip(TatooaArt.holePath(opening, w, h));
       g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
       g.globalAlpha = st.opacity * .94; g.globalCompositeOperation = 'multiply';
       g.filter = 'blur(.55px)';               // ink bleeds a little into skin
@@ -333,6 +327,8 @@
       li.append(bdi, ', ', link); return li;
     };
     $('#photoCredits').append(...(window.TatooaPhotos || []).map(([, who, page]) => item(who, page, 'Unsplash')));
+    // the count in the heading follows the list, so it cannot go stale when a photo is removed
+    $('#photoCredits').parentElement.querySelector('summary').textContent = 'עוד ' + (window.TatooaPhotos || []).length + ' תמונות גוף';
     $('#artCredits').append(...(window.TatooaLibrary || []).map(([, , title, who, page]) => item(title + ' · ' + who, page, 'Cleveland Museum of Art')));
   }
   function initStudio() {
@@ -415,9 +411,8 @@
     renderStudioControls(); draw();
   }
   function placeAt(key) { // suggested spot; a tall design starts smaller so it stays inside the picture
-    const [x, y, scale] = TatooaArt.spotOf(key), sk = currentSketch(), [, , hw, hh] = TatooaArt.holeOf(key), ratio = sk.height / sk.width;
-    // also small enough to fit the opening in the cloth (art.js, holeOf)
-    Object.assign(S, { x, y, scale: Math.min(scale, .56 / ratio, hw * .9, hh * .9 * H / (W * ratio)) });
+    const [x, y, scale] = TatooaArt.spotOf(key), sk = currentSketch();
+    Object.assign(S, { x, y, scale: Math.min(scale, .56 * sk.width / sk.height) });
   }
   function openArea(area) { const shots = TatooaArt.shotsFor(S.gender || 'woman', area); if (!S.gender) S.gender = 'woman'; if (shots.length) openShot(shots[0]); }
   function showMap() { S.bodySrc = 'builtin'; S.mode = 'map'; S.coverUp = false; S.hover = null; renderStudioControls(); draw(); }
@@ -428,12 +423,6 @@
     const k = TatooaArt.shotsFor(g, 'forearm')[0]; // the default shot until an area is picked
     S.bodyKind = k; S.area = 'forearm'; setPlacement('forearm', false); S.areaCm = BODIES[k].cm; S.spotFor = TatooaArt.isReady(k) ? null : k; placeAt(k);
     showMap();
-  }
-  // The built-in photos are covered with cloth except an opening (art.js, holeOf); the tattoo's centre stays inside it.
-  function keepInOpening() {
-    if (S.bodySrc !== 'builtin' || onMap() || !BODIES[S.bodyKind]) return;
-    const [cx, cy, hw, hh] = TatooaArt.holeOf(S.bodyKind);
-    S.x = clamp(S.x, cx - hw * .3, cx + hw * .3); S.y = clamp(S.y, cy - hh * .3, cy + hh * .3);   // the middle part: the opening has round corners
   }
   function initGestures() {
     const ptrs = new Map(); let gs = null;
@@ -455,7 +444,7 @@
       ptrs.set(e.pointerId, pt(e));
       const v = [...ptrs.values()];
       if (v.length === 1 && gs.p0) {
-        S.x = clamp(gs.x0 + (v[0].x - gs.p0.x) / W, 0, 1); S.y = clamp(gs.y0 + (v[0].y - gs.p0.y) / H, 0, 1); keepInOpening();
+        S.x = clamp(gs.x0 + (v[0].x - gs.p0.x) / W, 0, 1); S.y = clamp(gs.y0 + (v[0].y - gs.p0.y) / H, 0, 1);
       } else if (v.length >= 2 && gs.d0) {
         const d = Math.hypot(v[1].x - v[0].x, v[1].y - v[0].y), a = Math.atan2(v[1].y - v[0].y, v[1].x - v[0].x);
         S.scale = clamp(gs.s0 * d / gs.d0, .08, .9);
@@ -479,7 +468,7 @@
         case ']': S.rot = Math.min(180, S.rot + 5); break;
         default: used = false;
       }
-      if (used) { e.preventDefault(); keepInOpening(); syncSliders(); draw(); }
+      if (used) { e.preventDefault(); syncSliders(); draw(); }
     });
   }
 
@@ -590,7 +579,7 @@
   function portfolioCanvas([area, sketchId], style) {
     const c = mkCanvas(240, 300), [x, y, scale] = TatooaArt.spotOf(area);
     const sketch = renderSketch(SKETCHES.find(s => s.id === sketchId), style, 600);
-    compose(c.getContext('2d'), 240, 300, { watermark: false, body: builtinBody(area), opening: area, sketch, state: { x, y, scale: scale * 1.2, rot: 0, opacity: .95 } });
+    compose(c.getContext('2d'), 240, 300, { watermark: false, body: builtinBody(area), sketch, state: { x, y, scale: scale * 1.2, rot: 0, opacity: .95 } });
     c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'הדמיה לדוגמה: ' + BODIES[area].label);
     return c;
   }
@@ -734,7 +723,7 @@
     const e = estimate(d), a = ARTISTS[2];
     const c = mkCanvas(400, 500);
     compose(c.getContext('2d'), 400, 500, {
-      body: builtinBody('forearm'), opening: 'forearm', sketch: renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 600),
+      body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 600),
       state: { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 }
     });
     const lead = {
@@ -930,8 +919,8 @@
     const c = $('#heroCanvas');
     const sk = renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 700);
     const state = { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 };
-    compose(c.getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm', true), sketch: sk, state });
-    compose($('#heroBefore').getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm', true), bare: true });
+    compose(c.getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), sketch: sk, state });
+    compose($('#heroBefore').getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), bare: true });
   }
   // Photos and scans load after the page; redraw everything that shows them, once per burst of arrivals.
   let artTimer = 0;

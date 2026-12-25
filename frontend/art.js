@@ -34,24 +34,24 @@
 
   // Hand-framed shots: [key, gender, area, file, box = [x, y, width] in pixels, spot = [x, y, scale] in the window]
   [['forearm', 'woman', 'forearm', 'forearm-elbow', [0, 0, 900], [.5, .42, .28]], ['forearm-upper', 'woman', 'upperarm', 'forearm-elbow', [480, 480, 720], [.55, .7, .26]],
-    ['thigh', 'woman', 'thigh', 'legs', [370, 250, 500], [.56, .5, .24]], ['calf', 'woman', 'calf', 'feet', [382, 0, 656], [.43, .52, .26]],
+    ['calf', 'woman', 'calf', 'feet', [382, 0, 656], [.43, .52, .26]],
     ['ankle', 'woman', 'ankle', 'legs', [230, 1000, 560], [.43, .45, .16]]
   ].forEach(([key, g, area, file, box, spot]) => add(key, g, area, { src: 'assets/photos/' + file + '.jpg', box, spot }));
 
   // Library shots: "photo area x y h" = a window of height h centred on the skin point (x, y), all as fractions of the photo.
   const SHOTS = {
-    man: `B79 forearm .65 .47 .17|B1 chest .52 .36 .24|B1 ribs .44 .42 .22|B1 forearm .645 .455 .2|B1 upperarm .635 .375 .2|B1 ankle .45 .82 .2|B2 chest .45 .45 .34|B3 back .49 .42 .24
+    man: `B79 forearm .65 .47 .17|B1 upperarm .635 .375 .2|B1 ankle .45 .82 .2|B3 back .49 .42 .24
       |B5 back .5 .55 .55|B5 shoulder .7 .38 .35|B6 back .5 .75 .5|B6 neck .5 .66 .35|B6 shoulder .68 .75 .45
-      |B9 back .53 .65 .6|B10 back .55 .65 .6|B11 chest .48 .42 .42|B11 ribs .45 .68 .35|B11 shoulder .78 .33 .32|B12 chest .5 .65 .9|B12 neck .5 .19 .5|B12 shoulder .82 .45 .75
-      |B13 chest .5 .55 .32|B13 ribs .48 .7 .26|B14 chest .5 .5 .28|B14 upperarm .345 .55 .26|B14 forearm .345 .77 .22|B14 ribs .46 .65 .26|B15 shoulder .5 .6 .38
+      |B11 shoulder .78 .33 .32|B12 chest .5 .65 .9|B12 neck .5 .19 .5|B12 shoulder .82 .45 .75
+      |B14 forearm .345 .77 .22|B15 shoulder .5 .6 .38
       |B18 hand .52 .57 .4|B19 hand .52 .43 .55|B19 wrist .25 .8 .4|B20 hand .46 .42 .45|B21 forearm .36 .8 .3|B21 hand .52 .49 .5|B21 wrist .42 .63 .35|B22 hand .55 .5 .9
       |B25 calf .47 .42 .3|B26 calf .45 .66 .25|B26 ankle .45 .78 .2|B29 thigh .435 .68 .3|B29 calf .55 .62 .6|B30 calf .55 .45 .7
       |B34 ankle .55 .6 .35`,
-    woman: `B78 forearm .59 .49 .17|B78 thigh .34 .66 .17|B78 calf .34 .75 .17|B78 ankle .68 .78 .14|B35 ribs .44 .6 .24|B37 ribs .5 .62 .2|B37 upperarm .28 .35 .24|B38 chest .48 .41 .24|B38 ribs .47 .58 .2|B38 upperarm .29 .48 .24|B40 thigh .47 .605 .22|B40 calf .56 .745 .2
+    woman: `B78 forearm .59 .49 .17|B78 thigh .34 .66 .17|B78 calf .34 .75 .17|B78 ankle .68 .78 .14|B37 upperarm .28 .35 .24|B38 upperarm .29 .48 .24|B40 calf .56 .745 .2
       |B41 calf .42 .82 .24|B41 thigh .42 .7 .22|B46 back .5 .68 .4|B46 shoulder .68 .62 .3|B46 neck .5 .45 .28
-      |B47 back .5 .7 .55|B48 back .42 .5 .45|B48 ribs .32 .57 .28|B49 back .55 .68 .34|B50 back .42 .6 .36|B51 back .43 .58 .3|B52 back .45 .57 .32
-      |B53 back .48 .78 .4|B53 neck .5 .6 .28|B53 shoulder .25 .72 .3|B54 back .48 .72 .5|B54 neck .47 .45 .4|B55 shoulder .3 .42 .34|B55 back .36 .58 .4|B56 shoulder .32 .65 .34|B56 upperarm .25 .78 .28
-      |B57 shoulder .3 .65 .7|B57 chest .55 .65 .6|B58 neck .55 .65 .35|B59 neck .45 .38 .3|B59 chest .45 .62 .4|B60 chest .52 .62 .36|B60 neck .45 .4 .26|B61 chest .52 .58 .4|B61 neck .55 .3 .35
+      |B49 back .55 .68 .34
+      |B53 back .48 .78 .4|B53 shoulder .25 .72 .3|B54 neck .47 .45 .4|B55 shoulder .3 .42 .34|B55 back .36 .58 .4
+      |B57 shoulder .3 .65 .7|B57 chest .55 .65 .6|B58 neck .55 .65 .35|B59 neck .45 .38 .3|B59 chest .45 .62 .4|B60 chest .52 .62 .36|B60 neck .45 .4 .26|B61 chest .52 .58 .4
       |B63 upperarm .78 .3 .3|B65 hand .5 .52 .5|B65 wrist .42 .82 .35|B66 wrist .55 .78 .6|B66 hand .5 .38 .7|B67 hand .47 .5 .36|B67 forearm .8 .66 .3
       |B68 forearm .82 .38 .7|B68 hand .45 .48 .7|B69 calf .55 .6 .3|B69 ankle .62 .33 .28|B71 calf .5 .62 .7|B71 thigh .2 .65 .7|B73 thigh .36 .62 .28|B74 thigh .38 .48 .26
       |B75 thigh .38 .48 .26|B75 calf .4 .7 .24|B77 thigh .48 .36 .26`
@@ -60,89 +60,20 @@
     const [photo, area, x, y, h] = item.trim().split(/\s+/);
     add(photo + '-' + area, g, area, { src: 'assets/lib/body/' + photo + '.jpg', at: [+x, +y, +h] });
   }
-  // Openings of the modest drape (see holeOf) that are moved off the default, as [cx, cy, width, height] in the window: they keep the
-  // opening above the nipples and the bra, and away from swimwear and underwear lines. The tattoo starts at the centre of its opening.
-  const HOLES = {
-    'B1-chest': [.5, .42, .44, .25], 'B1-ribs': [.64, .46, .32, .24], 'B2-chest': [.5, .455, .38, .21], 'B13-chest': [.5, .38, .44, .28], 'B14-chest': [.45, .36, .5, .26],
-    'B37-ribs': [.55, .42, .42, .3], 'B38-chest': [.5, .33, .42, .26], 'B59-chest': [.5, .42, .46, .3], 'B54-back': [.5, .38, .46, .28], 'B53-back': [.48, .45, .54, .4]
-  };
-  for (const [k, hole] of Object.entries(HOLES)) if (BODIES[k]) BODIES[k].hole = hole;
   const shotsFor = (g, area) => Object.keys(BODIES).filter(k => BODIES[k].g === g && BODIES[k].area === area);
   const boxOf = (def, img) => def.box ? [def.box[0], def.box[1], def.box[2], def.box[2] * H / W] : windowAt(img, ...def.at);
   function spotOf(key) { // where the tattoo starts inside the window, and how wide
     const def = BODIES[key];
     if (def.spot) return def.spot;
     const img = loadImage(def.src), scale = AREAS[def.area].scale;
-    if (def.hole) return [def.hole[0], def.hole[1], scale];
     if (!img) return [.5, .5, scale];
     const [x, y, w, h] = windowAt(img, ...def.at);
     return [clamp((def.at[0] * img.width - x) / w, .05, .95), clamp((def.at[1] * img.height - y) / h, .05, .95), scale];
   }
-  /* ---------- modest drape ----------
-     Every built-in close-up is covered with dark cloth, except an opening around the tattoo spot, the way an artist drapes a client.
-     The rest of the body is never shown. holeOf() gives the opening as [cx, cy, width, height], all fractions of the window.
-     A shot can set its own `hole` in BODIES when the default opening would show too much or too little. */
-  const LIMBS = new Set(['forearm', 'wrist', 'hand', 'calf', 'ankle', 'upperarm', 'neck']);
-  function holeOf(key) {
-    const def = BODIES[key];
-    if (def.hole) return def.hole;
-    const [sx, sy, sc] = spotOf(key), hw = clamp(sc * 1.9, .5, .66);
-    return [sx, sy, hw, hw * .8 * (LIMBS.has(def.area) ? 1.25 : 1.1)];
-  }
-  function holePath(key, w = W, h = H) { // the opening as a shape on a w x h canvas (the tattoo is clipped to it, like ink under cloth)
-    const [cx, cy, hw, hh] = holeOf(key), pw = hw * w, ph = hh * h, p = new Path2D();
-    p.roundRect((cx - hw / 2) * w, (cy - hh / 2) * h, pw, ph, Math.min(pw, ph) * .32);
-    return p;
-  }
-  let weave = null;
-  function weaveTile() { // a tiny fabric texture: fine grain (lines would alias when the picture is shown small)
-    if (weave) return weave;
-    const t = mk(48, 48), x = t.getContext('2d'), im = x.createImageData(48, 48);
-    for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() < .5 ? 0 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 6 + Math.random() * 16; }
-    x.putImageData(im, 0, 0);
-    return (weave = t);
-  }
-  const drapeCache = new Map();
-  function drapeLayer(key, w, h) { // the cloth with its opening, drawn once per shot and size
-    const ck = key + '|' + w + 'x' + h;
-    if (drapeCache.has(ck)) return drapeCache.get(ck);
-    let seed = 7; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
-    const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-    const s = w / 800, [cx, cy, hw, hh] = holeOf(key), pw = hw * w, ph = hh * h, hole = holePath(key, w, h);
-    const cloth = mk(w, h), c = cloth.getContext('2d');
-    c.fillStyle = '#2b2a2f'; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 8; i++) { // broad soft folds
-      const a = rnd() * Math.PI, nx = Math.cos(a), ny = Math.sin(a), mx = rnd() * w, my = rnd() * h, len = (80 + rnd() * 220) * s * 2.2;
-      const gr = c.createLinearGradient(mx - nx * len / 2, my - ny * len / 2, mx + nx * len / 2, my + ny * len / 2), light = i % 2 === 0;
-      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, light ? 'rgba(255,255,255,.075)' : 'rgba(0,0,0,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      c.fillStyle = gr; c.fillRect(0, 0, w, h);
-    }
-    c.save(); c.shadowOffsetX = -5000;                    // wrinkles that pull toward the opening; only their blurred shadows land on the cloth
-    c.shadowBlur = 16 * s;
-    for (let i = 0; i < 12; i++) {
-      const a = (i + rnd() * .8) / 12 * Math.PI * 2, ex = Math.cos(a), ey = Math.sin(a), r0 = .52 + rnd() * .2, len = (.07 + rnd() * .2) * Math.min(w, h);
-      const x0 = cx * w + ex * pw * r0, y0 = cy * h + ey * ph * r0, bend = (rnd() - .5) * 60 * s;
-      c.shadowColor = i % 2 ? 'rgba(255,255,255,.11)' : 'rgba(0,0,0,.4)'; c.strokeStyle = '#000'; c.lineWidth = (8 + rnd() * 14) * s; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(x0 + 5000, y0); c.quadraticCurveTo(x0 + ex * len * .5 + ey * bend + 5000, y0 + ey * len * .5 - ex * bend, x0 + ex * len + 5000, y0 + ey * len); c.stroke();
-    }
-    c.restore();
-    const pat = c.createPattern(weaveTile(), 'repeat');
-    try { pat.setTransform(new DOMMatrix().scale(Math.max(.5, s))); } catch (e) { /* older browsers: the texture just stays at its own size */ }
-    c.fillStyle = pat; c.fillRect(0, 0, w, h);
-    c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.fill(hole);   // the opening
-    c.globalCompositeOperation = 'source-over'; c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1.6 * s; c.stroke(hole);   // the hem
-    const L = mk(w, h), g = L.getContext('2d');
-    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 30 * s; g.shadowOffsetY = 7 * s;   // the cloth shades the skin next to it
-    g.drawImage(cloth, 0, 0);
-    if (drapeCache.size > 14) drapeCache.delete(drapeCache.keys().next().value);
-    drapeCache.set(ck, L);
-    return L;
-  }
-  // drape = false only for the home page picture, a plain forearm that shows nothing else of the body.
-  function drawBody(g, key, w = W, h = H, drape = true) {
+  function drawBody(g, key, w = W, h = H) {
     const def = BODIES[key], img = loadImage(def.src);
     g.fillStyle = '#e9e5df'; g.fillRect(0, 0, w, h);
-    if (img) { const [sx, sy, sw, sh] = boxOf(def, img); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); if (drape) g.drawImage(drapeLayer(key, w, h), 0, 0); }
+    if (img) { const [sx, sy, sw, sh] = boxOf(def, img); g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); }
   }
 
   /* ---------- whole-body map: click an area to zoom in ---------- */
@@ -163,7 +94,8 @@
     const m = MAPS[gender][view], img = loadImage(m.src);
     if (!img) return null;
     const box = windowAt(img, ...m.at), [sx, sy, sw, sh] = box;
-    return { img, box, points: Object.entries(m.spots).map(([area, [x, y]]) => ({ area, x: (x * img.width - sx) / sw * W, y: (y * img.height - sy) / sh * H })) };
+    // only areas that still have a photo to open (a removed photo can leave an area empty)
+    return { img, box, points: Object.entries(m.spots).filter(([area]) => shotsFor(gender, area).length).map(([area, [x, y]]) => ({ area, x: (x * img.width - sx) / sw * W, y: (y * img.height - sy) / sh * H })) };
   }
   function drawMap(g, gender, view, hover, labels = true) {
     g.fillStyle = '#e9e5df'; g.fillRect(0, 0, W, H);
@@ -194,7 +126,7 @@
     }
     return best;
   }
-  const mapAreas = (gender, view) => Object.keys(MAPS[gender][view].spots);
+  const mapAreas = (gender, view) => Object.keys(MAPS[gender][view].spots).filter(area => shotsFor(gender, area).length);
 
   /* ---------- sketches: public-domain and CC0 artworks (see CREDITS.md) ---------- */
   const CATEGORIES = { colorful: 'צבעוניים', mini: 'סמלים קטנים', plants: 'צומח', animals: 'חיות', birds: 'ציפורים', sea: 'ים', insects: 'חרקים', figures: 'דמויות', tools: 'כלים', sky: 'שמיים ונוף', symbols: 'סמלים' };
@@ -380,7 +312,7 @@
   SKETCHES.push(...MINI.map(([id, name, color, parts]) => ({ id: 'mini-' + id, name, cat: 'mini', mini: { color, parts } })));
 
   window.TatooaArt = {
-    BODIES, AREAS, SKETCHES, CATEGORIES, inCategory, W, H, drawBody, spotOf, holeOf, holePath, shotsFor, drawMap, hitMap, mapAreas,
+    BODIES, AREAS, SKETCHES, CATEGORIES, inCategory, W, H, drawBody, spotOf, shotsFor, drawMap, hitMap, mapAreas,
     renderSketch: (def, style, size = 600) => def.mini ? renderMini(def, style, size) : renderPlate(def, style, size),
     isReady: key => !!loadImage(BODIES[key].src), sketchReady: def => !def.plate || !!loadImage(def.plate.src),
     onReady: fn => readyFns.push(fn)
