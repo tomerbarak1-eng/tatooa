@@ -31,8 +31,8 @@
   // Demo artists – made-up.
   const ARTISTS = [
     { id: 'a1', name: 'נועה ל.', studio: 'סטודיו קו דק', city: 'תל אביב', styles: ['fineline', 'minimal'], rating: 4.9, reviews: 128, factor: 1.1, min: 400, portfolio: [['B19-wrist', 'plate-rosebud'], ['forearm', 'plate-iris'], ['ankle', 'plate-swallow']] },
-    { id: 'a2', name: 'עידו ב.', studio: 'Black Ink', city: 'רמת גן', styles: ['blackwork', 'minimal'], rating: 4.7, reviews: 86, factor: 1.0, min: 500, coverUp: true, portfolio: [['B14-upperarm', 'plate-wave-lines'], ['forearm', 'plate-wing'], ['B5-back', 'plate-bat-wings']] },
-    { id: 'a3', name: 'מאיה ש.', studio: 'Realism Lab', city: 'חיפה', styles: ['realism', 'blackwork'], rating: 4.8, reviews: 64, factor: 1.25, min: 900, coverUp: true, portfolio: [['B14-upperarm', 'plate-skull'], ['B5-back', 'plate-wing'], ['B12-chest', 'plate-moth-big']] },
+    { id: 'a2', name: 'עידו ב.', studio: 'Black Ink', city: 'רמת גן', styles: ['blackwork', 'minimal'], rating: 4.7, reviews: 86, factor: 1.0, min: 500, coverUp: true, portfolio: [['B6-shoulder', 'plate-wave-lines'], ['forearm', 'plate-wing'], ['B5-back', 'plate-bat-wings']] },
+    { id: 'a3', name: 'מאיה ש.', studio: 'Realism Lab', city: 'חיפה', styles: ['realism', 'blackwork'], rating: 4.8, reviews: 64, factor: 1.25, min: 900, coverUp: true, portfolio: [['B15-shoulder', 'plate-skull'], ['B5-back', 'plate-wing'], ['B12-chest', 'plate-moth-big']] },
     { id: 'a4', name: 'אורי כ.', studio: 'Color Room', city: 'באר שבע', styles: ['color', 'fineline'], rating: 4.6, reviews: 41, factor: 0.9, min: 350, portfolio: [['forearm', 'plate-crane'], ['B46-back', 'plate-jelly-yellow'], ['calf', 'plate-pheasant']] },
     { id: 'a5', name: 'דנה ר.', studio: 'Geometry Studio', city: 'ירושלים', styles: ['minimal', 'fineline', 'blackwork'], rating: 4.8, reviews: 97, factor: 0.95, min: 400, portfolio: [['B59-neck', 'plate-moth'], ['forearm', 'plate-lily'], ['B55-shoulder', 'plate-jelly-disk']] }
   ];

@@ -41,7 +41,6 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B3.jpg` | Aram | [Unsplash](https://unsplash.com/photos/a-shirtless-man-in-an-orange-shorts-is-standing-in-a-parking-lot-UCOFtwBLWxU) |
 | `B5.jpg` | Adrian "Rosco" Stef | [Unsplash](https://unsplash.com/photos/a-man-with-no-shirt-standing-in-front-of-a-window-tzxgV19rT08) |
 | `B6.jpg` | DIEGO SÁNCHEZ | [Unsplash](https://unsplash.com/photos/back-view-of-a-young-mans-shoulders-and-head-ENMjfGTcLHM) |
-| `B9.jpg` | Kiros Amin | [Unsplash](https://unsplash.com/photos/a-shirtless-man-talks-on-the-phone-NtGRAxQ_Els) |
 | `B10.jpg` | Ian Noble | [Unsplash](https://unsplash.com/photos/a-man-standing-on-a-dock-next-to-a-body-of-water-8SrDAMZDWYY) |
 | `B11.jpg` | Dean Enkelaar | [Unsplash](https://unsplash.com/photos/a-shirtless-man-standing-in-front-of-a-mirror-CufSfm9UBpM) |
 | `B12.jpg` | David Underland | [Unsplash](https://unsplash.com/photos/a-close-up-of-a-mans-chest-FbAZ5gNTjI4) |
@@ -57,7 +56,6 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B29.jpg` | Adam Davis | [Unsplash](https://unsplash.com/photos/a-man-in-shorts-and-a-t-shirt-is-playing-with-a-frisbee-jQRxx47932o) |
 | `B30.jpg` | Samuel Arkwright | [Unsplash](https://unsplash.com/photos/runners-legs-moving-swiftly-on-a-track-MoiQCBPc9CY) |
 | `B34.jpg` | Hans | [Unsplash](https://unsplash.com/photos/persons-feet-on-gray-concrete-floor-wAq-Y9Q7W78) |
-| `B35.jpg` | ALCOCK MULLER | [Unsplash](https://unsplash.com/photos/a-black-and-white-photo-of-a-woman-in-a-bikini-top-duiKl2qkkgY) |
 | `B37.jpg` | Brian Lawson | [Unsplash](https://unsplash.com/photos/a-woman-in-white-top-and-blue-pants-posing-for-a-picture-vgqTH5STxzc) |
 | `B38.jpg` | Julia Rekamie | [Unsplash](https://unsplash.com/photos/woman-in-pink-sports-bra-and-pink-leggings-Z72YujnOrlY) |
 | `B40.jpg` | NIKITA SHIROKOV | [Unsplash](https://unsplash.com/photos/a-woman-in-short-shorts-and-a-crop-top-KXnD_siq7NI) |
@@ -68,8 +66,6 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B48.jpg` | Darius Bashar | [Unsplash](https://unsplash.com/photos/woman-top-less-near-plants-during-daytime-8v7RvsF-j2U) |
 | `B49.jpg` | Rafaella Mendes Diniz | [Unsplash](https://unsplash.com/photos/woman-with-long-brown-hair-looking-back-AoL-mVxprmk) |
 | `B50.jpg` | Giorgio Trovato | [Unsplash](https://unsplash.com/photos/woman-in-black-brassiere-standing-near-body-of-water-during-daytime-7JRK9g-wjQ8) |
-| `B51.jpg` | Liubov Yelisieieva | [Unsplash](https://unsplash.com/photos/woman-in-backless-black-dress-3MVvDQR_wVU) |
-| `B52.jpg` | Diana Yıldırım | [Unsplash](https://unsplash.com/photos/a-womans-back-is-shown-in-a-black-and-white-photo-2duX1ioRsuc) |
 | `B53.jpg` | Klara Kulikova | [Unsplash](https://unsplash.com/photos/woman-in-white-tank-top-ooHoj0n6Tw0) |
 | `B54.jpg` | GMB Fitness | [Unsplash](https://unsplash.com/photos/a-woman-with-her-back-to-the-camera-Rtczb9jxBtk) |
 | `B55.jpg` | Eugenia Pan'kiv | [Unsplash](https://unsplash.com/photos/woman-in-black-spaghetti-strap-top-OaWuVj8vkUA) |
