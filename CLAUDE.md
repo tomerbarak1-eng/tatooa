@@ -83,6 +83,7 @@ There is no build step, package manager, linter or test suite. Open `index.html`
 - **Before/after slider:** `initCompare(box)` turns a `.ba` box into a drag handle (pointer events, plus a hidden `<input type=range>` for keyboard and screen readers). It is used on the home hero (`#heroBA`, rests at 70 after a short sweep that is skipped when animations are off) and as an overlay on the studio canvas (`#stageBA`, opened by `#compareBtn`, `S.compare`). The "before" half is `compose(..., { bare: true })`, the skin without the tattoo. The studio overlay has `pointer-events:none`; only a strip around the divider (`.ba-over .ba-line::before`) takes the pointer, so with the comparison open the tattoo can still be dragged, pinched and scaled on the canvas underneath (before this, the overlay swallowed every drag).
 - **Sample lead:** while the artist inbox is locked or empty, `renderSampleLead()` shows one made-up request (never saved, buttons disabled) so a visitor can see what a lead looks like.
 - **Matchmaking:** `rankedArtists()` scores the demo `ARTISTS` by style match, budget fit, cover-up specialty and rating. An artist's quote is `max(min, mid × factor)`.
+- **Calendar:** `mountCalendar(host, input, artistId, exceptId)` is the date picker in the request form (`#rCal`) and in the artist's counter offer. Dates are real (from tomorrow, 3 months, closed on Saturday, one slot on Friday); the workload is **demo data** (`demoBusy()`, fixed per artist and date). A slot is really blocked when another lead of that artist is `approved` or `booked` in it (`slotHeld()`). In server mode a client only loads their own leads, so other clients' bookings are not visible to them: that needs a backend endpoint. The choice is saved as text in the existing `client.dates` / `counter.date`. This is a picker, not the calendar CRM that the PRD puts out of scope.
 - **Deposit:** `depositOf(q)` = 15% (`PRICING.deposit`). The remaining 85% is paid at the studio.
 - **Leads:** `Store` saves them in `localStorage` under `tatooa.leads.v1`, with every access in try/catch and an in-memory fallback. A lead holds the client details, the price details, a watermarked JPEG snapshot (`sim`) and a clean PNG stencil (`stencil`).
 - **Artist inbox statuses:** `new` → (`countered` →) `approved` → `booked`, or `declined`. The clean stencil can only be downloaded once the status is `booked` (deposit cleared). That is the spec's watermark lock-in.
@@ -116,6 +117,10 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 - **Statement:** `#/accessibility` (linked from the footer and the toolbar). The coordinator is Tomer Barak (set by Tomer). The phone and email are **placeholders (`<mark>`) on purpose**: fill them with the group's real details before publishing, never invent them.
 - **Checked:** a custom script for contrast, headings, landmarks, names, language and font size on every screen in normal, high-contrast and 150% text modes, plus overflow at 320px. A first axe-core run (before the fixes) found landmark, heading-order and ARIA issues. **Not done:** a human screen-reader test (NVDA/VoiceOver/TalkBack), an external accessibility audit, or an axe re-run after the fixes.
 
+## Aftercare page
+
+- `#/aftercare` (linked from the footer) is a static screen with general tattoo-aftercare guidance; styles are the `.care-*` block at the end of `styles.css`. Every medical statement carries a `[n]` link to the page it came from (Cleveland Clinic, Government of Western Australia, Better Health Channel, AAD, FDA). Do not add medical advice without a source, and keep the "לא מחליף ייעוץ רפואי" note at the top. It was not reviewed by a medical professional.
+
 ## Age gate (branch `feature/age-gate`)
 
 - A pop-up (`#ageGate`, `agegate.js`, styles at the end of `styles.css`) asks "are you 18 or older?" every time the page is opened or reloaded. It implements the PRD's legal-age (18+) confirmation.
@@ -131,6 +136,11 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 - **Serving video:** `frontend/server.js` serves `assets/video/*.mp4` through `sendVideo()` with HTTP Range support (206/416, `Accept-Ranges`), which Safari/iOS need to play and which makes seeking work; the poster jpg goes through the normal `ASSET` rule. To replace the video, overwrite the file (same name, caches last a day) or fill `data-src` with another link: a YouTube or Vimeo link (opens as a youtube-nocookie / Vimeo `dnt` embed) or a direct https link to an `.mp4`/`.webm`. Other optional attributes: `data-captions` (`.vtt`, direct files only), `data-title`.
 - **No autoplay, no third-party request before the click:** the section is a poster/play-button "facade"; the iframe or `<video>` is created on click, and leaving the home screen puts the facade back so nothing keeps playing in the background. A failed load shows a message with a link to open the file directly.
 - Copy on the band names only what the video itself says (Noa, the virtual guide); no other claims. Tested: no video (hidden), YouTube facade, direct file (`<video>` with captions track and error fallback), the real Noa video locally (plays with sound after the click, seeks, Range 200/206/416, facade comes back after leaving the home screen, 375px with no horizontal overflow). Not tested: a real touch device or Safari/iOS, high contrast + 150% text with the real video.
+
+## Order summary: print / PDF
+
+- The small printer button on `#/done` (`#printOrder`) calls `window.print()`; the browser's own dialog prints or saves a PDF, so there is no library. `orderSheet(lead, artist)` in `app.js` fills the hidden `#orderSheet` (simulation, appointment, tattoo, client, costs) and the last block of `styles.css` (`@media print`) shows only it on one A4 page. Other screens print as before.
+- The text follows the lead status, so it says the appointment is not booked until the status is `booked`. Keep the "not a receipt" line and the watermarked `sim` image (never the clean stencil).
 
 ## Realistic studio (branch `feature/realistic-studio`)
 
