@@ -680,12 +680,67 @@
       location.hash = '#/done';
     });
   }
+  // One-page summary for print / "save as PDF". It follows the lead's status, so it never claims an appointment that was not booked.
+  function orderSheet(l, a) {
+    const d = l.details, c = l.client, booked = l.status === 'booked';
+    const price = l.counter ? l.counter.price : l.quote, dep = depositOf(price);
+    const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+    const note = booked ? 'המקדמה נסלקה (בהדגמה) והתור נקבע.'
+      : l.status === 'declined' ? 'האמן/ית דחה/תה את הבקשה.'
+      : 'התור עוד לא נקבע. הוא ייקבע אחרי אישור האמן/ית ותשלום המקדמה.';
+    return `
+      <header class="os-head"><b class="os-brand" lang="en">TATOOA</b>
+        <div><h2>סיכום הזמנה</h2><p>מספר בקשה: <bdi>${esc(l.id)}</bdi> · נשלחה ב־${new Date(l.createdAt).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</p></div></header>
+      <div class="os-body">
+        <figure><img src="${esc(l.sim)}" alt="הדמיית הקעקוע על הגוף"><figcaption>ההדמיה להשראה בלבד.</figcaption></figure>
+        <div>
+          <section><h3>פרטי התור</h3><dl>
+            ${row('סטטוס', l.status === 'new' ? 'ממתין לאישור האמן/ית' : STATUS[l.status])}
+            ${row('אמן/ית', esc(a.name))}
+            ${row('סטודיו', `${esc(a.studio)}, ${esc(a.city)}`)}
+            ${row('מועד שהציע/ה האמן/ית', esc(l.counter && l.counter.date))}
+            ${row('מועדים מועדפים', esc(c.dates) || 'לא צוינו')}</dl>
+            <p class="os-note">${note}</p></section>
+          <section><h3>הקעקוע</h3><dl>
+            ${row('סגנון', STYLES[d.style] + (d.color === 'color' && d.style !== 'color' ? ' · צבעוני' : '') + (d.coverUp ? ' · Cover-Up' : ''))}
+            ${row('מיקום', PLACEMENTS[d.placement].label)}
+            ${row('גודל', `${cm(d.w)} × ${cm(d.h)} ס״מ`)}</dl></section>
+          <section><h3>פרטי הלקוח/ה</h3><dl>
+            ${row('שם', esc(c.name))}
+            ${row('טלפון', `<bdi dir="ltr">${esc(c.phone)}</bdi>`)}
+            ${row('עיר', esc(c.city))}
+            ${row('הערות', esc(c.notes))}</dl></section>
+        </div>
+      </div>
+      <section class="os-cost"><h3>עלויות</h3><dl>
+        ${row('טווח ההערכה', `${fmt(l.estimate.low)} – ${fmt(l.estimate.high)}`)}
+        ${row('תקציב', d.budget ? fmt(d.budget) : 'לא צוין')}
+        ${row(`מקדמה 15%${booked ? ' (נסלקה בהדגמה)' : ', בעת קביעת התור'}`, fmt(dep))}
+        ${row('יתרה 85%, בסטודיו', fmt(price - dep))}
+        <dt class="os-total">${l.counter ? 'מחיר שהציע/ה האמן/ית' : 'הצעה משוערת'}</dt><dd class="os-total">${fmt(price)}</dd></dl>
+        <p class="os-note">המקדמה היא חלק מהמחיר ולא תוספת.</p></section>
+      <footer class="os-foot">אב־טיפוס להדגמה אקדמית: האמנים, המחירים והתשלומים בדויים. המסמך אינו קבלה או חשבונית, ואינו מחליף ייעוץ רפואי.</footer>`;
+  }
+  function initPrintOrder() {
+    $('#printOrder').addEventListener('click', async () => {
+      try { await $('#orderSheet img').decode(); } catch (e) { /* print without the picture rather than not at all */ }
+      window.print();
+    });
+    // The browser suggests the page title as the PDF file name.
+    let title = null;
+    window.addEventListener('beforeprint', () => {
+      if (currentScreen !== 'done' || title !== null) return;
+      title = document.title; document.title = 'TATOOA-סיכום-הזמנה-' + S.lastLeadId;
+    });
+    window.addEventListener('afterprint', () => { if (title !== null) { document.title = title; title = null; } });
+  }
   function enterDone() {
     const l = Store.get(S.lastLeadId); if (!l) { location.hash = '#/home'; return false; }
     const a = ARTISTS.find(x => x.id === l.artistId);
     $('#doneSummary').innerHTML = `<p>הבקשה נשלחה אל <b>${esc(a.name)}</b> (${esc(a.studio)}). בדרך כלל עונים תוך 24 שעות.</p>
       <p class="fine">${Store.remote() ? 'הבקשה נשמרה במסד הנתונים (Neon) ✓' : 'מצב הדגמה: הבקשה נשמרה רק בדפדפן הזה.'}</p>
       <p class="fine">אם התור יאושר תתבקשו לשלם מקדמה של 15% (${fmt(depositOf(l.quote))}). לפני ההגעה יישלח אליכם טופס הצהרת בריאות.</p>`;
+    $('#orderSheet').innerHTML = orderSheet(l, a);
     return true;
   }
 
@@ -934,7 +989,7 @@
     }, 60);
   });
   initSound();
-  initStudio(); initPrice(); initArtists(); initRequest(); initArtist();
+  initStudio(); initPrice(); initArtists(); initRequest(); initPrintOrder(); initArtist();
   renderStudioControls();
   drawHero();
   window.addEventListener('hashchange', route);
