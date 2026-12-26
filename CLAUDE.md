@@ -116,6 +116,10 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 - **Statement:** `#/accessibility` (linked from the footer and the toolbar). The coordinator is Tomer Barak (set by Tomer). The phone and email are **placeholders (`<mark>`) on purpose**: fill them with the group's real details before publishing, never invent them.
 - **Checked:** a custom script for contrast, headings, landmarks, names, language and font size on every screen in normal, high-contrast and 150% text modes, plus overflow at 320px. A first axe-core run (before the fixes) found landmark, heading-order and ARIA issues. **Not done:** a human screen-reader test (NVDA/VoiceOver/TalkBack), an external accessibility audit, or an axe re-run after the fixes.
 
+## Aftercare page
+
+- `#/aftercare` (linked from the footer) is a static screen with general tattoo-aftercare guidance; styles are the `.care-*` block at the end of `styles.css`. Every medical statement carries a `[n]` link to the page it came from (Cleveland Clinic, Government of Western Australia, Better Health Channel, AAD, FDA). Do not add medical advice without a source, and keep the "לא מחליף ייעוץ רפואי" note at the top. It was not reviewed by a medical professional.
+
 ## Age gate (branch `feature/age-gate`)
 
 - A pop-up (`#ageGate`, `agegate.js`, styles at the end of `styles.css`) asks "are you 18 or older?" every time the page is opened or reloaded. It implements the PRD's legal-age (18+) confirmation.
