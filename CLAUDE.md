@@ -132,6 +132,11 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 - **No autoplay, no third-party request before the click:** the section is a poster/play-button "facade"; the iframe or `<video>` is created on click, and leaving the home screen puts the facade back so nothing keeps playing in the background. A failed load shows a message with a link to open the file directly.
 - Copy on the band names only what the video itself says (Noa, the virtual guide); no other claims. Tested: no video (hidden), YouTube facade, direct file (`<video>` with captions track and error fallback), the real Noa video locally (plays with sound after the click, seeks, Range 200/206/416, facade comes back after leaving the home screen, 375px with no horizontal overflow). Not tested: a real touch device or Safari/iOS, high contrast + 150% text with the real video.
 
+## Order summary: print / PDF
+
+- The small printer button on `#/done` (`#printOrder`) calls `window.print()`; the browser's own dialog prints or saves a PDF, so there is no library. `orderSheet(lead, artist)` in `app.js` fills the hidden `#orderSheet` (simulation, appointment, tattoo, client, costs) and the last block of `styles.css` (`@media print`) shows only it on one A4 page. Other screens print as before.
+- The text follows the lead status, so it says the appointment is not booked until the status is `booked`. Keep the "not a receipt" line and the watermarked `sim` image (never the clean stencil).
+
 ## Realistic studio (branch `feature/realistic-studio`)
 
 - **Studio flow (branch `design/realistic`):** pick a body area from thumbnails of real photos, then place the sketch on it. `BODIES` in `art.js` holds, per area, the photo (`assets/photos/`), a 4:5 crop (`box`), the window width in cm (`cm`) and the default tattoo `spot`. Crops must not show a face or an existing tattoo. There are no drawn figures and no gender, side or skin-tone pickers.
