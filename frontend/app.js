@@ -624,6 +624,66 @@
     });
   }
 
+  /* ================= CALENDAR (real dates, demo availability) ================= */
+  // One picker for the client's request and the artist's counter offer. The chosen slot is stored as plain text in the
+  // existing fields (client.dates / counter.date), so nothing changes in the saved lead or in the database.
+  const CAL = { slots: ['10:00', '13:00', '16:00'], months: 3 };
+  const dayStart = (d, add = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + add);
+  const slotText = (d, time) => `${d.toLocaleDateString('he-IL', { weekday: 'long' })}, ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}, ${time}`;
+  const leadSlot = l => (l.counter && l.counter.date) || l.client.dates;
+  // Taken for real: another request for this artist that was approved or booked in the same slot.
+  const slotHeld = (artistId, text, exceptId) => !!text && Store.all().some(l => l.id !== exceptId && l.artistId === artistId && (l.status === 'approved' || l.status === 'booked') && leadSlot(l) === text);
+  // Made-up workload, always the same for the same artist and date (there is no real studio calendar behind it).
+  function demoBusy(artistId, d, time) {
+    const roll = key => { let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return ((h ^ (h >>> 13)) >>> 0) % 100; };
+    const key = `${artistId}|${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    return roll(key) < 30 || roll(key + '|' + time) < 35;
+  }
+  function daySlots(artistId, d, exceptId) { // [] = closed
+    if (d.getDay() === 6) return [];
+    return (d.getDay() === 5 ? CAL.slots.slice(0, 1) : CAL.slots).map(time => {
+      const text = slotText(d, time);
+      return { time, text, free: !demoBusy(artistId, d, time) && !slotHeld(artistId, text, exceptId) };
+    });
+  }
+  function mountCalendar(host, input, artistId, exceptId) {
+    const first = dayStart(new Date(), 1); // from tomorrow
+    let shift = 0, day = null;
+    input.value = '';
+    const monthAt = n => new Date(first.getFullYear(), first.getMonth() + n, 1);
+    function render(focus) {
+      const m = monthAt(shift), days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+      let cells = '<td></td>'.repeat(m.getDay()), rows = '';
+      for (let n = 1; n <= days; n++) {
+        const d = new Date(m.getFullYear(), m.getMonth(), n), past = d < first, slots = past ? [] : daySlots(artistId, d, exceptId);
+        const free = slots.filter(s => s.free).length, on = day && +day === +d;
+        const state = past ? 'past' : !slots.length ? 'closed' : free ? 'free' : 'full';
+        const say = { past: 'עבר', closed: 'סגור', full: 'מלא', free: free === 1 ? 'שעה פנויה אחת' : free + ' שעות פנויות' }[state];
+        cells += `<td><button type="button" class="cal-day ${state}" data-day="${n}" aria-label="${d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}, ${say}" aria-pressed="${!!on}" ${free ? '' : 'disabled'}>${n}</button></td>`;
+        if (d.getDay() === 6 || n === days) { rows += `<tr>${cells}</tr>`; cells = ''; }
+      }
+      host.innerHTML = `
+        <div class="cal-head">
+          <button type="button" class="cal-nav" data-move="-1" aria-label="החודש הקודם" ${shift ? '' : 'disabled'}>‹</button>
+          <b aria-live="polite">${m.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' })}</b>
+          <button type="button" class="cal-nav" data-move="1" aria-label="החודש הבא" ${shift < CAL.months - 1 ? '' : 'disabled'}>›</button>
+        </div>
+        <table class="cal-grid"><thead><tr>${['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'].map((w, i) => `<th scope="col" abbr="${w}">${'אבגדהוש'[i]}׳</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+        <p class="cal-key"><span class="free">פנוי</span><span class="full">מלא</span></p>
+        ${day ? `<div class="chips cal-slots" role="group" aria-label="שעות ביום שנבחר">${daySlots(artistId, day, exceptId).map(s =>
+          `<button type="button" class="chip" data-slot="${esc(s.text)}" aria-pressed="${input.value === s.text}" ${s.free ? '' : 'disabled'}>${s.time}${s.free ? '' : ' · מלא'}</button>`).join('')}</div>` : ''}
+        <p class="cal-picked" role="status">${input.value ? 'נבחר: <b>' + esc(input.value) + '</b>' : day ? 'בחרו שעה.' : 'בחרו יום פנוי.'}</p>`;
+      if (focus) (host.querySelector(focus + ':not([disabled])') || host.querySelector('.cal-nav:not([disabled])'))?.focus();
+    }
+    host.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.move) { shift += +b.dataset.move; render(`[data-move="${b.dataset.move}"]`); }
+      else if (b.dataset.day) { const m = monthAt(shift); day = new Date(m.getFullYear(), m.getMonth(), +b.dataset.day); input.value = ''; render(`[data-day="${b.dataset.day}"]`); }
+      else if (b.dataset.slot) { const again = input.value === b.dataset.slot; input.value = again ? '' : b.dataset.slot; render(`[data-slot="${b.dataset.slot}"]`); }
+    };
+    render();
+  }
+
   /* ================= REQUEST ================= */
   let simPreview = '';
   function enterRequest() {
@@ -647,6 +707,7 @@
       <div class="legend"><span>מקדמה 15% בעת קביעת התור: <b>${fmt(dep)}</b></span><span>יתרה 85% בסטודיו: <b>${fmt(S.quote - dep)}</b></span></div>
       <p class="fine" style="margin:8px 0 0">כולל <b>ביטוח קעקוע</b>: תיקון בחינם כשהתור נקבע דרך TATOOA.</p>`;
     $('#requestError').hidden = true;
+    mountCalendar($('#rCal'), $('#rDates'), a.id);
   }
   function initRequest() {
     $('#requestForm').addEventListener('submit', async e => {
@@ -662,6 +723,7 @@
         err.innerHTML = 'כדי לשלוח בקשה צריך <a href="#/account">להתחבר או להירשם</a>. הפרטים שמילאתם יישמרו כאן.'; err.hidden = false; return;
       }
       const p = S.price, a = ARTISTS.find(x => x.id === S.artistId);
+      if (slotHeld(a.id, $('#rDates').value)) { mountCalendar($('#rCal'), $('#rDates'), a.id); err.textContent = 'המועד נתפס בינתיים. בחרו מועד אחר.'; err.hidden = false; return; }
       const lead = {
         id: 'L' + Date.now().toString(36), createdAt: new Date().toISOString(), artistId: a.id, status: 'new',
         client: { name: $('#rName').value.trim(), phone: $('#rPhone').value.trim(), city: $('#rCity').value.trim(), dates: $('#rDates').value.trim(), notes: $('#rNotes').value.trim() },
@@ -767,6 +829,8 @@
     $('#clearDemo').hidden = Store.remote();
     $('#leadEmpty').hidden = signedOut || leads.length > 0;
     $('#leadList').innerHTML = leads.map(leadCard).join('');
+    const open = counterOpen && leads.find(l => l.id === counterOpen);
+    if (open && $('#cCal-' + open.id)) mountCalendar($('#cCal-' + open.id), $('#cDate-' + open.id), open.artistId, open.id);
     renderSampleLead(signedOut || leads.length === 0);
   }
   // A made-up request shown while the inbox is locked or empty, so an artist (or a visitor) can see what a lead looks like.
@@ -808,7 +872,7 @@
       actions = counterOpen === l.id ? `
         <div class="counter">
           <label class="field"><span>מחיר מוצע (₪)</span><input type="number" min="0" step="50" id="cPrice-${l.id}" value="${l.quote}"></label>
-          <label class="field"><span>מועד מוצע</span><input type="text" id="cDate-${l.id}" placeholder="למשל: יום ג׳, 16:00"></label>
+          <fieldset class="field"><legend>מועד מוצע</legend>${l.client.dates ? `<p class="fine">הלקוח/ה ביקש/ה: ${esc(l.client.dates)}</p>` : ''}<input type="hidden" id="cDate-${l.id}"><div class="cal" id="cCal-${l.id}"></div></fieldset>
           <button type="button" class="btn dark small" data-act="sendCounter" data-id="${l.id}">שליחת ההצעה</button>
           <button type="button" class="btn text" data-act="cancelCounter" data-id="${l.id}">ביטול</button>
         </div>` : `
@@ -857,6 +921,12 @@
     $('#leadList').addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const id = b.dataset.id;
+      const target = Store.get(id);
+      if ((b.dataset.act === 'approve' || b.dataset.act === 'clientAccepts') && slotHeld(target.artistId, leadSlot(target), id)) {
+        if (target.status !== 'new') Store.update(id, { status: 'new' });
+        counterOpen = id;
+        toast('המועד הזה כבר תפוס בפנייה אחרת. צריך לבחור מועד אחר.'); renderInbox(); return;
+      }
       switch (b.dataset.act) {
         case 'approve': Store.update(id, { status: 'approved' }); toast('אושר. הלקוח/ה יתבקש/תתבקש לשלם מקדמה.'); break;
         case 'counter': counterOpen = id; break;

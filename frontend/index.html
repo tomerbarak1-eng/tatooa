@@ -308,7 +308,11 @@
         <label class="field"><span>שם מלא</span><input type="text" id="rName" autocomplete="name" required></label>
         <label class="field"><span>טלפון</span><input type="tel" id="rPhone" autocomplete="tel" inputmode="tel" required pattern="[0-9+\-\s]{9,15}"></label>
         <label class="field"><span>עיר</span><input type="text" id="rCity" autocomplete="address-level2"></label>
-        <label class="field"><span>מועדים מועדפים</span><input type="text" id="rDates" placeholder="למשל: ימי שלישי אחה״צ, אחרי ה־1 בחודש"></label>
+        <fieldset class="field"><legend>בחירת מועד</legend>
+          <input type="hidden" id="rDates">
+          <div class="cal" id="rCal"></div>
+          <p class="fine">התאריכים אמיתיים, אבל הזמינות היא להדגמה בלבד. התור נקבע רק אחרי אישור האמן/ית ותשלום המקדמה.</p>
+        </fieldset>
         <label class="field"><span>הערות לאמן/ית</span><textarea id="rNotes" rows="3" placeholder="השראה, אלרגיות ידועות, שאלות…"></textarea></label>
 
         <div class="deposit" id="depositBox"></div>
