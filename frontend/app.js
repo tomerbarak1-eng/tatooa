@@ -154,8 +154,8 @@
   const FADING = {
     0: { label: 'היום', ink: 1, soft: 1, tint: 0 },
     1: { label: 'בעוד שנה', ink: .88, soft: .8, tint: .12 },
-    5: { label: 'בעוד 5 שנים', ink: .62, soft: .48, tint: .32 },
-    10: { label: 'בעוד 10 שנים', ink: .42, soft: .32, tint: .46 }
+    5: { label: 'בעוד 5 שנים', ink: .72, soft: .58, tint: .24 },
+    10: { label: 'בעוד 10 שנים', ink: .56, soft: .42, tint: .36 }
   };
   function agedSketch(sk, width, f) {
     const height = width * sk.height / sk.width;
