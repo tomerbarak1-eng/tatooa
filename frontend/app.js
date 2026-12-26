@@ -44,7 +44,7 @@
     gender: null, view: 'front', mode: 'map', area: null, hover: null, category: 'plants', // mode 'map' = whole body, 'close' = one area
     sketchId: 'plate-iris', userSketch: null, style: 'realism',
     x: 0.5, y: 0.42, scale: 0.28, rot: 0, opacity: 0.92,
-    placement: 'forearm', areaCm: 18, compare: false, years: 0,   // years: fading preview (0 = today, 1, 3 or 5). compare: the before/after slider is open over the studio canvas
+    placement: 'forearm', areaCm: 18, compare: false, years: 0,   // years: fading preview (0 = today, 1, 5 or 10). compare: the before/after slider is open over the studio canvas
     price: null,           // price form values, filled on entering #/price
     estimate: null, artistId: null, quote: null, lastLeadId: null
   };
@@ -154,8 +154,8 @@
   const FADING = {
     0: { label: 'היום', ink: 1, soft: 1, tint: 0 },
     1: { label: 'בעוד שנה', ink: .88, soft: .8, tint: .12 },
-    3: { label: 'בעוד 3 שנים', ink: .72, soft: .58, tint: .24 },
-    5: { label: 'בעוד 5 שנים', ink: .56, soft: .42, tint: .36 }
+    5: { label: 'בעוד 5 שנים', ink: .62, soft: .48, tint: .32 },
+    10: { label: 'בעוד 10 שנים', ink: .42, soft: .32, tint: .46 }
   };
   function agedSketch(sk, width, f) {
     const height = width * sk.height / sk.width;
