@@ -642,6 +642,9 @@ p{text-wrap:pretty}
 .ba-tag-after{left:10px}
 .ba-over .ba-tag{bottom:8px}
 #compareBtn{margin-inline-end:8px}
+#flipBtn{margin-inline-end:8px}
+#flipBtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+html.a11y-hc #flipBtn[aria-pressed="true"]{background:#ffd60a;color:#000;border-color:#ffd60a}
 
 /* ===== price bar ===== */
 .pbar{position:relative;height:74px;margin:2px 0 14px;--lo:30;--hi:60;--mid:45;--bd:0;--tone:var(--muted)}
