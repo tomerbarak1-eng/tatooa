@@ -155,7 +155,7 @@
     0: { label: 'היום', ink: 1, soft: 1, tint: 0 },
     1: { label: 'בעוד שנה', ink: .88, soft: .8, tint: .12 },
     5: { label: 'בעוד 5 שנים', ink: .72, soft: .58, tint: .24 },
-    10: { label: 'בעוד 10 שנים', ink: .56, soft: .42, tint: .36 }
+    10: { label: 'בעוד 10 שנים', ink: .64, soft: .5, tint: .3 }
   };
   function agedSketch(sk, width, f) {
     const height = width * sk.height / sk.width;
