@@ -86,7 +86,8 @@
       back: { src: lib('B80'), at: [.5, .52, .78], spots: { neck: [.49, .278], shoulder: [.37, .33], back: [.5, .43], upperarm: [.3, .47], forearm: [.692, .489], hand: [.628, .52], thigh: [.44, .8] } }
     },
     woman: {
-      front: { src: lib('B81'), at: [.5, .54, .833], spots: { neck: [.45, .26], shoulder: [.56, .305], chest: [.47, .345], ribs: [.4, .44], upperarm: [.585, .405], forearm: [.588, .495], wrist: [.308, .545], hand: [.305, .59], thigh: [.41, .64], calf: [.395, .745], ankle: [.615, .80] } },
+      // B82 sits with long sleeves, so only her hand and legs are bare; every spot opens close-ups from the other library photos.
+      front: { src: lib('B82'), at: [.5, .54, .823], spots: { neck: [.538, .272], shoulder: [.643, .302], chest: [.485, .343], ribs: [.433, .424], upperarm: [.663, .38], forearm: [.656, .474], wrist: [.485, .497], hand: [.523, .527], thigh: [.473, .549], calf: [.437, .725], ankle: [.53, .752] } },
       back: { src: lib('B44'), at: [.5, .5, 1], spots: { neck: [.5, .23], shoulder: [.35, .3], back: [.5, .37], upperarm: [.26, .37], forearm: [.28, .45], hand: [.38, .49], thigh: [.43, .76], calf: [.43, .875] } }
     }
   };

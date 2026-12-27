@@ -149,6 +149,7 @@ window.TatooaPhotos = [
   ["B75","engin akyurt","https://unsplash.com/photos/person-in-denim-shorts-and-sneakers-dmQuh6QZVHw"],
   ["B77","Apostolos Vamvouras","https://unsplash.com/photos/woman-in-black-boots-nk8nBcFZEeE"],
   ["B81","Anton K Wibowo","https://unsplash.com/photos/a-young-woman-in-an-oversized-t-shirt-and-sneakers-xsattfek-7A"],
+  ["B82","Renee Lim","https://unsplash.com/photos/a-woman-in-a-black-sweater-and-skirt-sitting-on-a-white-box-jg8YYtuFREQ"],
   ["B79","Praise Judah","https://unsplash.com/photos/man-in-black-t-shirt-and-shorts-with-sunglasses-13eaC9bFjGQ"],
   ["B80","Or Hakim","https://unsplash.com/photos/a-man-with-his-arms-crossed-gSugamZkz5g"]
 ];
