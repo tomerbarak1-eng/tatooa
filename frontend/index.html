@@ -47,6 +47,7 @@
         <p class="intro">מעלים תמונה של אזור הגוף, ממקמים את הסקיצה, מקבלים הערכת מחיר ושולחים בקשה להצעת מחיר לאמנים שמתאימים לסגנון ולתקציב שלכם.</p>
         <div class="cta-row">
           <a class="btn primary" href="#/studio">להתחיל הדמיה ←</a>
+          <button type="button" class="btn accent resume" id="resumeBtn" hidden>המשך מאיפה שעצרתם</button>
           <button type="button" class="btn ghost" id="introVideoCta" hidden>▶ צפו בסרטון</button>
           <a class="btn text" href="#/artist">אני אמן/ית</a>
         </div>
@@ -127,7 +128,6 @@
     <ul class="soon">
       <li>מיפוי עומק בווידאו / LiDAR</li>
       <li>התאמת רוויית הדיו לגוון העור</li>
-      <li>מחשבון דהייה: איך הקעקוע ייראה בעוד 5 שנים</li>
     </ul>
   </section>
 
@@ -164,6 +164,11 @@
           <button type="button" class="btn ghost small" id="backToMap" hidden>← חזרה לגוף מלא</button>
         </div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
+        <div class="fade-calc" id="fadeCalc" hidden>
+          <h2>מחשבון דהייה</h2>
+          <div class="chips" id="yearChips" role="group" aria-label="מחשבון דהייה: כמה שנים קדימה"></div>
+          <p class="fine" id="fadeNote" aria-live="polite"></p>
+        </div>
       </div>
 
       <div class="panel">
@@ -223,6 +228,10 @@
             <span>שקיפות דיו <output id="opOut"></output></span>
             <input type="range" id="opacity" min="30" max="100" step="1">
           </label>
+          <div class="switch-row">
+            <span id="flipLabel">⇋ היפוך הסקיצה</span>
+            <button type="button" class="switch" id="flipBtn" role="switch" aria-checked="false" aria-labelledby="flipLabel"></button>
+          </div>
           <button type="button" class="btn text" id="resetPos">איפוס מיקום</button>
         </fieldset>
 
@@ -308,7 +317,11 @@
         <label class="field"><span>שם מלא</span><input type="text" id="rName" autocomplete="name" required></label>
         <label class="field"><span>טלפון</span><input type="tel" id="rPhone" autocomplete="tel" inputmode="tel" required pattern="[0-9+\-\s]{9,15}"></label>
         <label class="field"><span>עיר</span><input type="text" id="rCity" autocomplete="address-level2"></label>
-        <label class="field"><span>מועדים מועדפים</span><input type="text" id="rDates" placeholder="למשל: ימי שלישי אחה״צ, אחרי ה־1 בחודש"></label>
+        <fieldset class="field"><legend>בחירת מועד</legend>
+          <input type="hidden" id="rDates">
+          <div class="cal" id="rCal"></div>
+          <p class="fine">התאריכים אמיתיים, אבל הזמינות היא להדגמה בלבד. התור נקבע רק אחרי אישור האמן/ית ותשלום המקדמה.</p>
+        </fieldset>
         <label class="field"><span>הערות לאמן/ית</span><textarea id="rNotes" rows="3" placeholder="השראה, אלרגיות ידועות, שאלות…"></textarea></label>
 
         <div class="deposit" id="depositBox"></div>
@@ -332,11 +345,17 @@
       <div class="done-mark" aria-hidden="true">✓</div>
       <h1 id="h-done" tabindex="-1">הבקשה נשלחה</h1>
       <div id="doneSummary"></div>
+      <button type="button" class="btn ghost small print-btn" id="printOrder">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z"/></svg>
+        הדפסה או שמירה כ־PDF
+      </button>
       <div class="actions center">
         <a class="btn primary" href="#/artist">ראו איך האמן/ית מקבל/ת את הפנייה</a>
         <a class="btn ghost" href="#/studio">הדמיה חדשה</a>
       </div>
     </div>
+    <!-- Printed instead of the page (styles.css, @media print); filled by enterDone(). -->
+    <article class="order-sheet" id="orderSheet"></article>
   </section>
 
   <section class="screen" data-screen="artist" aria-labelledby="h-artist">
@@ -437,24 +456,24 @@
     </div>
 
     <div class="split-page">
-      <div class="ph" aria-hidden="true"><b>01</b><small>מקום לתמונה</small></div>
+      <figure class="ph shot"><img src="assets/photos/process-1-inspo.jpg" alt="קיר של סקיצות קעקוע גזורות מנייר: עש, קוביות, נחש ומפתח" width="1200" height="800" loading="lazy"><b aria-hidden="true">01</b></figure>
       <div class="card"><p class="mini-label">Inspiration</p><h2>השראה וסקיצה</h2>
         <p>בוחרים סקיצה מובנית או מעלים משלכם, ומגדירים סגנון. ההדמיה והערכת המחיר בחינם.</p></div>
     </div>
     <div class="split-page">
       <div class="card"><p class="mini-label">Simulation</p><h2>הדמיה על הגוף</h2>
         <p>ממקמים על תמונה של האזור, מסובבים, מגדילים ומשנים שקיפות. אפשר לשתף לחברים לפני שמחליטים. מציאות רבודה וסריקת עומק יגיעו בהמשך.</p></div>
-      <div class="ph" aria-hidden="true"><b>02</b><small>מקום לתמונה</small></div>
+      <figure class="ph shot"><img src="assets/photos/process-2-simulation.jpg" alt="יד מצלמת אמה בטלפון, ועל המסך הדמיה של קעקוע ורד" width="1200" height="800" loading="lazy"><b aria-hidden="true">02</b></figure>
     </div>
     <div class="split-page">
-      <div class="ph" aria-hidden="true"><b>03</b><small>מקום לתמונה</small></div>
+      <figure class="ph shot"><img src="assets/photos/process-3-order.jpg" alt="דף סיכום הזמנה מודפס של TATOOA, עם ההדמיה, פרטי התור והעלויות" width="1200" height="800" loading="lazy"><b aria-hidden="true">03</b></figure>
       <div class="card"><p class="mini-label">Price &amp; matching</p><h2>מחיר והתאמת אמן/ית</h2>
         <p>טווח מחיר לפי גודל, סגנון, מיקום ומורכבות, והתראה אם התקציב לא ריאלי. אחר כך 3–5 אמנים שמתאימים, ובקשה מוכנה לשליחה.</p></div>
     </div>
     <div class="split-page">
       <div class="card"><p class="mini-label">Booking</p><h2>מקדמה ותור</h2>
         <p>כשהאמן/ית מאשר/ת, משלמים מקדמה של 15% שהיא חלק מהמחיר, ואת 85% הנותרים בסטודיו. אחרי המקדמה האמן/ית מקבל/ת סטנסיל נקי, ואפשר לשלוח הצהרת בריאות והוראות טיפול. בגרסה הזו התשלום והטפסים מדומים.</p></div>
-      <div class="ph" aria-hidden="true"><b>04</b><small>מקום לתמונה</small></div>
+      <figure class="ph shot"><img src="assets/photos/process-4-tattoo.jpg" alt="גבר יושב בסטודיו בזמן שאמן מקעקע לו את הזרוע" width="1200" height="800" loading="lazy"><b aria-hidden="true">04</b></figure>
     </div>
 
     <h2 class="sr-only">עקרונות מרכזיים</h2>
@@ -476,6 +495,76 @@
     <div class="big-cta">
       <h2>מוכנים להפוך את הרעיון להדמיה על הגוף?</h2>
       <a class="btn primary" href="#/studio">התחילו הדמיה ←</a>
+    </div>
+  </section>
+
+  <!-- Aftercare: general guidance only. Every medical statement carries a [n] link to the page it was taken from; keep that when editing. -->
+  <section class="screen" data-screen="aftercare" aria-labelledby="h-aftercare">
+    <div class="page-head">
+      <p class="eyebrow" lang="en">Aftercare</p>
+      <h1 id="h-aftercare" tabindex="-1">טיפול אחרי הקעקוע</h1>
+      <p>קעקוע חדש הוא עור שצריך להחלים. ריכזנו הנחיות כלליות ממקורות רפואיים וממשלתיים, והמספרים בסוגריים מובילים למקור.</p>
+    </div>
+
+    <div class="care-note" role="note">
+      <p><b>לא מחליף ייעוץ רפואי.</b> המידע כללי בלבד. אם המקעקע/ת או רופא/ה נתנו לכם הנחיות אחרות, פעלו לפיהן.</p>
+    </div>
+
+    <h2>ארבעה דברים לעשות</h2>
+    <ol class="flow">
+      <li><span class="num" aria-hidden="true">01</span><h3>להסיר את הכיסוי בזמן</h3><p>שאלו את המקעקע/ת כמה זמן להשאיר אותו. לפני ההסרה שטפו ידיים, רככו את התחבושת במים חמימים וקלפו בעדינות. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a></span></p></li>
+      <li><span class="num" aria-hidden="true">02</span><h3>לשטוף בעדינות</h3><p>פעמיים ביום, במים חמימים ולא חמים ובסבון עדין ללא בישום. בלי לשפשף. שטפו ידיים לפני כל נגיעה בקעקוע. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a></span></p></li>
+      <li><span class="num" aria-hidden="true">03</span><h3>לייבש בטפיחות</h3><p>טפחו בעדינות עם מגבת נייר או מגבת נקייה, בלי לשפשף. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.betterhealth.vic.gov.au/health/ConditionsAndTreatments/tattoos" rel="noopener" aria-label="מקור 3: Better Health Channel, ויקטוריה">[3]</a></span></p></li>
+      <li><span class="num" aria-hidden="true">04</span><h3>למרוח שכבה דקה</h3><p>קרם לחות פשוט או משחה שהמקעקע/ת או רוקח/ת המליצו עליהם. לא להגזים בכמות. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a><a href="https://www.betterhealth.vic.gov.au/health/ConditionsAndTreatments/tattoos" rel="noopener" aria-label="מקור 3: Better Health Channel, ויקטוריה">[3]</a></span></p></li>
+    </ol>
+
+    <div class="care-cols">
+      <div class="card">
+        <h2>ממה להימנע עד להחלמה</h2>
+        <ul class="ticks care-avoid">
+          <li><b>השריה במים:</b> אמבטיה, ג'קוזי, בריכה וים. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a><a href="https://www.betterhealth.vic.gov.au/health/ConditionsAndTreatments/tattoos" rel="noopener" aria-label="מקור 3: Better Health Channel, ויקטוריה">[3]</a></span></li>
+          <li><b>שמש ישירה</b> על הקעקוע. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a><a href="https://www.betterhealth.vic.gov.au/health/ConditionsAndTreatments/tattoos" rel="noopener" aria-label="מקור 3: Better Health Channel, ויקטוריה">[3]</a></span></li>
+          <li><b>גירוד, קילוף ומשיכת גלדים.</b> הם נושרים לבד. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a><a href="https://www.betterhealth.vic.gov.au/health/ConditionsAndTreatments/tattoos" rel="noopener" aria-label="מקור 3: Better Health Channel, ויקטוריה">[3]</a></span></li>
+          <li><b>בגדים צמודים</b> שמשתפשפים בקעקוע. עדיף רפויים ונקיים. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a><a href="https://www.betterhealth.vic.gov.au/health/ConditionsAndTreatments/tattoos" rel="noopener" aria-label="מקור 3: Better Health Channel, ויקטוריה">[3]</a></span></li>
+          <li><b>וזלין ומוצרים דומים:</b> עלולים לחסום נקבוביות ולגרום לדיו לדהות. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.aad.org/public/everyday-care/skin-care-basics/tattoos/caring-for-tattooed-skin" rel="noopener" aria-label="מקור 4: האקדמיה האמריקאית לדרמטולוגיה">[4]</a></span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>כמה זמן זה לוקח?</h2>
+        <ul class="ticks">
+          <li><b>בשבועיים הראשונים</b> גרד והתקלפות הם חלק רגיל מההחלמה. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a></span></li>
+          <li><b>פני השטח:</b> המקורות חלוקים. לפי אחד מהם כשבועיים־שלושה, <span class="care-ref"><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a></span> ולפי אחר השכבה העליונה מחלימה בדרך כלל אחרי כחודשיים. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a></span></li>
+          <li><b>השכבות העמוקות</b> ממשיכות להחלים עוד כמה חודשים. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a></span></li>
+          <li><b>אחרי ההחלמה המלאה:</b> קרם הגנה רחב טווח ועמיד במים, SPF 30 ומעלה, עוזר לשמור על הצבע. <span class="care-ref"><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a><a href="https://www.aad.org/public/everyday-care/skin-care-basics/tattoos/caring-for-tattooed-skin" rel="noopener" aria-label="מקור 4: האקדמיה האמריקאית לדרמטולוגיה">[4]</a></span> לפני כן לא מורחים קרם הגנה על הקעקוע. <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="care-urgent">
+      <h2>מתי לפנות לרופא/ה</h2>
+      <p>מעט אודם, נפיחות או חום מקומי בהתחלה הם צפויים. <span class="care-ref"><a href="https://www.fda.gov/consumers/consumer-updates/think-you-ink-tattoo-safety" rel="noopener" aria-label="מקור 5: מינהל המזון והתרופות האמריקאי">[5]</a></span> פנו לבדיקה בהקדם אם מופיע אחד מאלה:</p>
+      <ul>
+        <li>אודם, נפיחות או כאב שמתגברים במקום להשתפר <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a></span></li>
+        <li>פסים אדומים או אודם שמתפשט <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a></span></li>
+        <li>מוגלה, הפרשה חריגה או ריח רע <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a></span></li>
+        <li>עור חם למגע סביב הקעקוע <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a></span></li>
+        <li>חום או הרגשה כללית רעה <span class="care-ref"><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener" aria-label="מקור 1: Cleveland Clinic">[1]</a><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener" aria-label="מקור 2: ממשלת מערב אוסטרליה">[2]</a></span></li>
+        <li>פריחה, או קעקוע שלא מחלים <span class="care-ref"><a href="https://www.betterhealth.vic.gov.au/health/ConditionsAndTreatments/tattoos" rel="noopener" aria-label="מקור 3: Better Health Channel, ויקטוריה">[3]</a><a href="https://www.fda.gov/consumers/consumer-updates/think-you-ink-tattoo-safety" rel="noopener" aria-label="מקור 5: מינהל המזון והתרופות האמריקאי">[5]</a></span></li>
+      </ul>
+      <p><b>חום גבוה, רעד, צמרמורות והזעה</b> עלולים להעיד על זיהום חמור יותר. <span class="care-ref"><a href="https://www.fda.gov/consumers/consumer-updates/think-you-ink-tattoo-safety" rel="noopener" aria-label="מקור 5: מינהל המזון והתרופות האמריקאי">[5]</a></span> אל תחכו: פנו מיד לטיפול רפואי.</p>
+      <p>תגובה בעור יכולה להופיע גם שנים אחרי הקעקוע. <span class="care-ref"><a href="https://www.aad.org/public/everyday-care/skin-care-basics/tattoos/caring-for-tattooed-skin" rel="noopener" aria-label="מקור 4: האקדמיה האמריקאית לדרמטולוגיה">[4]</a></span></p>
+    </div>
+
+    <div class="statement">
+      <h2>המקורות</h2>
+      <ol class="care-sources">
+        <li><a href="https://health.clevelandclinic.org/tattoo-aftercare" rel="noopener"><span lang="en" dir="ltr">Cleveland Clinic: Tattoo Aftercare Tips From a Dermatologist</span></a></li>
+        <li><a href="https://www.getthefacts.health.wa.gov.au/blood-safe/body-art/care-of-new-tattoo" rel="noopener"><span lang="en" dir="ltr">Government of Western Australia, Get the Facts: Taking care of a new tattoo</span></a></li>
+        <li><a href="https://www.betterhealth.vic.gov.au/health/ConditionsAndTreatments/tattoos" rel="noopener"><span lang="en" dir="ltr">Better Health Channel, Victoria (Australia): Tattoos</span></a></li>
+        <li><a href="https://www.aad.org/public/everyday-care/skin-care-basics/tattoos/caring-for-tattooed-skin" rel="noopener"><span lang="en" dir="ltr">American Academy of Dermatology: Caring for tattooed skin</span></a></li>
+        <li><a href="https://www.fda.gov/consumers/consumer-updates/think-you-ink-tattoo-safety" rel="noopener"><span lang="en" dir="ltr">U.S. Food and Drug Administration: Think Before You Ink</span></a></li>
+      </ol>
+      <p class="fine">המקורות נקראו ב־26.12.2026 ותורגמו וקוצרו על ידינו. העמוד לא נבדק על ידי איש או אשת מקצוע מתחום הרפואה.</p>
     </div>
   </section>
 
@@ -596,6 +685,7 @@
         <li><a href="#/artists">גילוי אמנים</a></li>
         <li><a href="#/cover">כיסוי קעקוע</a></li>
         <li><a href="#/process">תהליך היצירה</a></li>
+        <li><a href="#/aftercare">טיפול אחרי הקעקוע</a></li>
         <li><a href="#/artist">אזור אמנים</a></li>
         <li><a href="#/accessibility">הצהרת נגישות</a></li>
         <li><a href="#/credits">קרדיטים ומקורות</a></li>

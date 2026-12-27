@@ -43,8 +43,8 @@
     bodySrc: 'builtin', bodyKind: 'forearm', coverUp: false, userBody: null,
     gender: null, view: 'front', mode: 'map', area: null, hover: null, category: 'plants', // mode 'map' = whole body, 'close' = one area
     sketchId: 'plate-iris', userSketch: null, style: 'realism',
-    x: 0.5, y: 0.42, scale: 0.28, rot: 0, opacity: 0.92,
-    placement: 'forearm', areaCm: 18, compare: false,   // compare: the before/after slider is open over the studio canvas
+    x: 0.5, y: 0.42, scale: 0.28, rot: 0, flip: false, opacity: 0.92,   // flip: the sketch is mirrored
+    placement: 'forearm', areaCm: 18, compare: false, years: 0,   // years: fading preview (0 = today, 1, 5 or 10). compare: the before/after slider is open over the studio canvas
     price: null,           // price form values, filled on entering #/price
     estimate: null, artistId: null, quote: null, lastLeadId: null
   };
@@ -147,8 +147,29 @@
     g.fillText('TATOOA · הדמיה להשראה בלבד', pad + w * .25, h - pad - bh / 2);
     g.restore();
   }
+  /* ================= FADING PREVIEW ================= */
+  // Illustration only, not a medical or scientific model: with the years the ink gets paler, the lines soften
+  // and spread a little, and black drifts towards blue-green. No ctx.filter (Safari ignores it on canvas) and
+  // no pixel reads: the softness comes from drawing the sketch small and scaling it back up.
+  const FADING = {
+    0: { label: 'היום', ink: 1, soft: 1, tint: 0 },
+    1: { label: 'בעוד שנה', ink: .88, soft: .8, tint: .12 },
+    5: { label: 'בעוד 5 שנים', ink: .79, soft: .66, tint: .19 },
+    10: { label: 'בעוד 10 שנים', ink: .7, soft: .55, tint: .26 }
+  };
+  function agedSketch(sk, width, f) {
+    const height = width * sk.height / sk.width;
+    const small = mkCanvas(Math.max(1, Math.round(width * f.soft)), Math.max(1, Math.round(height * f.soft)));
+    const s = small.getContext('2d');
+    s.imageSmoothingQuality = 'high';
+    s.drawImage(sk, 0, 0, small.width, small.height);
+    s.globalCompositeOperation = 'source-atop';      // tint the ink only, not the transparent background
+    s.globalAlpha = f.tint; s.fillStyle = '#4f6f78'; s.fillRect(0, 0, small.width, small.height);
+    return small;
+  }
+
   // bare: draw only the skin, with no tattoo. Used for the "before" half of the before/after slider.
-  function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null, bare = false } = {}) {
+  function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null, bare = false, years = 0 } = {}) {
     const st = state;
     g.save();
     g.clearRect(0, 0, w, h); g.fillStyle = '#1d1a18'; g.fillRect(0, 0, w, h);
@@ -156,13 +177,16 @@
     if (!bare) {
       const sk = sketch || currentSketch();
       const sw = st.scale * w, shh = sw * sk.height / sk.width;
+      const f = FADING[years] || FADING[0];
+      const ink = years ? agedSketch(sk, sw, f) : sk;
       g.save();
       g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
-      g.globalAlpha = st.opacity * .94; g.globalCompositeOperation = 'multiply';
+      if (st.flip) g.scale(-1, 1);
+      g.globalAlpha = st.opacity * .94 * f.ink; g.globalCompositeOperation = 'multiply';
       g.filter = 'blur(.55px)';               // ink bleeds a little into skin
-      g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);
-      g.filter = 'none'; g.globalAlpha = .28; g.globalCompositeOperation = 'soft-light';
-      g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
+      g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);
+      g.filter = 'none'; g.globalAlpha = .28 * f.ink; g.globalCompositeOperation = 'soft-light';
+      g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
       g.restore();
       if (outline) {
         g.save(); g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
@@ -181,7 +205,9 @@
   function stencilDataURL() {
     const sk = currentSketch(); const s = Math.min(1, 500 / Math.max(sk.width, sk.height));
     const c = mkCanvas(Math.round(sk.width * s), Math.round(sk.height * s)); const g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(sk, 0, 0, c.width, c.height);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    if (S.flip) { g.translate(c.width, 0); g.scale(-1, 1); }   // the stencil must match the approved simulation
+    g.drawImage(sk, 0, 0, c.width, c.height);
     return c.toDataURL('image/png');
   }
   function sizeCm() {
@@ -233,7 +259,7 @@
 
   /* ================= STUDIO ================= */
   const stage = $('#stage'), sg = stage.getContext('2d');
-  const stageBA = $('#stageBA'), stageBefore = $('#stageBefore'), compareBtn = $('#compareBtn');
+  const stageBA = $('#stageBA'), stageBefore = $('#stageBefore'), compareBtn = $('#compareBtn'), flipBtn = $('#flipBtn');
   const stageSet = initCompare(stageBA);
   let raf = 0;
   const onMap = () => S.bodySrc === 'builtin' && S.mode === 'map';
@@ -243,13 +269,15 @@
     const on = S.compare;
     stageBA.hidden = !on; stage.tabIndex = on ? -1 : 0;
     compareBtn.hidden = onMap(); compareBtn.setAttribute('aria-pressed', String(on));
+    flipBtn.setAttribute('aria-checked', String(S.flip));
     compareBtn.textContent = on ? 'חזרה לעריכה' : 'השוואה: לפני / אחרי';
   }
   function draw() {
+    if (!onMap()) scheduleSave();   // every change to a close-up simulation is remembered (see RESUME)
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       if (onMap()) { TatooaArt.drawMap(sg, S.gender || 'woman', S.view, S.hover); $('#sizeReadout').textContent = ''; }
-      else { compose(sg, W, H, { outline: !S.compare, watermark: false }); paintCompare(); updateReadout(); }
+      else { compose(sg, W, H, { outline: !S.compare, watermark: false, years: S.years }); paintCompare(); updateReadout(); }
     });
   }
   function updateReadout() {
@@ -270,6 +298,7 @@
     renderShotGrid();
     $('#backToMap').hidden = onMap();
     syncCompare();
+    renderFading();
     $('.stage-hint').textContent = onMap() ? 'לחצו על אזור בגוף כדי להתקרב אליו'
       : S.compare ? 'גררו את הקו כדי להשוות, וגררו כל מקום אחר כדי להזיז את הקעקוע.' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
     stage.style.cursor = onMap() ? 'default' : 'grab';
@@ -281,6 +310,13 @@
     $('#styleChips').innerHTML = Object.entries(STYLES).map(([k, v]) => chip(v, S.style === k, `data-style="${k}"`)).join('');
     renderSketchGrid();
     syncSliders();
+  }
+  function renderFading() {
+    $('#fadeCalc').hidden = onMap();
+    $('#yearChips').innerHTML = Object.keys(FADING).map(y => chip(FADING[y].label, S.years === +y, `data-years="${y}"`)).join('');
+    $('#fadeNote').textContent = S.years
+      ? `כך הדיו עשוי להיראות ${FADING[S.years].label}. המחשה בלבד: בפועל זה תלוי בעור, בשמש, במיקום ובטיפול.`
+      : 'בחרו כמה שנים קדימה כדי לראות איך הדיו עשוי לדהות.';
   }
   function thumbButton(cls, pressed, label, data, canvas) {
     const b = document.createElement('button');
@@ -347,6 +383,7 @@
     $('#viewChips').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; S.view = b.dataset.view; renderStudioControls(); draw(); });
     $('#areaChips').addEventListener('click', e => { const b = e.target.closest('[data-area]'); if (b) openArea(b.dataset.area); });
     $('#backToMap').addEventListener('click', showMap);
+    flipBtn.addEventListener('click', () => { S.flip = !S.flip; flipBtn.setAttribute('aria-checked', String(S.flip)); draw(); });
     compareBtn.addEventListener('click', () => {
       S.compare = !S.compare; renderStudioControls();
       if (S.compare) {
@@ -369,12 +406,17 @@
       }
       S.coverUp = e.target.checked; renderStudioControls(); draw();
     });
+    $('#yearChips').addEventListener('click', e => {
+      const b = e.target.closest('[data-years]'); if (!b) return;
+      S.years = +b.dataset.years; renderFading(); draw();
+      $(`#yearChips [data-years="${S.years}"]`).focus();   // the chips were re-rendered; keep keyboard focus
+    });
     $('#placement').addEventListener('change', e => { setPlacement(e.target.value); syncSliders(); draw(); });
     $('#areaCm').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0) { S.areaCm = clamp(v, 2, 120); draw(); } });
     $('#scale').addEventListener('input', e => { S.scale = e.target.value / 100; syncSliders(); draw(); });
     $('#rot').addEventListener('input', e => { S.rot = +e.target.value; syncSliders(); draw(); });
     $('#opacity').addEventListener('input', e => { S.opacity = e.target.value / 100; syncSliders(); draw(); });
-    $('#resetPos').addEventListener('click', () => { placeAt(S.bodyKind); Object.assign(S, { rot: 0, opacity: .92 }); syncSliders(); draw(); });
+    $('#resetPos').addEventListener('click', () => { placeAt(S.bodyKind); Object.assign(S, { rot: 0, flip: false, opacity: .92 }); flipBtn.setAttribute('aria-checked', 'false'); syncSliders(); draw(); });
 
     $('#bodyFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
@@ -624,6 +666,66 @@
     });
   }
 
+  /* ================= CALENDAR (real dates, demo availability) ================= */
+  // One picker for the client's request and the artist's counter offer. The chosen slot is stored as plain text in the
+  // existing fields (client.dates / counter.date), so nothing changes in the saved lead or in the database.
+  const CAL = { slots: ['10:00', '13:00', '16:00'], months: 3 };
+  const dayStart = (d, add = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + add);
+  const slotText = (d, time) => `${d.toLocaleDateString('he-IL', { weekday: 'long' })}, ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}, ${time}`;
+  const leadSlot = l => (l.counter && l.counter.date) || l.client.dates;
+  // Taken for real: another request for this artist that was approved or booked in the same slot.
+  const slotHeld = (artistId, text, exceptId) => !!text && Store.all().some(l => l.id !== exceptId && l.artistId === artistId && (l.status === 'approved' || l.status === 'booked') && leadSlot(l) === text);
+  // Made-up workload, always the same for the same artist and date (there is no real studio calendar behind it).
+  function demoBusy(artistId, d, time) {
+    const roll = key => { let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return ((h ^ (h >>> 13)) >>> 0) % 100; };
+    const key = `${artistId}|${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    return roll(key) < 30 || roll(key + '|' + time) < 35;
+  }
+  function daySlots(artistId, d, exceptId) { // [] = closed
+    if (d.getDay() === 6) return [];
+    return (d.getDay() === 5 ? CAL.slots.slice(0, 1) : CAL.slots).map(time => {
+      const text = slotText(d, time);
+      return { time, text, free: !demoBusy(artistId, d, time) && !slotHeld(artistId, text, exceptId) };
+    });
+  }
+  function mountCalendar(host, input, artistId, exceptId) {
+    const first = dayStart(new Date(), 1); // from tomorrow
+    let shift = 0, day = null;
+    input.value = '';
+    const monthAt = n => new Date(first.getFullYear(), first.getMonth() + n, 1);
+    function render(focus) {
+      const m = monthAt(shift), days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+      let cells = '<td></td>'.repeat(m.getDay()), rows = '';
+      for (let n = 1; n <= days; n++) {
+        const d = new Date(m.getFullYear(), m.getMonth(), n), past = d < first, slots = past ? [] : daySlots(artistId, d, exceptId);
+        const free = slots.filter(s => s.free).length, on = day && +day === +d;
+        const state = past ? 'past' : !slots.length ? 'closed' : free ? 'free' : 'full';
+        const say = { past: 'עבר', closed: 'סגור', full: 'מלא', free: free === 1 ? 'שעה פנויה אחת' : free + ' שעות פנויות' }[state];
+        cells += `<td><button type="button" class="cal-day ${state}" data-day="${n}" aria-label="${d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}, ${say}" aria-pressed="${!!on}" ${free ? '' : 'disabled'}>${n}</button></td>`;
+        if (d.getDay() === 6 || n === days) { rows += `<tr>${cells}</tr>`; cells = ''; }
+      }
+      host.innerHTML = `
+        <div class="cal-head">
+          <button type="button" class="cal-nav" data-move="-1" aria-label="החודש הקודם" ${shift ? '' : 'disabled'}>‹</button>
+          <b aria-live="polite">${m.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' })}</b>
+          <button type="button" class="cal-nav" data-move="1" aria-label="החודש הבא" ${shift < CAL.months - 1 ? '' : 'disabled'}>›</button>
+        </div>
+        <table class="cal-grid"><thead><tr>${['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'].map((w, i) => `<th scope="col" abbr="${w}">${'אבגדהוש'[i]}׳</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+        <p class="cal-key"><span class="free">פנוי</span><span class="full">מלא</span></p>
+        ${day ? `<div class="chips cal-slots" role="group" aria-label="שעות ביום שנבחר">${daySlots(artistId, day, exceptId).map(s =>
+          `<button type="button" class="chip" data-slot="${esc(s.text)}" aria-pressed="${input.value === s.text}" ${s.free ? '' : 'disabled'}>${s.time}${s.free ? '' : ' · מלא'}</button>`).join('')}</div>` : ''}
+        <p class="cal-picked" role="status">${input.value ? 'נבחר: <b>' + esc(input.value) + '</b>' : day ? 'בחרו שעה.' : 'בחרו יום פנוי.'}</p>`;
+      if (focus) (host.querySelector(focus + ':not([disabled])') || host.querySelector('.cal-nav:not([disabled])'))?.focus();
+    }
+    host.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.move) { shift += +b.dataset.move; render(`[data-move="${b.dataset.move}"]`); }
+      else if (b.dataset.day) { const m = monthAt(shift); day = new Date(m.getFullYear(), m.getMonth(), +b.dataset.day); input.value = ''; render(`[data-day="${b.dataset.day}"]`); }
+      else if (b.dataset.slot) { const again = input.value === b.dataset.slot; input.value = again ? '' : b.dataset.slot; render(`[data-slot="${b.dataset.slot}"]`); }
+    };
+    render();
+  }
+
   /* ================= REQUEST ================= */
   let simPreview = '';
   function enterRequest() {
@@ -647,6 +749,7 @@
       <div class="legend"><span>מקדמה 15% בעת קביעת התור: <b>${fmt(dep)}</b></span><span>יתרה 85% בסטודיו: <b>${fmt(S.quote - dep)}</b></span></div>
       <p class="fine" style="margin:8px 0 0">כולל <b>ביטוח קעקוע</b>: תיקון בחינם כשהתור נקבע דרך TATOOA.</p>`;
     $('#requestError').hidden = true;
+    mountCalendar($('#rCal'), $('#rDates'), a.id);
   }
   function initRequest() {
     $('#requestForm').addEventListener('submit', async e => {
@@ -662,6 +765,7 @@
         err.innerHTML = 'כדי לשלוח בקשה צריך <a href="#/account">להתחבר או להירשם</a>. הפרטים שמילאתם יישמרו כאן.'; err.hidden = false; return;
       }
       const p = S.price, a = ARTISTS.find(x => x.id === S.artistId);
+      if (slotHeld(a.id, $('#rDates').value)) { mountCalendar($('#rCal'), $('#rDates'), a.id); err.textContent = 'המועד נתפס בינתיים. בחרו מועד אחר.'; err.hidden = false; return; }
       const lead = {
         id: 'L' + Date.now().toString(36), createdAt: new Date().toISOString(), artistId: a.id, status: 'new',
         client: { name: $('#rName').value.trim(), phone: $('#rPhone').value.trim(), city: $('#rCity').value.trim(), dates: $('#rDates').value.trim(), notes: $('#rNotes').value.trim() },
@@ -680,12 +784,67 @@
       location.hash = '#/done';
     });
   }
+  // One-page summary for print / "save as PDF". It follows the lead's status, so it never claims an appointment that was not booked.
+  function orderSheet(l, a) {
+    const d = l.details, c = l.client, booked = l.status === 'booked';
+    const price = l.counter ? l.counter.price : l.quote, dep = depositOf(price);
+    const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+    const note = booked ? 'המקדמה נסלקה (בהדגמה) והתור נקבע.'
+      : l.status === 'declined' ? 'האמן/ית דחה/תה את הבקשה.'
+      : 'התור עוד לא נקבע. הוא ייקבע אחרי אישור האמן/ית ותשלום המקדמה.';
+    return `
+      <header class="os-head"><b class="os-brand" lang="en">TATOOA</b>
+        <div><h2>סיכום הזמנה</h2><p>מספר בקשה: <bdi>${esc(l.id)}</bdi> · נשלחה ב־${new Date(l.createdAt).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</p></div></header>
+      <div class="os-body">
+        <figure><img src="${esc(l.sim)}" alt="הדמיית הקעקוע על הגוף"><figcaption>ההדמיה להשראה בלבד.</figcaption></figure>
+        <div>
+          <section><h3>פרטי התור</h3><dl>
+            ${row('סטטוס', l.status === 'new' ? 'ממתין לאישור האמן/ית' : STATUS[l.status])}
+            ${row('אמן/ית', esc(a.name))}
+            ${row('סטודיו', `${esc(a.studio)}, ${esc(a.city)}`)}
+            ${row('מועד שהציע/ה האמן/ית', esc(l.counter && l.counter.date))}
+            ${row('מועדים מועדפים', esc(c.dates) || 'לא צוינו')}</dl>
+            <p class="os-note">${note}</p></section>
+          <section><h3>הקעקוע</h3><dl>
+            ${row('סגנון', STYLES[d.style] + (d.color === 'color' && d.style !== 'color' ? ' · צבעוני' : '') + (d.coverUp ? ' · Cover-Up' : ''))}
+            ${row('מיקום', PLACEMENTS[d.placement].label)}
+            ${row('גודל', `${cm(d.w)} × ${cm(d.h)} ס״מ`)}</dl></section>
+          <section><h3>פרטי הלקוח/ה</h3><dl>
+            ${row('שם', esc(c.name))}
+            ${row('טלפון', `<bdi dir="ltr">${esc(c.phone)}</bdi>`)}
+            ${row('עיר', esc(c.city))}
+            ${row('הערות', esc(c.notes))}</dl></section>
+        </div>
+      </div>
+      <section class="os-cost"><h3>עלויות</h3><dl>
+        ${row('טווח ההערכה', `${fmt(l.estimate.low)} – ${fmt(l.estimate.high)}`)}
+        ${row('תקציב', d.budget ? fmt(d.budget) : 'לא צוין')}
+        ${row(`מקדמה 15%${booked ? ' (נסלקה בהדגמה)' : ', בעת קביעת התור'}`, fmt(dep))}
+        ${row('יתרה 85%, בסטודיו', fmt(price - dep))}
+        <dt class="os-total">${l.counter ? 'מחיר שהציע/ה האמן/ית' : 'הצעה משוערת'}</dt><dd class="os-total">${fmt(price)}</dd></dl>
+        <p class="os-note">המקדמה היא חלק מהמחיר ולא תוספת.</p></section>
+      <footer class="os-foot">אב־טיפוס להדגמה אקדמית: האמנים, המחירים והתשלומים בדויים. המסמך אינו קבלה או חשבונית, ואינו מחליף ייעוץ רפואי.</footer>`;
+  }
+  function initPrintOrder() {
+    $('#printOrder').addEventListener('click', async () => {
+      try { await $('#orderSheet img').decode(); } catch (e) { /* print without the picture rather than not at all */ }
+      window.print();
+    });
+    // The browser suggests the page title as the PDF file name.
+    let title = null;
+    window.addEventListener('beforeprint', () => {
+      if (currentScreen !== 'done' || title !== null) return;
+      title = document.title; document.title = 'TATOOA-סיכום-הזמנה-' + S.lastLeadId;
+    });
+    window.addEventListener('afterprint', () => { if (title !== null) { document.title = title; title = null; } });
+  }
   function enterDone() {
     const l = Store.get(S.lastLeadId); if (!l) { location.hash = '#/home'; return false; }
     const a = ARTISTS.find(x => x.id === l.artistId);
     $('#doneSummary').innerHTML = `<p>הבקשה נשלחה אל <b>${esc(a.name)}</b> (${esc(a.studio)}). בדרך כלל עונים תוך 24 שעות.</p>
       <p class="fine">${Store.remote() ? 'הבקשה נשמרה במסד הנתונים (Neon) ✓' : 'מצב הדגמה: הבקשה נשמרה רק בדפדפן הזה.'}</p>
       <p class="fine">אם התור יאושר תתבקשו לשלם מקדמה של 15% (${fmt(depositOf(l.quote))}). לפני ההגעה יישלח אליכם טופס הצהרת בריאות.</p>`;
+    $('#orderSheet').innerHTML = orderSheet(l, a);
     return true;
   }
 
@@ -712,6 +871,8 @@
     $('#clearDemo').hidden = Store.remote();
     $('#leadEmpty').hidden = signedOut || leads.length > 0;
     $('#leadList').innerHTML = leads.map(leadCard).join('');
+    const open = counterOpen && leads.find(l => l.id === counterOpen);
+    if (open && $('#cCal-' + open.id)) mountCalendar($('#cCal-' + open.id), $('#cDate-' + open.id), open.artistId, open.id);
     renderSampleLead(signedOut || leads.length === 0);
   }
   // A made-up request shown while the inbox is locked or empty, so an artist (or a visitor) can see what a lead looks like.
@@ -753,7 +914,7 @@
       actions = counterOpen === l.id ? `
         <div class="counter">
           <label class="field"><span>מחיר מוצע (₪)</span><input type="number" min="0" step="50" id="cPrice-${l.id}" value="${l.quote}"></label>
-          <label class="field"><span>מועד מוצע</span><input type="text" id="cDate-${l.id}" placeholder="למשל: יום ג׳, 16:00"></label>
+          <fieldset class="field"><legend>מועד מוצע</legend>${l.client.dates ? `<p class="fine">הלקוח/ה ביקש/ה: ${esc(l.client.dates)}</p>` : ''}<input type="hidden" id="cDate-${l.id}"><div class="cal" id="cCal-${l.id}"></div></fieldset>
           <button type="button" class="btn dark small" data-act="sendCounter" data-id="${l.id}">שליחת ההצעה</button>
           <button type="button" class="btn text" data-act="cancelCounter" data-id="${l.id}">ביטול</button>
         </div>` : `
@@ -802,6 +963,12 @@
     $('#leadList').addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const id = b.dataset.id;
+      const target = Store.get(id);
+      if ((b.dataset.act === 'approve' || b.dataset.act === 'clientAccepts') && slotHeld(target.artistId, leadSlot(target), id)) {
+        if (target.status !== 'new') Store.update(id, { status: 'new' });
+        counterOpen = id;
+        toast('המועד הזה כבר תפוס בפנייה אחרת. צריך לבחור מועד אחר.'); renderInbox(); return;
+      }
       switch (b.dataset.act) {
         case 'approve': Store.update(id, { status: 'approved' }); toast('אושר. הלקוח/ה יתבקש/תתבקש לשלם מקדמה.'); break;
         case 'counter': counterOpen = id; break;
@@ -881,6 +1048,60 @@
     $('[data-screen="studio"] .actions a[href="#/price"]').addEventListener('click', Sound.chime);
   }
 
+  /* ================= RESUME ================= */
+  // The last simulation is kept in this browser only, so the home screen can offer to continue it.
+  // A body photo the user uploaded is NOT saved (body images are sensitive data): only the design and its
+  // placement are, and the user is asked to upload the photo again.
+  const LAST_KEY = 'tatooa.lastSim.v1';
+  const SAVED_FIELDS = ['gender', 'view', 'bodySrc', 'bodyKind', 'area', 'category', 'sketchId', 'style', 'x', 'y', 'scale', 'rot', 'flip', 'opacity', 'placement', 'areaCm', 'coverUp'];
+  const sketchURLs = new WeakMap();   // encoding an uploaded sketch is slow, so do it once per upload
+  let saveTimer = 0;
+  function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveLast, 400); }
+  function saveLast() {
+    clearTimeout(saveTimer); saveTimer = 0;
+    if (onMap()) return;
+    const data = Object.fromEntries(SAVED_FIELDS.map(k => [k, S[k]]));
+    if (S.sketchId === 'user' && S.userSketch) {
+      if (!sketchURLs.has(S.userSketch)) sketchURLs.set(S.userSketch, S.userSketch.toDataURL('image/png'));
+      data.userSketch = sketchURLs.get(S.userSketch);
+    }
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(data)); $('#resumeBtn').hidden = false; }
+    catch (e) { /* storage blocked or full: run without saving */ }
+  }
+  function readLast() {   // null if nothing was saved, or if it no longer matches the site (a removed photo or design)
+    try {
+      const d = JSON.parse(localStorage.getItem(LAST_KEY));
+      const ok = d && BODIES[d.bodyKind] && STYLES[d.style] && PLACEMENTS[d.placement]
+        && (d.sketchId === 'user' ? String(d.userSketch).startsWith('data:image/png') : SKETCHES.some(s => s.id === d.sketchId))
+        && ['x', 'y', 'scale', 'rot', 'opacity', 'areaCm'].every(k => Number.isFinite(d[k]));
+      return ok ? d : null;
+    } catch (e) { return null; }
+  }
+  async function resumeLast() {
+    const d = readLast();
+    if (!d) { $('#resumeBtn').hidden = true; toast('לא נמצאה הדמיה שמורה.'); return; }
+    if (d.sketchId === 'user') {
+      try {
+        const img = new Image(); img.src = d.userSketch; await img.decode();
+        S.userSketch = downscale(img, 800);
+      } catch (e) { toast('לא הצלחנו לטעון את ההדמיה השמורה.'); return; }
+    }
+    const needsPhoto = d.bodySrc === 'upload' && !S.userBody;
+    for (const k of SAVED_FIELDS) S[k] = d[k];
+    S.flip = !!S.flip;   // simulations saved before mirroring existed have no value
+    if (needsPhoto) { S.bodySrc = 'builtin'; pendingCover = !!d.coverUp; S.coverUp = false; }
+    else if (d.bodySrc !== 'upload') S.coverUp = false;
+    Object.assign(S, { mode: 'close', hover: null, spotFor: null, compare: false });
+    location.hash = '#/studio';
+    renderStudioControls(); draw();
+    if (needsPhoto) toast('העיצוב נשמר. כדי להמשיך על התמונה שלכם, העלו אותה שוב.');
+  }
+  function initResume() {
+    $('#resumeBtn').hidden = !readLast();
+    $('#resumeBtn').addEventListener('click', resumeLast);
+    window.addEventListener('pagehide', () => { if (saveTimer) saveLast(); });   // don't lose a change made just before leaving
+  }
+
   /* ================= ROUTER ================= */
   const FLOW = ['studio', 'price', 'artists', 'request'];
   const BASE_TITLE = document.title;
@@ -934,7 +1155,8 @@
     }, 60);
   });
   initSound();
-  initStudio(); initPrice(); initArtists(); initRequest(); initArtist();
+  initStudio(); initPrice(); initArtists(); initRequest(); initPrintOrder(); initArtist();
+  initResume();
   renderStudioControls();
   drawHero();
   window.addEventListener('hashchange', route);

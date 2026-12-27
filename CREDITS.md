@@ -28,6 +28,12 @@ The body areas in the studio, the home page picture and the artists' example ima
 | `forearm-elbow.jpg` | אמה | 莎莉 彭 | [Unsplash](https://unsplash.com/photos/human-elbos-5W2WbZhc2oY) |
 | `legs.jpg` | קרסול | Kateryna Hliznitsova | [Unsplash](https://unsplash.com/photos/a-woman-sitting-on-a-chair-with-her-legs-crossed-oBLrDWAerKs) |
 | `feet.jpg` | שוק | Maria Luísa Queiroz | [Unsplash](https://unsplash.com/photos/persons-feet-on-white-sand-during-daytime-9DPBM3cxrUs) |
+| `process-1-inspo.jpg` | תהליך היצירה, שלב 1 | Thais Lima | [Unsplash](https://unsplash.com/photos/a-group-of-paper-cut-out-of-different-shapes-and-sizes-djUE3wrR4Kg) |
+| `process-2-simulation.jpg` | תהליך היצירה, שלב 2 | Kelly Sikkema; the screen shows our own simulation on `forearm-elbow.jpg` | [Unsplash](https://unsplash.com/photos/person-holding-white-iphone-5-c-roJv_dmHKVA) |
+| `process-3-order.jpg` | תהליך היצירה, שלב 3 | Our own order summary (`#/done`) with demo data | - |
+| `process-4-tattoo.jpg` | תהליך היצירה, שלב 4 | Bradley Andrews | [Unsplash](https://unsplash.com/photos/tattoo-artist-working-on-a-clients-arm-gwTkGGWW2bM) |
+
+The four `process-*` pictures were cropped to 3:2 and turned black and white.
 
 The Unsplash License covers the photograph. It does not promise that the person in it signed a model release, so check this before any commercial use.
 
@@ -81,7 +87,7 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B74.jpg` | engin akyurt | [Unsplash](https://unsplash.com/photos/woman-wearing-red-floral-shorts-Na0y8Ned0kI) |
 | `B75.jpg` | engin akyurt | [Unsplash](https://unsplash.com/photos/person-in-denim-shorts-and-sneakers-dmQuh6QZVHw) |
 | `B77.jpg` | Apostolos Vamvouras | [Unsplash](https://unsplash.com/photos/woman-in-black-boots-nk8nBcFZEeE) |
-| `B78.jpg` | Anton K Wibowo | [Unsplash](https://unsplash.com/photos/young-woman-posing-in-casual-outfit-with-black-handbag-zEGIgG2aYyQ) |
+| `B81.jpg` | Anton K Wibowo | [Unsplash](https://unsplash.com/photos/a-young-woman-in-an-oversized-t-shirt-and-sneakers-xsattfek-7A) |
 | `B79.jpg` | Praise Judah | [Unsplash](https://unsplash.com/photos/man-in-black-t-shirt-and-shorts-with-sunglasses-13eaC9bFjGQ) |
 | `B80.jpg` | Or Hakim | [Unsplash](https://unsplash.com/photos/a-man-with-his-arms-crossed-gSugamZkz5g) |
 
