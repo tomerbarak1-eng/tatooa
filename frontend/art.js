@@ -47,7 +47,7 @@
       |B18 hand .52 .57 .4|B19 hand .52 .43 .55|B19 wrist .25 .8 .4|B20 hand .46 .42 .45|B21 forearm .36 .8 .3|B21 hand .52 .49 .5|B21 wrist .42 .63 .35|B22 hand .55 .5 .9
       |B25 calf .47 .42 .3|B26 calf .45 .66 .25|B26 ankle .45 .78 .2|B29 thigh .435 .68 .3|B29 calf .55 .62 .6|B30 calf .55 .45 .7
       |B34 ankle .55 .6 .35`,
-    woman: `B78 forearm .59 .49 .17|B78 thigh .34 .66 .17|B78 calf .34 .75 .17|B78 ankle .68 .78 .14|B37 upperarm .28 .35 .24|B38 upperarm .29 .48 .24|B40 calf .56 .745 .2
+    woman: `B81 forearm .588 .505 .12|B81 thigh .41 .64 .15|B81 calf .395 .75 .17|B81 ankle .615 .80 .12|B37 upperarm .28 .35 .24|B38 upperarm .29 .48 .24|B40 calf .56 .745 .2
       |B41 calf .42 .82 .24|B41 thigh .42 .7 .22|B46 back .5 .68 .4|B46 shoulder .68 .62 .3|B46 neck .5 .45 .28
       |B49 back .55 .68 .34
       |B53 back .48 .78 .4|B53 shoulder .25 .72 .3|B54 neck .47 .45 .4|B55 shoulder .3 .42 .34|B55 back .36 .58 .4
@@ -86,7 +86,7 @@
       back: { src: lib('B80'), at: [.5, .52, .78], spots: { neck: [.49, .278], shoulder: [.37, .33], back: [.5, .43], upperarm: [.3, .47], forearm: [.692, .489], hand: [.628, .52], thigh: [.44, .8] } }
     },
     woman: {
-      front: { src: lib('B78'), at: [.5, .52, .833], spots: { neck: [.49, .25], shoulder: [.61, .285], chest: [.53, .34], ribs: [.44, .46], upperarm: [.62, .42], forearm: [.33, .37], wrist: [.335, .27], hand: [.545, .585], thigh: [.34, .64], calf: [.35, .745], ankle: [.68, .79] } },
+      front: { src: lib('B81'), at: [.5, .54, .833], spots: { neck: [.45, .26], shoulder: [.56, .305], chest: [.47, .345], ribs: [.4, .44], upperarm: [.585, .405], forearm: [.588, .495], wrist: [.308, .545], hand: [.305, .59], thigh: [.41, .64], calf: [.395, .745], ankle: [.615, .80] } },
       back: { src: lib('B44'), at: [.5, .5, 1], spots: { neck: [.5, .23], shoulder: [.35, .3], back: [.5, .37], upperarm: [.26, .37], forearm: [.28, .45], hand: [.38, .49], thigh: [.43, .76], calf: [.43, .875] } }
     }
   };

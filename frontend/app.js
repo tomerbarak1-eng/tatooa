@@ -44,7 +44,7 @@
     gender: null, view: 'front', mode: 'map', area: null, hover: null, category: 'plants', // mode 'map' = whole body, 'close' = one area
     sketchId: 'plate-iris', userSketch: null, style: 'realism',
     x: 0.5, y: 0.42, scale: 0.28, rot: 0, flip: false, opacity: 0.92,   // flip: the sketch is mirrored
-    placement: 'forearm', areaCm: 18, compare: false,   // compare: the before/after slider is open over the studio canvas
+    placement: 'forearm', areaCm: 18, compare: false, years: 0,   // years: fading preview (0 = today, 1, 5 or 10). compare: the before/after slider is open over the studio canvas
     price: null,           // price form values, filled on entering #/price
     estimate: null, artistId: null, quote: null, lastLeadId: null
   };
@@ -147,8 +147,29 @@
     g.fillText('TATOOA · הדמיה להשראה בלבד', pad + w * .25, h - pad - bh / 2);
     g.restore();
   }
+  /* ================= FADING PREVIEW ================= */
+  // Illustration only, not a medical or scientific model: with the years the ink gets paler, the lines soften
+  // and spread a little, and black drifts towards blue-green. No ctx.filter (Safari ignores it on canvas) and
+  // no pixel reads: the softness comes from drawing the sketch small and scaling it back up.
+  const FADING = {
+    0: { label: 'היום', ink: 1, soft: 1, tint: 0 },
+    1: { label: 'בעוד שנה', ink: .88, soft: .8, tint: .12 },
+    5: { label: 'בעוד 5 שנים', ink: .79, soft: .66, tint: .19 },
+    10: { label: 'בעוד 10 שנים', ink: .7, soft: .55, tint: .26 }
+  };
+  function agedSketch(sk, width, f) {
+    const height = width * sk.height / sk.width;
+    const small = mkCanvas(Math.max(1, Math.round(width * f.soft)), Math.max(1, Math.round(height * f.soft)));
+    const s = small.getContext('2d');
+    s.imageSmoothingQuality = 'high';
+    s.drawImage(sk, 0, 0, small.width, small.height);
+    s.globalCompositeOperation = 'source-atop';      // tint the ink only, not the transparent background
+    s.globalAlpha = f.tint; s.fillStyle = '#4f6f78'; s.fillRect(0, 0, small.width, small.height);
+    return small;
+  }
+
   // bare: draw only the skin, with no tattoo. Used for the "before" half of the before/after slider.
-  function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null, bare = false } = {}) {
+  function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null, bare = false, years = 0 } = {}) {
     const st = state;
     g.save();
     g.clearRect(0, 0, w, h); g.fillStyle = '#1d1a18'; g.fillRect(0, 0, w, h);
@@ -156,14 +177,16 @@
     if (!bare) {
       const sk = sketch || currentSketch();
       const sw = st.scale * w, shh = sw * sk.height / sk.width;
+      const f = FADING[years] || FADING[0];
+      const ink = years ? agedSketch(sk, sw, f) : sk;
       g.save();
       g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
       if (st.flip) g.scale(-1, 1);
-      g.globalAlpha = st.opacity * .94; g.globalCompositeOperation = 'multiply';
+      g.globalAlpha = st.opacity * .94 * f.ink; g.globalCompositeOperation = 'multiply';
       g.filter = 'blur(.55px)';               // ink bleeds a little into skin
-      g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);
-      g.filter = 'none'; g.globalAlpha = .28; g.globalCompositeOperation = 'soft-light';
-      g.drawImage(sk, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
+      g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);
+      g.filter = 'none'; g.globalAlpha = .28 * f.ink; g.globalCompositeOperation = 'soft-light';
+      g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
       g.restore();
       if (outline) {
         g.save(); g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
@@ -250,10 +273,11 @@
     compareBtn.textContent = on ? 'חזרה לעריכה' : 'השוואה: לפני / אחרי';
   }
   function draw() {
+    if (!onMap()) scheduleSave();   // every change to a close-up simulation is remembered (see RESUME)
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       if (onMap()) { TatooaArt.drawMap(sg, S.gender || 'woman', S.view, S.hover); $('#sizeReadout').textContent = ''; }
-      else { compose(sg, W, H, { outline: !S.compare, watermark: false }); paintCompare(); updateReadout(); }
+      else { compose(sg, W, H, { outline: !S.compare, watermark: false, years: S.years }); paintCompare(); updateReadout(); }
     });
   }
   function updateReadout() {
@@ -274,6 +298,7 @@
     renderShotGrid();
     $('#backToMap').hidden = onMap();
     syncCompare();
+    renderFading();
     $('.stage-hint').textContent = onMap() ? 'לחצו על אזור בגוף כדי להתקרב אליו'
       : S.compare ? 'גררו את הקו כדי להשוות, וגררו כל מקום אחר כדי להזיז את הקעקוע.' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
     stage.style.cursor = onMap() ? 'default' : 'grab';
@@ -285,6 +310,13 @@
     $('#styleChips').innerHTML = Object.entries(STYLES).map(([k, v]) => chip(v, S.style === k, `data-style="${k}"`)).join('');
     renderSketchGrid();
     syncSliders();
+  }
+  function renderFading() {
+    $('#fadeCalc').hidden = onMap();
+    $('#yearChips').innerHTML = Object.keys(FADING).map(y => chip(FADING[y].label, S.years === +y, `data-years="${y}"`)).join('');
+    $('#fadeNote').textContent = S.years
+      ? `כך הדיו עשוי להיראות ${FADING[S.years].label}. המחשה בלבד: בפועל זה תלוי בעור, בשמש, במיקום ובטיפול.`
+      : 'בחרו כמה שנים קדימה כדי לראות איך הדיו עשוי לדהות.';
   }
   function thumbButton(cls, pressed, label, data, canvas) {
     const b = document.createElement('button');
@@ -373,6 +405,11 @@
         toast('כדי לבדוק כיסוי, העלו קודם תמונה של הקעקוע הקיים.'); $('#bodyFile').click(); return;
       }
       S.coverUp = e.target.checked; renderStudioControls(); draw();
+    });
+    $('#yearChips').addEventListener('click', e => {
+      const b = e.target.closest('[data-years]'); if (!b) return;
+      S.years = +b.dataset.years; renderFading(); draw();
+      $(`#yearChips [data-years="${S.years}"]`).focus();   // the chips were re-rendered; keep keyboard focus
     });
     $('#placement').addEventListener('change', e => { setPlacement(e.target.value); syncSliders(); draw(); });
     $('#areaCm').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0) { S.areaCm = clamp(v, 2, 120); draw(); } });
@@ -1011,6 +1048,60 @@
     $('[data-screen="studio"] .actions a[href="#/price"]').addEventListener('click', Sound.chime);
   }
 
+  /* ================= RESUME ================= */
+  // The last simulation is kept in this browser only, so the home screen can offer to continue it.
+  // A body photo the user uploaded is NOT saved (body images are sensitive data): only the design and its
+  // placement are, and the user is asked to upload the photo again.
+  const LAST_KEY = 'tatooa.lastSim.v1';
+  const SAVED_FIELDS = ['gender', 'view', 'bodySrc', 'bodyKind', 'area', 'category', 'sketchId', 'style', 'x', 'y', 'scale', 'rot', 'flip', 'opacity', 'placement', 'areaCm', 'coverUp'];
+  const sketchURLs = new WeakMap();   // encoding an uploaded sketch is slow, so do it once per upload
+  let saveTimer = 0;
+  function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveLast, 400); }
+  function saveLast() {
+    clearTimeout(saveTimer); saveTimer = 0;
+    if (onMap()) return;
+    const data = Object.fromEntries(SAVED_FIELDS.map(k => [k, S[k]]));
+    if (S.sketchId === 'user' && S.userSketch) {
+      if (!sketchURLs.has(S.userSketch)) sketchURLs.set(S.userSketch, S.userSketch.toDataURL('image/png'));
+      data.userSketch = sketchURLs.get(S.userSketch);
+    }
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(data)); $('#resumeBtn').hidden = false; }
+    catch (e) { /* storage blocked or full: run without saving */ }
+  }
+  function readLast() {   // null if nothing was saved, or if it no longer matches the site (a removed photo or design)
+    try {
+      const d = JSON.parse(localStorage.getItem(LAST_KEY));
+      const ok = d && BODIES[d.bodyKind] && STYLES[d.style] && PLACEMENTS[d.placement]
+        && (d.sketchId === 'user' ? String(d.userSketch).startsWith('data:image/png') : SKETCHES.some(s => s.id === d.sketchId))
+        && ['x', 'y', 'scale', 'rot', 'opacity', 'areaCm'].every(k => Number.isFinite(d[k]));
+      return ok ? d : null;
+    } catch (e) { return null; }
+  }
+  async function resumeLast() {
+    const d = readLast();
+    if (!d) { $('#resumeBtn').hidden = true; toast('לא נמצאה הדמיה שמורה.'); return; }
+    if (d.sketchId === 'user') {
+      try {
+        const img = new Image(); img.src = d.userSketch; await img.decode();
+        S.userSketch = downscale(img, 800);
+      } catch (e) { toast('לא הצלחנו לטעון את ההדמיה השמורה.'); return; }
+    }
+    const needsPhoto = d.bodySrc === 'upload' && !S.userBody;
+    for (const k of SAVED_FIELDS) S[k] = d[k];
+    S.flip = !!S.flip;   // simulations saved before mirroring existed have no value
+    if (needsPhoto) { S.bodySrc = 'builtin'; pendingCover = !!d.coverUp; S.coverUp = false; }
+    else if (d.bodySrc !== 'upload') S.coverUp = false;
+    Object.assign(S, { mode: 'close', hover: null, spotFor: null, compare: false });
+    location.hash = '#/studio';
+    renderStudioControls(); draw();
+    if (needsPhoto) toast('העיצוב נשמר. כדי להמשיך על התמונה שלכם, העלו אותה שוב.');
+  }
+  function initResume() {
+    $('#resumeBtn').hidden = !readLast();
+    $('#resumeBtn').addEventListener('click', resumeLast);
+    window.addEventListener('pagehide', () => { if (saveTimer) saveLast(); });   // don't lose a change made just before leaving
+  }
+
   /* ================= ROUTER ================= */
   const FLOW = ['studio', 'price', 'artists', 'request'];
   const BASE_TITLE = document.title;
@@ -1065,6 +1156,7 @@
   });
   initSound();
   initStudio(); initPrice(); initArtists(); initRequest(); initPrintOrder(); initArtist();
+  initResume();
   renderStudioControls();
   drawHero();
   window.addEventListener('hashchange', route);

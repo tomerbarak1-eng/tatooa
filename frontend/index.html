@@ -47,6 +47,7 @@
         <p class="intro">מעלים תמונה של אזור הגוף, ממקמים את הסקיצה, מקבלים הערכת מחיר ושולחים בקשה להצעת מחיר לאמנים שמתאימים לסגנון ולתקציב שלכם.</p>
         <div class="cta-row">
           <a class="btn primary" href="#/studio">להתחיל הדמיה ←</a>
+          <button type="button" class="btn accent resume" id="resumeBtn" hidden>המשך מאיפה שעצרתם</button>
           <button type="button" class="btn ghost" id="introVideoCta" hidden>▶ צפו בסרטון</button>
           <a class="btn text" href="#/artist">אני אמן/ית</a>
         </div>
@@ -127,7 +128,6 @@
     <ul class="soon">
       <li>מיפוי עומק בווידאו / LiDAR</li>
       <li>התאמת רוויית הדיו לגוון העור</li>
-      <li>מחשבון דהייה: איך הקעקוע ייראה בעוד 5 שנים</li>
     </ul>
   </section>
 
@@ -165,6 +165,11 @@
           <button type="button" class="btn ghost small" id="backToMap" hidden>← חזרה לגוף מלא</button>
         </div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
+        <div class="fade-calc" id="fadeCalc" hidden>
+          <h2>מחשבון דהייה</h2>
+          <div class="chips" id="yearChips" role="group" aria-label="מחשבון דהייה: כמה שנים קדימה"></div>
+          <p class="fine" id="fadeNote" aria-live="polite"></p>
+        </div>
       </div>
 
       <div class="panel">
