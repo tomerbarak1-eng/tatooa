@@ -23,7 +23,7 @@ The prototype covers the spec's MVP "Must Have" scope: simulating a sketch on a 
 
 `PRD.md` is the source of truth for product decisions. Read the relevant section before adding or changing a feature. This is a summary of what the code must respect.
 
-- **Product:** a two-sided marketplace. Clients (B2C) use it free (freemium). Artists (B2B) join free, and the platform takes a **15% commission that is also the appointment deposit**. The client pays the other 85% at the studio. There is an optional artist subscription (calendar, lead filtering, promotion, deposit clearing).
+- **Product:** a two-sided marketplace. Clients (B2C) use it free (freemium). Artists (B2B) join free, and the platform takes a **2% service fee from the client and 2% from the artist**, on top of the price. At booking the client pays a **15% deposit** that is part of the price, and the other 85% at the studio. There is an optional artist subscription (calendar, lead filtering, promotion, deposit clearing).
 - **Scope (PRD §4):**
   - **Must Have:** 2D sketch simulation on a photo, a basic price estimate, and sending a lead to artists.
   - **Nice to Have:** LiDAR/video mapping, skin-tone analysis, and the 5-year fading calculator. Show these as "coming soon" unless asked to build them.
@@ -84,7 +84,7 @@ There is no build step, package manager, linter or test suite. Open `index.html`
 - **Sample lead:** while the artist inbox is locked or empty, `renderSampleLead()` shows one made-up request (never saved, buttons disabled) so a visitor can see what a lead looks like.
 - **Matchmaking:** `rankedArtists()` scores the demo `ARTISTS` by style match, budget fit, cover-up specialty and rating. An artist's quote is `max(min, mid × factor)`.
 - **Calendar:** `mountCalendar(host, input, artistId, exceptId)` is the date picker in the request form (`#rCal`) and in the artist's counter offer. Dates are real (from tomorrow, 3 months, closed on Saturday, one slot on Friday); the workload is **demo data** (`demoBusy()`, fixed per artist and date). A slot is really blocked when another lead of that artist is `approved` or `booked` in it (`slotHeld()`). In server mode a client only loads their own leads, so other clients' bookings are not visible to them: that needs a backend endpoint. The choice is saved as text in the existing `client.dates` / `counter.date`. This is a picker, not the calendar CRM that the PRD puts out of scope.
-- **Deposit:** `depositOf(q)` = 15% (`PRICING.deposit`). The remaining 85% is paid at the studio.
+- **Deposit:** `depositOf(q)` = 15% (`PRICING.deposit`). The remaining 85% is paid at the studio. `feeOf(q)` = 2% (`PRICING.fee`) is the service fee, charged on top to the client and to the artist.
 - **Leads:** `Store` saves them in `localStorage` under `tatooa.leads.v1`, with every access in try/catch and an in-memory fallback. A lead holds the client details, the price details, a watermarked JPEG snapshot (`sim`) and a clean PNG stencil (`stencil`).
 - **Artist inbox statuses:** `new` → (`countered` →) `approved` → `booked`, or `declined`. The clean stencil can only be downloaded once the status is `booked` (deposit cleared). That is the spec's watermark lock-in.
 
@@ -104,7 +104,7 @@ The root app now follows the team's newer UX/UI screens (7 PNGs, kept outside th
 - **Screens:** home (hero, 4-step `.flow`, `.callout`, clients/artists cards), studio, price, artists, request, done, artist inbox, plus two static pages with no JS: `#/cover` (Cover-Up how-to) and `#/process` (4 steps, `.pillars`, FAQ with `<details>`). The router already handles any `.screen[data-screen]`, and the header `data-nav` links mark the active page.
 - **Process pictures:** the four steps in `#/process` use `figure.ph.shot` with `assets/photos/process-1..4-*.jpg` (3:2, black and white, red only for the app's own accents). The step number is HTML text on the picture, not part of the file. `process-3-order.jpg` is a picture of the real order summary, so remake it if `orderSheet()` changes a lot.
 - **Photos:** the design uses black-and-white photography that is not in the repo. Placeholders (`.ph`) mark where photos go, and the hero canvas is greyscaled with CSS. Don't invent people or studio facts.
-- **Copy:** the design mock-ups contain made-up claims (years of experience, precision in mm, ISO sterility standards, a named founder). They were **not** copied. Facts on the pages come from `PRD.md` (15% deposit, 85% in the studio, 3-5 artists, free simulation). Keep it that way.
+- **Copy:** the design mock-ups contain made-up claims (years of experience, precision in mm, ISO sterility standards, a named founder). They were **not** copied. Facts on the pages come from `PRD.md` (15% deposit, 85% in the studio, 2% fee from each side, 3-5 artists, free simulation). Keep it that way.
 - **Gotchas:** `.card.done` (not `.done`) is the confirmation card, because the stepper also gets a `done` class. The router focuses each screen's `h1` (`tabindex="-1"`), so its outline is hidden.
 - **Not built from the design:** the 3D / anatomical studio, "calibration engine" panels, match-percentage rings and AR/LiDAR widgets. They map to features that are "coming soon" in the PRD.
 
