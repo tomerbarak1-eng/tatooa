@@ -740,6 +740,11 @@ html.a11y-hc .iv-play-icon{background:#ffd60a;color:#000;box-shadow:0 0 0 4px #f
 html.a11y-hc .intro-video a{color:#ffd60a}
 html.a11y-nomotion .iv-play-icon{transition:none}
 
+/* Fading calculator under the studio canvas */
+.fade-calc{text-align:center;margin-top:14px}
+.fade-calc h2{font-size:1rem;margin:0 0 8px}
+.fade-calc .chips{justify-content:center}
+
 /* ===== Aftercare page (#/aftercare) ===== */
 .care-note{border:1px solid var(--line);border-top:4px solid var(--accent);background:var(--card);padding:16px 22px;margin-bottom:36px}
 .care-note p{margin:0}
