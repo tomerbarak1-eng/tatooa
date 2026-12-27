@@ -42,6 +42,7 @@ window.TatooaAccount = (() => {
 
   function render() {
     const u = state.user;
+    $('#navAccount').translate = !u; // a person's name is not translated (i18n.js)
     $('#navAccount').textContent = u ? u.name : 'התחברות';
     $('#authForms').hidden = !state.server || !!u;
     $('#authUser').hidden = !u;
