@@ -269,7 +269,7 @@
     const on = S.compare;
     stageBA.hidden = !on; stage.tabIndex = on ? -1 : 0;
     compareBtn.hidden = onMap(); compareBtn.setAttribute('aria-pressed', String(on));
-    flipBtn.hidden = onMap(); flipBtn.setAttribute('aria-pressed', String(S.flip));
+    flipBtn.setAttribute('aria-checked', String(S.flip));
     compareBtn.textContent = on ? 'חזרה לעריכה' : 'השוואה: לפני / אחרי';
   }
   function draw() {
@@ -383,7 +383,7 @@
     $('#viewChips').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; S.view = b.dataset.view; renderStudioControls(); draw(); });
     $('#areaChips').addEventListener('click', e => { const b = e.target.closest('[data-area]'); if (b) openArea(b.dataset.area); });
     $('#backToMap').addEventListener('click', showMap);
-    flipBtn.addEventListener('click', () => { S.flip = !S.flip; flipBtn.setAttribute('aria-pressed', String(S.flip)); draw(); });
+    flipBtn.addEventListener('click', () => { S.flip = !S.flip; flipBtn.setAttribute('aria-checked', String(S.flip)); draw(); });
     compareBtn.addEventListener('click', () => {
       S.compare = !S.compare; renderStudioControls();
       if (S.compare) {
@@ -416,7 +416,7 @@
     $('#scale').addEventListener('input', e => { S.scale = e.target.value / 100; syncSliders(); draw(); });
     $('#rot').addEventListener('input', e => { S.rot = +e.target.value; syncSliders(); draw(); });
     $('#opacity').addEventListener('input', e => { S.opacity = e.target.value / 100; syncSliders(); draw(); });
-    $('#resetPos').addEventListener('click', () => { placeAt(S.bodyKind); Object.assign(S, { rot: 0, flip: false, opacity: .92 }); flipBtn.setAttribute('aria-pressed', 'false'); syncSliders(); draw(); });
+    $('#resetPos').addEventListener('click', () => { placeAt(S.bodyKind); Object.assign(S, { rot: 0, flip: false, opacity: .92 }); flipBtn.setAttribute('aria-checked', 'false'); syncSliders(); draw(); });
 
     $('#bodyFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
