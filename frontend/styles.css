@@ -635,8 +635,6 @@ p{text-wrap:pretty}
 /* ===== before / after slider (home hero and studio) ===== */
 .ba{position:relative;direction:ltr;line-height:0;overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;--pos:50}
 .ba>canvas:first-child{width:100%;height:auto}
-.ba-over{position:absolute;inset:1px;overflow:hidden;pointer-events:none}   /* over the studio canvas only the divider takes the pointer, so the tattoo can still be dragged, pinched and scaled underneath */
-.ba-over .ba-line::before{content:"";position:absolute;top:0;bottom:0;left:-22px;right:-22px;pointer-events:auto;cursor:ew-resize;touch-action:none}
 .ba-before{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 0 0 calc(var(--pos) * 1%))}
 .ba-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
 .ba-line{position:absolute;top:0;bottom:0;left:calc(var(--pos) * 1%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(20,18,16,.4);pointer-events:none}
@@ -648,8 +646,6 @@ p{text-wrap:pretty}
 .ba-tag{position:absolute;bottom:10px;padding:5px 11px;font-family:var(--serif);font-size:.85rem;font-weight:700;line-height:1.2;color:#fff;background:rgba(20,18,16,.72);pointer-events:none;direction:rtl}
 .ba-tag-before{right:10px}
 .ba-tag-after{left:10px}
-.ba-over .ba-tag{bottom:8px}
-#compareBtn{margin-inline-end:8px}
 .switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px;font-weight:700}
 .switch{min-width:76px;min-height:40px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .switch::after{content:"כבוי"}

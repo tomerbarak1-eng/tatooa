@@ -150,21 +150,13 @@
         <div class="stage-frame">
           <canvas id="stage" width="800" height="1000" tabindex="0" role="img"
             aria-label="הדמיית הקעקוע על הגוף. גררו להזזה. במקלדת: חיצים להזזה, פלוס ומינוס לגודל, סוגריים מרובעים לסיבוב."></canvas>
-          <div class="ba ba-over" id="stageBA" hidden>
-            <canvas class="ba-before" id="stageBefore" width="800" height="1000" aria-hidden="true"></canvas>
-            <input type="range" class="ba-range" min="0" max="100" value="50" aria-label="השוואת לפני ואחרי: הזיזו כדי לראות את העור בלי הקעקוע ואיתו">
-            <span class="ba-line" aria-hidden="true"><i class="ba-grip"></i></span>
-            <span class="ba-tag ba-tag-before" aria-hidden="true">לפני</span>
-            <span class="ba-tag ba-tag-after" aria-hidden="true">אחרי</span>
-          </div>
         </div>
         <p class="stage-hint">גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב</p>
         <div class="actions center">
-          <button type="button" class="btn ghost small" id="compareBtn" aria-pressed="false" hidden>השוואה: לפני / אחרי</button>
           <button type="button" class="btn ghost small" id="backToMap" hidden>← חזרה לגוף מלא</button>
         </div>
         <div class="actions center sim-actions">
-          <button type="button" class="btn ghost small" id="saveSimBtn" hidden>שמירה להשוואה</button>
+          <button type="button" class="btn ghost small" id="saveSimBtn" hidden>שמירה</button>
           <button type="button" class="btn ghost small" id="galleryBtn" aria-haspopup="dialog">השוואת קעקועים</button>
         </div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
@@ -576,7 +568,7 @@
     <div class="page-head">
       <p class="eyebrow" lang="en">Credits</p>
       <h1 id="h-credits" tabindex="-1">קרדיטים ומקורות</h1>
-      <p>הסקיצות באתר הן יצירות היסטוריות שנמצאות בנחלת הכלל או ברישיון CC0. חתכנו אותן, הסרנו את הנייר והצגנו אותן כדיו. הקטגוריה "סמלים קטנים" (לב, חץ, פס, כוכב ועוד) היא צורות גאומטריות פשוטות שציירנו בקוד, ואין להן מקור חיצוני. תמונות הגוף הן מ־Unsplash. אין כאן קעקועים של אמנים חיים, ותמונות האמנים הן הדמיות ולא צילומי עבודות.</p>
+      <p>הסקיצות באתר הן יצירות היסטוריות שנמצאות בנחלת הכלל או ברישיון CC0. חתכנו אותן, הסרנו את הנייר והצגנו אותן כדיו. הקטגוריה "סמלים קטנים" (לב, חץ, פס, כוכב ועוד) היא צורות גאומטריות פשוטות שציירנו בקוד, ואין להן מקור חיצוני. תמונות הגוף הן מ־Unsplash ומ־Pexels. אין כאן קעקועים של אמנים חיים, ותמונות האמנים הן הדמיות ולא צילומי עבודות.</p>
     </div>
     <div class="statement">
       <ul class="ticks">
@@ -599,7 +591,7 @@
         <li><b>שוק:</b> <bdi>Maria Luísa Queiroz</bdi>, <a href="https://unsplash.com/photos/persons-feet-on-white-sand-during-daytime-9DPBM3cxrUs" rel="noopener">Unsplash</a></li>
       </ul>
       <details><summary>עוד 55 תמונות גוף</summary><ul id="photoCredits"></ul></details>
-      <p class="fine">התמונות בשימוש לפי <a href="https://unsplash.com/license" rel="noopener">רישיון Unsplash</a>. התקריבים חתוכים לאזור הגוף; תמונות הגוף המלא במסך הבחירה מציגות את האדם כולו.</p>
+      <p class="fine">התמונות בשימוש לפי <a href="https://unsplash.com/license" rel="noopener">רישיון Unsplash</a> ו<a href="https://www.pexels.com/license/" rel="noopener">רישיון Pexels</a>. התקריבים חתוכים לאזור הגוף; תמונות הגוף במסך הבחירה מוצגות מקו האף ומטה.</p>
       <h2>העיצובים בספרייה</h2>
       <p>100 יצירות מ־Cleveland Museum of Art, ברישיון CC0.</p>
       <details><summary>רשימת היצירות</summary><ul id="artCredits"></ul></details>
@@ -638,10 +630,9 @@
       <p>מצאתם בעיה או שצריך חלופה? נשמח לתקן.</p>
       <dl class="contact">
         <dt>רכז נגישות</dt><dd>תומר ברק</dd>
-        <dt>טלפון</dt><dd><mark>יש להשלים לפני פרסום</mark></dd>
-        <dt>דוא"ל</dt><dd><mark>יש להשלים לפני פרסום</mark></dd>
+        <dt>טלפון</dt><dd><a href="tel:0525381648" dir="ltr">052-538-1648</a></dd>
+        <dt>דוא"ל</dt><dd><a href="mailto:anazak@gmail.com" dir="ltr">anazak@gmail.com</a></dd>
       </dl>
-      <p class="fine">הטלפון והדוא״ל הם מקומות שמורים בכוונה: אסור להמציא אותם, והם צריכים להגיע מהקבוצה לפני שמפרסמים את האתר לציבור.</p>
     </div>
   </section>
 

@@ -44,7 +44,7 @@
     gender: null, view: 'front', mode: 'map', area: null, hover: null, category: 'plants', // mode 'map' = whole body, 'close' = one area
     sketchId: 'plate-iris', userSketch: null, style: 'realism',
     x: 0.5, y: 0.42, scale: 0.28, rot: 0, flip: false, opacity: 0.92,   // flip: the sketch is mirrored
-    placement: 'forearm', areaCm: 18, compare: false, years: 0,   // years: fading preview (0 = today, 1, 5 or 10). compare: the before/after slider is open over the studio canvas
+    placement: 'forearm', areaCm: 18, years: 0,   // years: fading preview (0 = today, 1, 5 or 10)
     price: null,           // price form values, filled on entering #/price
     estimate: null, artistId: null, quote: null, lastLeadId: null
   };
@@ -259,26 +259,15 @@
 
   /* ================= STUDIO ================= */
   const stage = $('#stage'), sg = stage.getContext('2d');
-  const stageBA = $('#stageBA'), stageBefore = $('#stageBefore'), compareBtn = $('#compareBtn'), flipBtn = $('#flipBtn');
-  const stageSet = initCompare(stageBA);
+  const flipBtn = $('#flipBtn');
   let raf = 0;
   const onMap = () => S.bodySrc === 'builtin' && S.mode === 'map';
-  function paintCompare() { if (S.compare && !onMap()) compose(stageBefore.getContext('2d'), W, H, { bare: true, watermark: false }); }
-  function syncCompare() {
-    if (onMap()) S.compare = false;
-    const on = S.compare;
-    stageBA.hidden = !on; stage.tabIndex = on ? -1 : 0;
-    compareBtn.hidden = onMap(); compareBtn.setAttribute('aria-pressed', String(on));
-    $('#saveSimBtn').hidden = onMap();
-    flipBtn.setAttribute('aria-checked', String(S.flip));
-    compareBtn.textContent = on ? 'חזרה לעריכה' : 'השוואה: לפני / אחרי';
-  }
   function draw() {
     if (!onMap()) scheduleSave();   // every change to a close-up simulation is remembered (see RESUME)
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       if (onMap()) { TatooaArt.drawMap(sg, S.gender || 'woman', S.view, S.hover); $('#sizeReadout').textContent = ''; }
-      else { compose(sg, W, H, { outline: !S.compare, watermark: false, years: S.years }); paintCompare(); updateReadout(); }
+      else { compose(sg, W, H, { outline: true, watermark: false, years: S.years }); updateReadout(); }
     });
   }
   function updateReadout() {
@@ -298,10 +287,11 @@
     $('#areaChips').innerHTML = areas.map(a => chip(TatooaArt.AREAS[a].label, !onMap() && S.bodySrc === 'builtin' && S.area === a, `data-area="${a}"`)).join('');
     renderShotGrid();
     $('#backToMap').hidden = onMap();
-    syncCompare();
+    flipBtn.setAttribute('aria-checked', String(S.flip));
+    $('#saveSimBtn').hidden = onMap();
     renderFading();
     $('.stage-hint').textContent = onMap() ? 'לחצו על אזור בגוף כדי להתקרב אליו'
-      : S.compare ? 'גררו את הקו כדי להשוות, וגררו כל מקום אחר כדי להזיז את הקעקוע.' : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
+      : 'גררו להזזה · צביטה בשתי אצבעות לגודל וסיבוב';
     stage.style.cursor = onMap() ? 'default' : 'grab';
     $('#coverUp').checked = S.coverUp;
     $('#coverHint').hidden = false;
@@ -363,7 +353,7 @@
       bdi.textContent = label; link.href = page; link.rel = 'noopener'; link.textContent = source;
       li.append(bdi, ', ', link); return li;
     };
-    $('#photoCredits').append(...(window.TatooaPhotos || []).map(([, who, page]) => item(who, page, 'Unsplash')));
+    $('#photoCredits').append(...(window.TatooaPhotos || []).map(([, who, page]) => item(who, page, page.includes('pexels.com') ? 'Pexels' : 'Unsplash')));
     // the count in the heading follows the list, so it cannot go stale when a photo is removed
     $('#photoCredits').parentElement.querySelector('summary').textContent = 'עוד ' + (window.TatooaPhotos || []).length + ' תמונות גוף';
     $('#artCredits').append(...(window.TatooaLibrary || []).map(([, , title, who, page]) => item(title + ' · ' + who, page, 'Cleveland Museum of Art')));
@@ -385,15 +375,6 @@
     $('#areaChips').addEventListener('click', e => { const b = e.target.closest('[data-area]'); if (b) openArea(b.dataset.area); });
     $('#backToMap').addEventListener('click', showMap);
     flipBtn.addEventListener('click', () => { S.flip = !S.flip; flipBtn.setAttribute('aria-checked', String(S.flip)); draw(); });
-    compareBtn.addEventListener('click', () => {
-      S.compare = !S.compare; renderStudioControls();
-      if (S.compare) {
-        stageSet((S.x + S.scale / 2) * 100 + 8);   // start just right of the tattoo, so all of it shows next to bare skin
-        paintCompare();                              // paint now so the overlay never shows a stale frame
-        stageBA.querySelector('.ba-range').focus({ preventScroll: true });
-      } else stage.focus({ preventScroll: true });
-      draw();
-    });
     $('#categoryChips').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; S.category = b.dataset.category;
       if (S.category === 'colorful' && S.style !== 'color') { S.style = 'color'; renderStudioControls(); draw(); toast('עברנו לסגנון צבעוני, כדי שהצבעים של העיצובים יופיעו.'); }   // the colours only show in the colour style
       else renderSketchGrid(); });
@@ -1084,7 +1065,7 @@
     picked = picked.filter(id => sims.some(s => s.id === id));
     for (const s of [...sims].reverse()) if (picked.length < 2 && !picked.includes(s.id)) picked.push(s.id);
     $('#simHint').textContent = sims.length > 1 ? 'לחצו על הדמיה ברשימה כדי להציג אותה. מוצגות שתיים בכל פעם.'
-      : 'שמרו לפחות שתי הדמיות בעזרת "שמירה להשוואה" כדי להשוות ביניהן.';
+      : 'שמרו לפחות שתי הדמיות בעזרת "שמירה" כדי להשוות ביניהן.';
     $('#simPair').innerHTML = picked.map(id => sims.find(s => s.id === id)).map(s => `
       <figure><img src="${esc(s.img)}" alt="הדמיה: ${esc(s.name)}, ${esc(s.info)}">
         <figcaption><b>${esc(s.name)}</b><span>${esc(s.info)}</span></figcaption></figure>`).join('');
@@ -1156,7 +1137,7 @@
     S.flip = !!S.flip;   // simulations saved before mirroring existed have no value
     if (needsPhoto) { S.bodySrc = 'builtin'; pendingCover = !!d.coverUp; S.coverUp = false; }
     else if (d.bodySrc !== 'upload') S.coverUp = false;
-    Object.assign(S, { mode: 'close', hover: null, spotFor: null, compare: false });
+    Object.assign(S, { mode: 'close', hover: null, spotFor: null });
     location.hash = '#/studio';
     renderStudioControls(); draw();
     if (needsPhoto) toast('העיצוב נשמר. כדי להמשיך על התמונה שלכם, העלו אותה שוב.');
