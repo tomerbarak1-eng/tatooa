@@ -43,7 +43,7 @@
     bodySrc: 'builtin', bodyKind: 'forearm', coverUp: false, userBody: null,
     gender: null, view: 'front', mode: 'map', area: null, hover: null, category: 'plants', // mode 'map' = whole body, 'close' = one area
     sketchId: 'plate-iris', userSketch: null, style: 'realism',
-    x: 0.5, y: 0.42, scale: 0.28, rot: 0, opacity: 0.92,
+    x: 0.5, y: 0.42, scale: 0.28, rot: 0, flip: false, opacity: 0.92,   // flip: the sketch is mirrored
     placement: 'forearm', areaCm: 18, compare: false, years: 0,   // years: fading preview (0 = today, 1, 5 or 10). compare: the before/after slider is open over the studio canvas
     price: null,           // price form values, filled on entering #/price
     estimate: null, artistId: null, quote: null, lastLeadId: null
@@ -181,6 +181,7 @@
       const ink = years ? agedSketch(sk, sw, f) : sk;
       g.save();
       g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
+      if (st.flip) g.scale(-1, 1);
       g.globalAlpha = st.opacity * .94 * f.ink; g.globalCompositeOperation = 'multiply';
       g.filter = 'blur(.55px)';               // ink bleeds a little into skin
       g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);
@@ -204,7 +205,9 @@
   function stencilDataURL() {
     const sk = currentSketch(); const s = Math.min(1, 500 / Math.max(sk.width, sk.height));
     const c = mkCanvas(Math.round(sk.width * s), Math.round(sk.height * s)); const g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(sk, 0, 0, c.width, c.height);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    if (S.flip) { g.translate(c.width, 0); g.scale(-1, 1); }   // the stencil must match the approved simulation
+    g.drawImage(sk, 0, 0, c.width, c.height);
     return c.toDataURL('image/png');
   }
   function sizeCm() {
@@ -256,7 +259,7 @@
 
   /* ================= STUDIO ================= */
   const stage = $('#stage'), sg = stage.getContext('2d');
-  const stageBA = $('#stageBA'), stageBefore = $('#stageBefore'), compareBtn = $('#compareBtn');
+  const stageBA = $('#stageBA'), stageBefore = $('#stageBefore'), compareBtn = $('#compareBtn'), flipBtn = $('#flipBtn');
   const stageSet = initCompare(stageBA);
   let raf = 0;
   const onMap = () => S.bodySrc === 'builtin' && S.mode === 'map';
@@ -266,6 +269,7 @@
     const on = S.compare;
     stageBA.hidden = !on; stage.tabIndex = on ? -1 : 0;
     compareBtn.hidden = onMap(); compareBtn.setAttribute('aria-pressed', String(on));
+    flipBtn.setAttribute('aria-checked', String(S.flip));
     compareBtn.textContent = on ? 'חזרה לעריכה' : 'השוואה: לפני / אחרי';
   }
   function draw() {
@@ -379,6 +383,7 @@
     $('#viewChips').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; S.view = b.dataset.view; renderStudioControls(); draw(); });
     $('#areaChips').addEventListener('click', e => { const b = e.target.closest('[data-area]'); if (b) openArea(b.dataset.area); });
     $('#backToMap').addEventListener('click', showMap);
+    flipBtn.addEventListener('click', () => { S.flip = !S.flip; flipBtn.setAttribute('aria-checked', String(S.flip)); draw(); });
     compareBtn.addEventListener('click', () => {
       S.compare = !S.compare; renderStudioControls();
       if (S.compare) {
@@ -411,7 +416,7 @@
     $('#scale').addEventListener('input', e => { S.scale = e.target.value / 100; syncSliders(); draw(); });
     $('#rot').addEventListener('input', e => { S.rot = +e.target.value; syncSliders(); draw(); });
     $('#opacity').addEventListener('input', e => { S.opacity = e.target.value / 100; syncSliders(); draw(); });
-    $('#resetPos').addEventListener('click', () => { placeAt(S.bodyKind); Object.assign(S, { rot: 0, opacity: .92 }); syncSliders(); draw(); });
+    $('#resetPos').addEventListener('click', () => { placeAt(S.bodyKind); Object.assign(S, { rot: 0, flip: false, opacity: .92 }); flipBtn.setAttribute('aria-checked', 'false'); syncSliders(); draw(); });
 
     $('#bodyFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
@@ -1048,7 +1053,7 @@
   // A body photo the user uploaded is NOT saved (body images are sensitive data): only the design and its
   // placement are, and the user is asked to upload the photo again.
   const LAST_KEY = 'tatooa.lastSim.v1';
-  const SAVED_FIELDS = ['gender', 'view', 'bodySrc', 'bodyKind', 'area', 'category', 'sketchId', 'style', 'x', 'y', 'scale', 'rot', 'opacity', 'placement', 'areaCm', 'coverUp'];
+  const SAVED_FIELDS = ['gender', 'view', 'bodySrc', 'bodyKind', 'area', 'category', 'sketchId', 'style', 'x', 'y', 'scale', 'rot', 'flip', 'opacity', 'placement', 'areaCm', 'coverUp'];
   const sketchURLs = new WeakMap();   // encoding an uploaded sketch is slow, so do it once per upload
   let saveTimer = 0;
   function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveLast, 400); }
@@ -1083,6 +1088,7 @@
     }
     const needsPhoto = d.bodySrc === 'upload' && !S.userBody;
     for (const k of SAVED_FIELDS) S[k] = d[k];
+    S.flip = !!S.flip;   // simulations saved before mirroring existed have no value
     if (needsPhoto) { S.bodySrc = 'builtin'; pendingCover = !!d.coverUp; S.coverUp = false; }
     else if (d.bodySrc !== 'upload') S.coverUp = false;
     Object.assign(S, { mode: 'close', hover: null, spotFor: null, compare: false });
