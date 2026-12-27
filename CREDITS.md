@@ -28,6 +28,7 @@ The body areas in the studio, the home page picture and the artists' example ima
 | `forearm-elbow.jpg` | אמה | 莎莉 彭 | [Unsplash](https://unsplash.com/photos/human-elbos-5W2WbZhc2oY) |
 | `legs.jpg` | קרסול | Kateryna Hliznitsova | [Unsplash](https://unsplash.com/photos/a-woman-sitting-on-a-chair-with-her-legs-crossed-oBLrDWAerKs) |
 | `feet.jpg` | שוק | Maria Luísa Queiroz | [Unsplash](https://unsplash.com/photos/persons-feet-on-white-sand-during-daytime-9DPBM3cxrUs) |
+| `cover-stencil.jpg` | כיסוי קעקוע | Pavel Danilyuk; cropped to 3:2 and turned black and white | [Pexels](https://www.pexels.com/photo/tattooer-and-woman-at-studio-6593391/), [Pexels License](https://www.pexels.com/license/) |
 | `process-1-inspo.jpg` | תהליך היצירה, שלב 1 | Thais Lima | [Unsplash](https://unsplash.com/photos/a-group-of-paper-cut-out-of-different-shapes-and-sizes-djUE3wrR4Kg) |
 | `process-2-simulation.jpg` | תהליך היצירה, שלב 2 | Kelly Sikkema; the screen shows our own simulation on `forearm-elbow.jpg` | [Unsplash](https://unsplash.com/photos/person-holding-white-iphone-5-c-roJv_dmHKVA) |
 | `process-3-order.jpg` | תהליך היצירה, שלב 3 | Our own order summary (`#/done`) with demo data | - |
