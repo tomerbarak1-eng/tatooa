@@ -7,6 +7,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const round50 = n => Math.round(n / 50) * 50;
   const depositOf = q => Math.round(q * PRICING.deposit); // PRICING is defined below; only called after init
+  const feeOf = q => Math.round(q * PRICING.fee);   // service fee, charged to the client and to the artist
   const fmt = n => '₪' + Math.round(n).toLocaleString('he-IL');
   const cm = n => (Math.round(n * 2) / 2).toLocaleString('he-IL');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,7 +27,7 @@
     perCm2: { fineline: 7, minimal: 6, blackwork: 10, realism: 20, color: 14 },
     placement: { forearm: 1, upperarm: 1, calf: 1, wrist: 1.1, shoulder: 1.05, thigh: 1.0, hand: 1.25, ankle: 1.15, back: 0.95, chest: 1.15, ribs: 1.3, neck: 1.35 },
     complexity: { 1: 0.85, 2: 1, 3: 1.35 },
-    color: 1.25, coverUp: 1.3, deposit: 0.15
+    color: 1.25, coverUp: 1.3, deposit: 0.15, fee: 0.02
   };
   // Demo artists – made-up.
   const ARTISTS = [
@@ -747,6 +748,7 @@
       <b>הצעה משוערת: ${fmt(S.quote)}</b>
       <div class="split" aria-hidden="true"><i></i><i></i></div>
       <div class="legend"><span>מקדמה 15% בעת קביעת התור: <b>${fmt(dep)}</b></span><span>יתרה 85% בסטודיו: <b>${fmt(S.quote - dep)}</b></span></div>
+      <p class="fine" style="margin:8px 0 0">עמלת שירות 2%, בנוסף למחיר: <b>${fmt(feeOf(S.quote))}</b></p>
       <p class="fine" style="margin:8px 0 0">כולל <b>ביטוח קעקוע</b>: תיקון בחינם כשהתור נקבע דרך TATOOA.</p>`;
     $('#requestError').hidden = true;
     mountCalendar($('#rCal'), $('#rDates'), a.id);
@@ -821,6 +823,7 @@
         ${row('תקציב', d.budget ? fmt(d.budget) : 'לא צוין')}
         ${row(`מקדמה 15%${booked ? ' (נסלקה בהדגמה)' : ', בעת קביעת התור'}`, fmt(dep))}
         ${row('יתרה 85%, בסטודיו', fmt(price - dep))}
+        ${row('עמלת שירות 2%, בנוסף למחיר', fmt(feeOf(price)))}
         <dt class="os-total">${l.counter ? 'מחיר שהציע/ה האמן/ית' : 'הצעה משוערת'}</dt><dd class="os-total">${fmt(price)}</dd></dl>
         <p class="os-note">המקדמה היא חלק מהמחיר ולא תוספת.</p></section>
       <footer class="os-foot">אב־טיפוס להדגמה אקדמית: האמנים, המחירים והתשלומים בדויים. המסמך אינו קבלה או חשבונית, ואינו מחליף ייעוץ רפואי.</footer>`;
