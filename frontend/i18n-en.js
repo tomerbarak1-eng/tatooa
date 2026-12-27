@@ -132,7 +132,6 @@ Cover-Up: => Cover-up:
 שמירה להשוואה => Save to compare
 השוואת קעקועים => Compare tattoos
 🎲 תפתיעו אותי => 🎲 Surprise me
-5. השוואה => 5. Compare
 בחרנו לכם: {0} => We picked for you: {0}
 השוואת קעקועים ({0}) => Compare tattoos ({0})
 מחשבון דהייה => Fading calculator
