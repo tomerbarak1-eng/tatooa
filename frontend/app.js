@@ -641,7 +641,7 @@
   }
   function enterArtists() {
     if (!S.price) enterPrice();
-    const p = S.price, list = rankedArtists();
+    const p = S.price, list = rankedArtists().slice(0, 5);   // PRD 5.2: show the 3-5 best matches, not the whole demo list
     $('#artistsIntro').textContent = `${STYLES[p.style]} · ${PLACEMENTS[p.placement].label} · ${cm(p.w)}×${cm(p.h)} ס״מ` + (p.budget ? ` · תקציב עד ${fmt(p.budget)}` : '') + '. ממוינים לפי התאמה.';
     const wrap = $('#artistList'); wrap.innerHTML = '';
     list.forEach((r, i) => {
