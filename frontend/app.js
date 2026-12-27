@@ -358,7 +358,7 @@
       bdi.textContent = label; link.href = page; link.rel = 'noopener'; link.textContent = source;
       li.append(bdi, ', ', link); return li;
     };
-    $('#photoCredits').append(...(window.TatooaPhotos || []).map(([, who, page]) => item(who, page, 'Unsplash')));
+    $('#photoCredits').append(...(window.TatooaPhotos || []).map(([, who, page]) => item(who, page, page.includes('pexels.com') ? 'Pexels' : 'Unsplash')));
     // the count in the heading follows the list, so it cannot go stale when a photo is removed
     $('#photoCredits').parentElement.querySelector('summary').textContent = 'עוד ' + (window.TatooaPhotos || []).length + ' תמונות גוף';
     $('#artCredits').append(...(window.TatooaLibrary || []).map(([, , title, who, page]) => item(title + ' · ' + who, page, 'Cleveland Museum of Art')));

@@ -1,6 +1,6 @@
 /* Generated lists; see CREDITS.md.
    TatooaLibrary: CC0 artworks from the Cleveland Museum of Art (assets/lib/art/): [file, category, title, maker, source page].
-   TatooaPhotos: Unsplash body photos (assets/lib/body/): [file, photographer, source page]. */
+   TatooaPhotos: Unsplash and Pexels body photos (assets/lib/body/): [file, photographer, source page]. */
 window.TatooaLibrary = [
   ["T1","animals","The Great Lion","Jacob de Gheyn II","https://clevelandart.org/art/2025.200"],
   ["T2","animals","Horse Devoured by a Lion","Théodore Géricault","https://clevelandart.org/art/1941.234"],
@@ -149,7 +149,7 @@ window.TatooaPhotos = [
   ["B75","engin akyurt","https://unsplash.com/photos/person-in-denim-shorts-and-sneakers-dmQuh6QZVHw"],
   ["B77","Apostolos Vamvouras","https://unsplash.com/photos/woman-in-black-boots-nk8nBcFZEeE"],
   ["B81","Anton K Wibowo","https://unsplash.com/photos/a-young-woman-in-an-oversized-t-shirt-and-sneakers-xsattfek-7A"],
-  ["B82","Renee Lim","https://unsplash.com/photos/a-woman-in-a-black-sweater-and-skirt-sitting-on-a-white-box-jg8YYtuFREQ"],
+  ["B82","Rickson Bejar","https://www.pexels.com/photo/casual-fashion-portrait-of-a-young-woman-indoors-32555845/"],
   ["B79","Praise Judah","https://unsplash.com/photos/man-in-black-t-shirt-and-shorts-with-sunglasses-13eaC9bFjGQ"],
   ["B80","Or Hakim","https://unsplash.com/photos/a-man-with-his-arms-crossed-gSugamZkz5g"]
 ];
