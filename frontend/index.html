@@ -163,7 +163,6 @@
         </div>
         <div class="actions center sim-actions">
           <button type="button" class="btn ghost small" id="saveSimBtn" hidden>שמירה</button>
-          <button type="button" class="btn ghost small" id="galleryBtn" aria-haspopup="dialog">השוואת קעקועים</button>
         </div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
         <div class="fade-calc" id="fadeCalc" hidden>
@@ -194,6 +193,7 @@
 
         <fieldset>
           <legend>2. סקיצה</legend>
+          <button type="button" class="btn ghost small" id="surpriseBtn">🎲 תפתיעו אותי</button>
           <div class="chips" id="categoryChips" role="group" aria-label="קטגוריית עיצובים"></div>
           <div class="sketch-grid" id="sketchGrid"></div>
           <label class="upload">
@@ -235,6 +235,11 @@
             <button type="button" class="switch" id="flipBtn" role="switch" aria-checked="false" aria-labelledby="flipLabel"></button>
           </div>
           <button type="button" class="btn text" id="resetPos">איפוס מיקום</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>5. השוואה</legend>
+          <button type="button" class="btn ghost small" id="galleryBtn" aria-haspopup="dialog">השוואת קעקועים</button>
         </fieldset>
 
         <div class="actions">
