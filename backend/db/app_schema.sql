@@ -36,11 +36,16 @@ create table if not exists public.leads (
 
 create index if not exists leads_user_created on public.leads (client_user_id, created_at desc);
 
--- The 5 demo artists from app.js (ARTISTS). Made-up demo data, not real artists.
+-- The 10 demo artists from app.js (ARTISTS). Made-up demo data, not real artists.
 insert into public.artists (id, name, studio, city) values
   ('a1', 'נועה ל.', 'סטודיו קו דק', 'תל אביב'),
   ('a2', 'עידו ב.', 'Black Ink', 'רמת גן'),
   ('a3', 'מאיה ש.', 'Realism Lab', 'חיפה'),
   ('a4', 'אורי כ.', 'Color Room', 'באר שבע'),
-  ('a5', 'דנה ר.', 'Geometry Studio', 'ירושלים')
+  ('a5', 'דנה ר.', 'Geometry Studio', 'ירושלים'),
+  ('a6', 'תמר ג.', 'סטודיו גבעול', 'הרצליה'),
+  ('a7', 'יואב מ.', 'Small Marks', 'נתניה'),
+  ('a8', 'ליאור א.', 'Dark Wings', 'אשדוד'),
+  ('a9', 'רוני ד.', 'Feather Realism', 'חולון'),
+  ('a10', 'שירה פ.', 'Deep Color', 'אילת')
 on conflict (id) do nothing;
