@@ -35,7 +35,12 @@
     { id: 'a2', name: 'עידו ב.', studio: 'Black Ink', city: 'רמת גן', styles: ['blackwork', 'minimal'], rating: 4.7, reviews: 86, factor: 1.0, min: 500, coverUp: true, portfolio: [['B6-shoulder', 'plate-wave-lines'], ['forearm', 'plate-wing'], ['B5-back', 'plate-bat-wings']] },
     { id: 'a3', name: 'מאיה ש.', studio: 'Realism Lab', city: 'חיפה', styles: ['realism', 'blackwork'], rating: 4.8, reviews: 64, factor: 1.25, min: 900, coverUp: true, portfolio: [['B15-shoulder', 'plate-skull'], ['B5-back', 'plate-wing'], ['B12-chest', 'plate-moth-big']] },
     { id: 'a4', name: 'אורי כ.', studio: 'Color Room', city: 'באר שבע', styles: ['color', 'fineline'], rating: 4.6, reviews: 41, factor: 0.9, min: 350, portfolio: [['forearm', 'plate-crane'], ['B46-back', 'plate-jelly-yellow'], ['calf', 'plate-pheasant']] },
-    { id: 'a5', name: 'דנה ר.', studio: 'Geometry Studio', city: 'ירושלים', styles: ['minimal', 'fineline', 'blackwork'], rating: 4.8, reviews: 97, factor: 0.95, min: 400, portfolio: [['B59-neck', 'plate-moth'], ['forearm', 'plate-lily'], ['B55-shoulder', 'plate-jelly-disk']] }
+    { id: 'a5', name: 'דנה ר.', studio: 'Geometry Studio', city: 'ירושלים', styles: ['minimal', 'fineline', 'blackwork'], rating: 4.8, reviews: 97, factor: 0.95, min: 400, portfolio: [['B59-neck', 'plate-moth'], ['forearm', 'plate-lily'], ['B55-shoulder', 'plate-jelly-disk']] },
+    { id: 'a6', name: 'תמר ג.', studio: 'סטודיו גבעול', city: 'הרצליה', styles: ['fineline'], rating: 4.9, reviews: 73, factor: 1.05, min: 400, portfolio: [['forearm', 'plate-rosebud'], ['ankle', 'plate-lily'], ['B55-shoulder', 'plate-iris']] },
+    { id: 'a7', name: 'יואב מ.', studio: 'Small Marks', city: 'נתניה', styles: ['minimal'], rating: 4.7, reviews: 112, factor: 0.85, min: 300, portfolio: [['B19-wrist', 'mini-moon'], ['ankle', 'mini-wave'], ['B59-neck', 'mini-star']] },
+    { id: 'a8', name: 'ליאור א.', studio: 'Dark Wings', city: 'אשדוד', styles: ['blackwork'], rating: 4.6, reviews: 52, factor: 1.0, min: 500, portfolio: [['forearm', 'plate-wing'], ['B6-shoulder', 'plate-skull'], ['B5-back', 'plate-bat-wings']] },
+    { id: 'a9', name: 'רוני ד.', studio: 'Feather Realism', city: 'חולון', styles: ['realism'], rating: 4.8, reviews: 58, factor: 1.2, min: 850, portfolio: [['B15-shoulder', 'plate-swallow'], ['forearm', 'plate-crane'], ['B12-chest', 'plate-pheasant']] },
+    { id: 'a10', name: 'שירה פ.', studio: 'Deep Color', city: 'אילת', styles: ['color'], rating: 4.7, reviews: 39, factor: 1.1, min: 600, portfolio: [['forearm', 'plate-jelly-blue'], ['calf', 'plate-jelly-disk'], ['B46-back', 'plate-jelly-yellow']] }
   ];
   const SKETCHES = TatooaArt.SKETCHES;
 
@@ -636,7 +641,7 @@
   }
   function enterArtists() {
     if (!S.price) enterPrice();
-    const p = S.price, list = rankedArtists();
+    const p = S.price, list = rankedArtists().slice(0, 5);   // PRD 5.2: show the 3-5 best matches, not the whole demo list
     $('#artistsIntro').textContent = `${STYLES[p.style]} · ${PLACEMENTS[p.placement].label} · ${cm(p.w)}×${cm(p.h)} ס״מ` + (p.budget ? ` · תקציב עד ${fmt(p.budget)}` : '') + '. ממוינים לפי התאמה.';
     const wrap = $('#artistList'); wrap.innerHTML = '';
     list.forEach((r, i) => {
