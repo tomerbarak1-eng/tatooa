@@ -57,7 +57,6 @@ h1[tabindex="-1"]:focus{outline:none}   /* the router focuses the heading on eve
 .topbar nav a{text-decoration:none;padding:8px 12px;font-size:.92rem;font-weight:500;color:var(--ink-2);border-bottom:2px solid transparent}
 .topbar nav a:hover{color:var(--accent)}
 .topbar nav a.active{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
-.top-cta{white-space:nowrap}
 .demo-banner{background:var(--paper-2);border-bottom:1px solid var(--line);color:var(--muted);text-align:center;
   font-size:.75rem;letter-spacing:.08em;padding:5px 16px}
 .demo-banner::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-inline-end:8px;vertical-align:middle}
@@ -434,7 +433,6 @@ main,.stepper{position:relative;z-index:1}   /* page content paints above the de
   .topbar{flex-wrap:wrap;gap:8px 12px;padding:10px 16px}
   .topbar nav{order:3;flex:1 0 100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px}
   .topbar nav a{white-space:nowrap}
-  .top-cta{margin-inline-start:auto;min-height:40px;padding:6px 16px}
   .stepper a{font-size:.75rem;gap:4px;padding:8px 2px}
   .inbox-bar select{min-width:0}
   .inkwell{top:118px;inset-inline-start:4px;width:96px;opacity:.9}
@@ -452,7 +450,7 @@ main,.stepper{position:relative;z-index:1}   /* page content paints above the de
 /* Sound on/off toggle in the top bar */
 .mute-btn{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);width:44px;height:44px;font-size:1rem;line-height:1;cursor:pointer;color:inherit;flex:none}
 .mute-btn:hover,.mute-btn:focus-visible{border-color:var(--accent)}
-@media (max-width:900px){.mute-btn{margin-inline-start:auto}.top-cta{margin-inline-start:0}}
+@media (max-width:900px){.mute-btn{margin-inline-start:auto}}
 
 /* ===== Accessibility (a11y.js, statement page) ===== */
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -595,7 +593,6 @@ p{text-wrap:pretty}
   .hero-visual{order:0;max-width:300px}
   .brand b{font-size:1.7rem}
   .brand small{display:none}
-  .top-cta{display:none}
   .account-link{margin-inline-start:0}
   .mute-btn{margin-inline-start:auto}
   .stage-frame{max-width:calc(66vh * .8)}
