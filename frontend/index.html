@@ -10,6 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="agegate.js"></script>
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -25,6 +27,7 @@
     <a href="#/artist" data-nav="artist">אזור אמנים</a>
   </nav>
   <a class="account-link" href="#/account" data-nav="account" id="navAccount">התחברות</a>
+  <button type="button" class="lang-btn" data-lang-toggle lang="en" aria-label="EN – Switch to English">EN</button>
   <button type="button" class="mute-btn" id="muteBtn" aria-pressed="false"></button>
 </header>
 <aside class="demo-banner" aria-label="הודעה על אב־טיפוס">אב־טיפוס להדגמה · האמנים, המחירים והתשלומים בדויים</aside>
@@ -73,12 +76,16 @@
     </div>
 
     <!-- Intro video slot (introvideo.js). Hidden until data-src is filled in with a YouTube/Vimeo link or a direct https .mp4/.webm link.
-         Optional: data-poster (image link), data-captions (.vtt file, direct video only), data-title. Preview the empty frame with ?introvideo in the address. -->
-    <section class="intro-video" id="introVideo" aria-labelledby="introVideoTitle" hidden data-src="assets/video/tatooa-noa-presenter.mp4" data-poster="assets/video/tatooa-noa-presenter-poster.jpg" data-ratio="4/5" data-captions="" data-title="סרטון היכרות עם TATOOA: נועה, המדריכה הווירטואלית">
+         Optional: data-poster (image link), data-captions and data-captions-en (.vtt files, direct video only), data-title. Preview the empty frame with ?introvideo in the address. -->
+    <section class="intro-video" id="introVideo" aria-labelledby="introVideoTitle" hidden data-src="assets/video/tatooa-noa-clean.mp4" data-poster="assets/video/tatooa-noa-clean-poster.jpg" data-ratio="4/5" data-captions="assets/video/tatooa-noa-he.vtt" data-captions-en="assets/video/tatooa-noa-en.vtt" data-title="סרטון היכרות עם TATOOA: נועה, המדריכה הווירטואלית">
       <div class="iv-copy">
         <p class="eyebrow" lang="en">Watch</p>
         <h2 id="introVideoTitle">הכירו את TATOOA בסרטון קצר</h2>
         <p>נועה, המדריכה הווירטואלית שלנו, מסבירה בחצי דקה איך מדמים קעקוע על הגוף, מקבלים הערכת מחיר ושולחים בקשה לאמנים.</p>
+        <div class="iv-cc" id="ivCc" role="group" aria-labelledby="ivCcLabel" hidden>
+          <span id="ivCcLabel">כתוביות</span>
+          <button type="button" data-cc="off" aria-pressed="false">ללא</button><button type="button" data-cc="he" aria-pressed="false">עברית</button><button type="button" data-cc="en" aria-pressed="false">אנגלית</button>
+        </div>
         <p class="iv-note" id="ivNote"></p>
       </div>
       <div class="iv-player" id="ivPlayer">
@@ -108,7 +115,7 @@
           <li><b>Cover-Up:</b> בודקים אם עיצוב חדש יכסה קעקוע ישן או צלקת.</li>
           <li><b>שיתוף לחברים:</b> שולחים את ההדמיה לוואטסאפ או לסטורי לפני שמחליטים.</li>
           <li><b>ביטוח קעקוע:</b> תיקונים בחינם כשקובעים תור דרך האפליקציה.</li>
-          <li>אין תוספת מחיר: המקדמה היא חלק מהמחיר הכולל.</li>
+          <li><b>אין תוספת מחיר:</b> המקדמה היא חלק מהמחיר הכולל.</li>
         </ul>
       </div>
       <div class="card dark">
@@ -156,7 +163,6 @@
         </div>
         <div class="actions center sim-actions">
           <button type="button" class="btn ghost small" id="saveSimBtn" hidden>שמירה</button>
-          <button type="button" class="btn ghost small" id="galleryBtn" aria-haspopup="dialog">השוואת קעקועים</button>
         </div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
         <div class="fade-calc" id="fadeCalc" hidden>
@@ -187,6 +193,7 @@
 
         <fieldset>
           <legend>2. סקיצה</legend>
+          <button type="button" class="btn ghost small" id="surpriseBtn">🎲 תפתיעו אותי</button>
           <div class="chips" id="categoryChips" role="group" aria-label="קטגוריית עיצובים"></div>
           <div class="sketch-grid" id="sketchGrid"></div>
           <label class="upload">
@@ -228,6 +235,11 @@
             <button type="button" class="switch" id="flipBtn" role="switch" aria-checked="false" aria-labelledby="flipLabel"></button>
           </div>
           <button type="button" class="btn text" id="resetPos">איפוס מיקום</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>5. השוואה</legend>
+          <button type="button" class="btn ghost small" id="galleryBtn" aria-haspopup="dialog">השוואת קעקועים</button>
         </fieldset>
 
         <div class="actions">
@@ -711,6 +723,7 @@
 <!-- Age gate (agegate.js): asks on every page load and reload; "under 18" blocks the site until the next reload. -->
 <div class="agegate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageText" hidden>
   <div class="age-card">
+    <button type="button" class="lang-btn" data-lang-toggle lang="en" aria-label="EN – Switch to English">EN</button>
     <div data-age="ask">
       <p class="eyebrow" lang="en">Age check</p>
       <h2 class="age-title" id="ageTitle">האתר מיועד לגיל 18 ומעלה</h2>

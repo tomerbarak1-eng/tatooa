@@ -10,6 +10,7 @@
   const fmt = n => '₪' + Math.round(n).toLocaleString('he-IL');
   const cm = n => (Math.round(n * 2) / 2).toLocaleString('he-IL');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const say = s => window.TatooaI18n ? TatooaI18n.t(s) : s; // for text that is not on the page itself (canvas, confirm, share): see i18n.js
   const W = 800, H = 1000; // stage canvas size (4:5)
 
   /* ================= DATA (demo placeholders) ================= */
@@ -143,8 +144,18 @@
     g.save();
     const pad = w * .025, bh = w * .055;
     g.fillStyle = 'rgba(20,18,16,.72)'; g.fillRect(pad, h - pad - bh, w * .5, bh);
-    g.fillStyle = '#fff'; g.font = `500 ${bh * .48}px Heebo, Arial, sans-serif`; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('TATOOA · הדמיה להשראה בלבד', pad + w * .25, h - pad - bh / 2);
+    g.fillStyle = '#fff'; g.font = `500 ${bh * .48}px Heebo, Arial, sans-serif`; g.direction = document.documentElement.dir || 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(say('TATOOA · הדמיה להשראה בלבד'), pad + w * .25, h - pad - bh / 2);
+    g.restore();
+  }
+  // One small label in the corner, for the comparison window, the quote request and the artist inbox, where the full watermark hides the tattoo.
+  function drawSmallMark(g, w, h) {
+    g.save();
+    const pad = w * .022, bh = w * .06, text = say('TATOOA · הדמיה להשראה בלבד');
+    g.font = `500 ${bh * .58}px Heebo, Arial, sans-serif`; g.direction = document.documentElement.dir || 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const bw = g.measureText(text).width + bh;
+    g.fillStyle = 'rgba(20,18,16,.55)'; g.fillRect(pad, h - pad - bh, bw, bh);
+    g.fillStyle = '#fff'; g.fillText(text, pad + bw / 2, h - pad - bh / 2);
     g.restore();
   }
   /* ================= FADING PREVIEW ================= */
@@ -196,11 +207,11 @@
         g.strokeRect(-sw / 2 - 6, -shh / 2 - 6, sw + 12, shh + 12); g.restore();
       }
     }
-    if (watermark) drawWatermark(g, w, h);
+    if (watermark === 'small') drawSmallMark(g, w, h); else if (watermark) drawWatermark(g, w, h);
     g.restore();
   }
-  function snapshot(w, h, type = 'image/jpeg', q = .82) {
-    const c = mkCanvas(w, h); compose(c.getContext('2d'), w, h); return c.toDataURL(type, q);
+  function snapshot(w, h, type = 'image/jpeg', q = .82, watermark = true) {
+    const c = mkCanvas(w, h); compose(c.getContext('2d'), w, h, { watermark }); return c.toDataURL(type, q);
   }
   function stencilDataURL() {
     const sk = currentSketch(); const s = Math.min(1, 500 / Math.max(sk.width, sk.height));
@@ -379,6 +390,13 @@
       if (S.category === 'colorful' && S.style !== 'color') { S.style = 'color'; renderStudioControls(); draw(); toast('עברנו לסגנון צבעוני, כדי שהצבעים של העיצובים יופיעו.'); }   // the colours only show in the colour style
       else renderSketchGrid(); });
     $('#styleChips').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; S.style = b.dataset.style; renderStudioControls(); draw(); });
+    $('#surpriseBtn').addEventListener('click', () => {
+      const others = SKETCHES.filter(s => s.id !== S.sketchId), pick = others[Math.floor(Math.random() * others.length)];
+      S.sketchId = pick.id; S.category = pick.cat; renderStudioControls(); draw();
+      const grid = $('#sketchGrid'), on = grid.querySelector('[aria-pressed="true"]');   // bring the chosen design into view
+      if (on) grid.scrollTop += on.getBoundingClientRect().top - grid.getBoundingClientRect().top;
+      toast('בחרנו לכם: ' + pick.name);
+    });
     $('#sketchGrid').addEventListener('click', e => { const b = e.target.closest('[data-sketch]'); if (!b) return; S.sketchId = b.dataset.sketch; renderStudioControls(); draw(); });
     $('#coverUp').addEventListener('change', e => {
       // A cover-up only means something on the real photo of the old tattoo, so ask for the upload first.
@@ -502,7 +520,7 @@
       if (!blob) return;
       const file = new File([blob], 'tatooa-preview.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'TATOOA', text: 'מה דעתכם על הקעקוע הזה?' }); } catch (e) { /* cancelled */ }
+        try { await navigator.share({ files: [file], title: 'TATOOA', text: say('מה דעתכם על הקעקוע הזה?') }); } catch (e) { /* cancelled */ }
       } else {
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tatooa-preview.png';
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -714,7 +732,7 @@
     const a = ARTISTS.find(x => x.id === S.artistId);
     S.quote = quoteFor(a);
     const p = S.price, dep = depositOf(S.quote);
-    simPreview = snapshot(480, 600);
+    simPreview = snapshot(480, 600, 'image/jpeg', .82, 'small');
     $('#requestSummary').innerHTML = `
       <img src="${simPreview}" alt="ההדמיה שתישלח לאמן/ית">
       <dl>
@@ -792,10 +810,10 @@
             ${row('מיקום', PLACEMENTS[d.placement].label)}
             ${row('גודל', `${cm(d.w)} × ${cm(d.h)} ס״מ`)}</dl></section>
           <section><h3>פרטי הלקוח/ה</h3><dl>
-            ${row('שם', esc(c.name))}
+            ${row('שם', c.name ? `<span translate="no">${esc(c.name)}</span>` : '')}
             ${row('טלפון', `<bdi dir="ltr">${esc(c.phone)}</bdi>`)}
             ${row('עיר', esc(c.city))}
-            ${row('הערות', esc(c.notes))}</dl></section>
+            ${row('הערות', c.notes ? `<span translate="no">${esc(c.notes)}</span>` : '')}</dl></section>
         </div>
       </div>
       <section class="os-cost"><h3>עלויות</h3><dl>
@@ -816,7 +834,7 @@
     let title = null;
     window.addEventListener('beforeprint', () => {
       if (currentScreen !== 'done' || title !== null) return;
-      title = document.title; document.title = 'TATOOA-סיכום-הזמנה-' + S.lastLeadId;
+      title = document.title; document.title = say('TATOOA-סיכום-הזמנה-' + S.lastLeadId);
     });
     window.addEventListener('afterprint', () => { if (title !== null) { document.title = title; title = null; } });
   }
@@ -866,7 +884,7 @@
     const e = estimate(d), a = ARTISTS[2];
     const c = mkCanvas(400, 500);
     compose(c.getContext('2d'), 400, 500, {
-      body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 600),
+      watermark: 'small', body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 600),
       state: { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 }
     });
     const lead = {
@@ -923,7 +941,7 @@
     return `<article class="card lead">
       <div class="sim"><img src="${l.sim}" alt="הדמיית הלקוח/ה עם סימן מים"></div>
       <div>
-        <h2>${esc(l.client.name)} <span class="status ${l.status}">${STATUS[l.status]}</span></h2>
+        <h2><bdi translate="no">${esc(l.client.name)}</bdi> <span class="status ${l.status}">${STATUS[l.status]}</span></h2>
         <p class="fine">${date}${$('#artistSelect').value === 'all' ? ' · אל ' + esc(a.name) : ''}</p>
         <dl>
           <dt>סגנון</dt><dd>${STYLES[d.style]}${d.color === 'color' ? ' · צבעוני' : ''}${d.coverUp ? ' · <b>Cover-Up</b>' : ''}</dd>
@@ -935,7 +953,7 @@
           ${l.client.city ? `<dt>עיר</dt><dd>${esc(l.client.city)}</dd>` : ''}
           ${l.client.dates ? `<dt>מועדים</dt><dd>${esc(l.client.dates)}</dd>` : ''}
         </dl>
-        ${l.client.notes ? `<p class="notes">${esc(l.client.notes)}</p>` : ''}
+        ${l.client.notes ? `<p class="notes" translate="no">${esc(l.client.notes)}</p>` : ''}
       </div>
       <div class="lead-actions">${actions}${stencil}</div>
     </article>`;
@@ -969,7 +987,7 @@
       renderInbox();
     });
     $('#clearDemo').addEventListener('click', () => {
-      if (!confirm('למחוק את כל פניות ההדגמה מהדפדפן הזה?')) return;
+      if (!confirm(say('למחוק את כל פניות ההדגמה מהדפדפן הזה?'))) return;
       Store.clear(); S.lastLeadId = null; renderInbox(); toast('נתוני ההדגמה נמחקו.');
     });
     window.addEventListener('storage', e => { if (e.key === Store.key && currentScreen === 'artist') renderInbox(); });
@@ -1049,7 +1067,7 @@
   function labelGalleryBtn() { $('#galleryBtn').textContent = 'השוואת קעקועים' + (sims.length ? ` (${sims.length})` : ''); }
   function saveSim() {
     if (onMap()) return;
-    const img = snapshot(400, 500);
+    const img = snapshot(400, 500, 'image/jpeg', .82, 'small');
     if (sims.some(s => s.img === img)) { toast('ההדמיה הזו כבר שמורה.'); return; }
     if (sims.length >= SIMS_MAX) { toast(`אפשר לשמור עד ${SIMS_MAX} הדמיות. מחקו אחת בחלון ההשוואה.`); return; }
     const sketch = SKETCHES.find(s => s.id === S.sketchId), size = sizeCm();
@@ -1175,11 +1193,15 @@
     $('#stepper').hidden = idx < 0;
     $$('#stepper li').forEach((li, i) => { li.classList.toggle('current', i === idx); li.classList.toggle('done', idx > -1 && i < idx); });
     if (currentScreen !== null) { window.scrollTo(0, 0); $(`[data-screen="${name}"] h1`)?.focus({ preventScroll: true }); }
-    // Each screen gets its own page title (WCAG 2.4.2), since this is a single page.
-    const heading = $(`[data-screen="${name}"] h1`);
-    document.title = name === 'home' || !heading ? BASE_TITLE : heading.textContent.trim() + ' – TATOOA';
+    setTitle(name);
     currentScreen = name;
   }
+  // Each screen gets its own page title (WCAG 2.4.2), since this is a single page.
+  function setTitle(name) {
+    const heading = $(`[data-screen="${name}"] h1`);
+    document.title = name === 'home' || !heading ? say(BASE_TITLE) : say(heading.textContent.trim()) + ' – TATOOA';
+  }
+  document.addEventListener('tatooa:lang', () => { setTitle(currentScreen || 'home'); draw(); });
 
   /* ================= INIT ================= */
   function drawHero() {
