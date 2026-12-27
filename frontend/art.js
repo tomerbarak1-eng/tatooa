@@ -40,21 +40,21 @@
 
   // Library shots: "photo area x y h" = a window of height h centred on the skin point (x, y), all as fractions of the photo.
   const SHOTS = {
-    man: `B79 forearm .65 .47 .17|B1 upperarm .635 .375 .2|B1 ankle .45 .82 .2|B3 back .49 .42 .24
+    man: `B90 back .52 .45 .75|B93 thigh .5 .31 .5|B79 forearm .65 .47 .17|B1 upperarm .635 .375 .2|B1 ankle .45 .82 .2|B3 back .49 .42 .24
       |B5 back .5 .55 .55|B5 shoulder .7 .38 .35|B6 back .5 .75 .5|B6 neck .5 .66 .35|B6 shoulder .68 .75 .45
       |B11 shoulder .78 .33 .32|B12 chest .5 .65 .9|B12 neck .5 .19 .5|B12 shoulder .82 .45 .75
       |B14 forearm .345 .77 .22|B15 shoulder .5 .6 .38
-      |B18 hand .52 .57 .4|B19 hand .52 .43 .55|B19 wrist .25 .8 .4|B20 hand .46 .42 .45|B21 forearm .36 .8 .3|B21 hand .52 .49 .5|B21 wrist .42 .63 .35|B22 hand .55 .5 .9
-      |B25 calf .47 .42 .3|B26 calf .45 .66 .25|B26 ankle .45 .78 .2|B29 thigh .435 .68 .3|B29 calf .55 .62 .6|B30 calf .55 .45 .7
+      |B18 hand .52 .57 .4|B19 hand .52 .43 .55|B19 wrist .25 .8 .4|B21 forearm .36 .8 .3|B21 hand .52 .49 .5|B21 wrist .42 .63 .35|B22 hand .55 .5 .9
+      |B25 calf .47 .42 .3|B26 calf .45 .66 .25|B26 ankle .45 .78 .2|B29 thigh .435 .68 .3|B94 thigh .67 .58 .6|B29 calf .55 .62 .6|B30 calf .55 .45 .7
       |B34 ankle .55 .6 .35`,
-    woman: `B81 forearm .588 .505 .12|B81 thigh .41 .64 .15|B81 calf .395 .75 .17|B81 ankle .615 .80 .12|B37 upperarm .28 .35 .24|B38 upperarm .29 .48 .24|B40 calf .56 .745 .2
+    woman: `B84 back .5 .5 .6|B91 thigh .66 .42 .7|B81 forearm .588 .505 .12|B81 thigh .41 .64 .15|B81 calf .395 .75 .17|B89 ankle .42 .5 .7|B37 upperarm .28 .35 .24|B85 upperarm .66 .6 .75|B40 calf .56 .745 .2
       |B41 calf .42 .82 .24|B41 thigh .42 .7 .22|B46 back .5 .68 .4|B46 shoulder .68 .62 .3|B46 neck .5 .45 .28
       |B49 back .55 .68 .34
       |B53 back .48 .78 .4|B53 shoulder .25 .72 .3|B54 neck .47 .45 .4|B55 shoulder .3 .42 .34|B55 back .36 .58 .4
-      |B57 shoulder .3 .65 .7|B57 chest .55 .65 .6|B58 neck .55 .65 .35|B59 neck .45 .38 .3|B59 chest .45 .62 .4|B60 chest .52 .62 .36|B60 neck .45 .4 .26|B61 chest .52 .58 .4
-      |B63 upperarm .78 .3 .3|B65 hand .5 .52 .5|B65 wrist .42 .82 .35|B66 wrist .55 .78 .6|B66 hand .5 .38 .7|B67 hand .47 .5 .36|B67 forearm .8 .66 .3
-      |B68 forearm .82 .38 .7|B68 hand .45 .48 .7|B69 calf .55 .6 .3|B69 ankle .62 .33 .28|B71 calf .5 .62 .7|B71 thigh .2 .65 .7|B73 thigh .36 .62 .28|B74 thigh .38 .48 .26
-      |B75 thigh .38 .48 .26|B75 calf .4 .7 .24|B77 thigh .48 .36 .26`
+      |B57 chest .3 .65 .7|B57 shoulder .55 .65 .6|B58 neck .55 .65 .35|B59 neck .45 .38 .3|B59 chest .45 .62 .4|B60 chest .52 .62 .36|B60 neck .45 .4 .26|B83 chest .77 .6 .62
+      |B63 upperarm .78 .3 .3|B86 hand .49 .545 .5|B65 wrist .42 .82 .35|B66 wrist .55 .78 .6|B66 hand .5 .38 .7|B87 hand .77 .6 .6|B67 forearm .8 .66 .3
+      |B68 forearm .82 .38 .7|B88 hand .22 .535 .5|B69 calf .55 .6 .3|B69 ankle .62 .33 .28|B71 calf .5 .62 .7|B71 thigh .2 .65 .7|B73 thigh .36 .62 .28|B74 thigh .38 .48 .26
+      |B75 thigh .38 .48 .26|B75 calf .4 .7 .24|B92 thigh .31 .42 .3`
   };
   for (const [g, list] of Object.entries(SHOTS)) for (const item of list.split('|')) {
     const [photo, area, x, y, h] = item.trim().split(/\s+/);
