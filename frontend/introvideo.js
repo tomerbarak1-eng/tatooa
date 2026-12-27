@@ -2,7 +2,8 @@
    The section stays hidden until index.html gives it a video: set data-src on #introVideo to
      - a YouTube or Vimeo link (opens in a privacy-friendly embed), or
      - a direct https link to an .mp4 / .webm file.
-   Optional: data-poster (image link), data-captions (a .vtt file, only for direct video files), data-title,
+   Optional: data-poster (image link), data-captions and data-captions-en (Hebrew and English
+   subtitles, .vtt, only for direct video files: they add a none / Hebrew / English choice), data-title,
    data-ratio (width/height of the video, e.g. "4/5"; a portrait ratio gives a narrow player, default 16/9).
    Nothing is loaded from the video host until the visitor presses play, and nothing autoplays on its own.
    Add ?introvideo to the address to preview the empty frame before the video exists. */
@@ -40,7 +41,8 @@
     box.style.setProperty('--iv-ratio', ratio[1] + ' / ' + ratio[2]);
     if (+ratio[2] > +ratio[1]) box.classList.add('iv-portrait');
   }
-  var poster = web(box.dataset.poster), captions = web(box.dataset.captions);
+  var poster = web(box.dataset.poster), isFile = src && src.kind === 'file';
+  var captions = isFile ? { he: web(box.dataset.captions), en: web(box.dataset.captionsEn) } : {};
   if (poster) { var img = document.createElement('img'); img.className = 'iv-poster'; img.alt = ''; img.loading = 'lazy'; img.src = poster.href; button.prepend(img); }
   button.setAttribute('aria-label', src ? 'הפעלת הסרטון: ' + title : 'כאן יופיע הסרטון');
   if (src) {
@@ -62,6 +64,22 @@
     });
   }
 
+  // Subtitles: 'off', 'he' or 'en'. They follow the site's language until the visitor chooses.
+  var cc = document.getElementById('ivCc'), tracks = {}, ccNow = 'off', ccChosen = false;
+  function setCc(value) {
+    ccNow = captions[value] ? value : 'off';
+    if (cc) cc.querySelectorAll('[data-cc]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cc === ccNow)); });
+    Object.keys(tracks).forEach(function (k) { tracks[k].mode = k === ccNow ? 'showing' : 'disabled'; });
+  }
+  function followLang() { if (!ccChosen) setCc(document.documentElement.lang === 'en' ? 'en' : 'he'); }
+  followLang();
+  document.addEventListener('tatooa:lang', followLang);
+  if (cc && (captions.he || captions.en)) {
+    cc.hidden = false;
+    cc.querySelectorAll('[data-cc]').forEach(function (b) { b.hidden = b.dataset.cc !== 'off' && !captions[b.dataset.cc]; });
+    cc.addEventListener('click', function (e) { var b = e.target.closest('[data-cc]'); if (b) { ccChosen = true; setCc(b.dataset.cc); } });
+  }
+
   function failed(el) {
     var p = document.createElement('p'); p.className = 'iv-error'; p.setAttribute('role', 'alert');
     p.textContent = 'לא הצלחנו לטעון את הסרטון. אפשר ';
@@ -77,7 +95,21 @@
       if (poster) el.poster = poster.href;
       el.setAttribute('aria-label', title);
       var s = document.createElement('source'); s.src = src.url; el.appendChild(s);
-      if (captions) { var t = document.createElement('track'); t.kind = 'captions'; t.srclang = 'he'; t.label = 'עברית'; t.src = captions.href; t.default = true; el.appendChild(t); }
+      tracks = {};
+      [['he', 'עברית'], ['en', 'English']].forEach(function (l) {
+        if (!captions[l[0]]) return;
+        var t = document.createElement('track'); t.kind = 'subtitles'; t.srclang = l[0]; t.label = l[1]; t.src = captions[l[0]].href;
+        el.appendChild(t); tracks[l[0]] = t.track;
+      });
+      setCc(ccNow);
+      var mine = tracks, settled = false; // browsers may switch a subtitle track on by themselves while the video loads
+      el.addEventListener('playing', function () { if (!settled) { setCc(ccNow); setTimeout(function () { settled = true; }, 300); } });
+      el.textTracks.addEventListener('change', function () { // the player's own subtitles menu
+        if (mine !== tracks) return;
+        var on = Object.keys(mine).filter(function (k) { return mine[k].mode === 'showing'; });
+        if (!settled || on.length > 1) { if (on.join() !== (ccNow === 'off' ? '' : ccNow)) setCc(ccNow); return; }
+        if ((on[0] || 'off') !== ccNow) { ccChosen = true; setCc(on[0] || 'off'); }
+      });
       s.addEventListener('error', function () { failed(el); });
     } else {
       el = document.createElement('iframe');

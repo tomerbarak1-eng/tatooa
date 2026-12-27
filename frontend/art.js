@@ -103,9 +103,9 @@
     if (!m) return;
     g.drawImage(m.img, ...m.box, 0, 0, W, H);
     if (!labels) return;
-    g.save(); g.font = '600 24px Heebo, Arial, sans-serif'; g.direction = 'rtl'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.save(); g.font = '600 24px Heebo, Arial, sans-serif'; g.direction = document.documentElement.dir || 'rtl'; g.textBaseline = 'middle'; g.textAlign = 'center';
     for (const p of m.points) {
-      const on = p.area === hover, text = AREAS[p.area].label, tw = g.measureText(text).width + 26, left = p.x < W * .49 || p.area === 'neck';
+      const on = p.area === hover, text = window.TatooaI18n ? TatooaI18n.t(AREAS[p.area].label) : AREAS[p.area].label, tw = g.measureText(text).width + 26, left = p.x < W * .49 || p.area === 'neck';
       const bx = clamp(left ? p.x - 90 - tw : p.x + 90, 8, W - tw - 8);
       g.strokeStyle = on ? '#9b1c24' : 'rgba(29,26,24,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(left ? bx + tw : bx, p.y); g.stroke();
       g.fillStyle = on ? '#9b1c24' : '#fff'; g.strokeStyle = '#9b1c24'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, on ? 14 : 10, 0, Math.PI * 2); g.fill(); g.stroke();
