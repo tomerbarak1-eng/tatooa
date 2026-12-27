@@ -52,7 +52,6 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B12.jpg` | David Underland | [Unsplash](https://unsplash.com/photos/a-close-up-of-a-mans-chest-FbAZ5gNTjI4) |
 | `B14.jpg` | Christian Buehner | [Unsplash](https://unsplash.com/photos/topless-man-wearing-blue-jeans-vbdil5l6AZE) |
 | `B15.jpg` | Olumide Adekunle | [Unsplash](https://unsplash.com/photos/a-man-wearing-a-thick-chain-around-his-neck-bO9NamxqHLI) |
-| `B18.jpg` | Kira auf der Heide | [Unsplash](https://unsplash.com/photos/persons-left-palm-QyCH5jwrD_A) |
 | `B19.jpg` | MR O.K | [Unsplash](https://unsplash.com/photos/person-showing-gold-colored-ring--ePHy6jg_7c) |
 | `B21.jpg` | Julen Nielfa Gracia | [Unsplash](https://unsplash.com/photos/persons-left-hand-on-white-surface-2ndRfT73ClE) |
 | `B22.jpg` | Charles Postiaux | [Unsplash](https://unsplash.com/photos/persons-left-hand-FGVDL-ySex4) |
@@ -100,6 +99,11 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `B92.jpg` | engin akyurt | [Unsplash](https://unsplash.com/photos/woman-in-blue-denim-shorts-Veu_YLo3_qc) |
 | `B93.jpg` | MART PRODUCTION | [Pexels](https://www.pexels.com/photo/close-up-photo-of-a-person-s-leg-8462937/), [Pexels License](https://www.pexels.com/license/) |
 | `B94.jpg` | MART PRODUCTION | [Pexels](https://www.pexels.com/photo/close-up-of-man-doing-a-squat-8033009/), [Pexels License](https://www.pexels.com/license/) |
+| `B95.jpg` | Daniel Adebayo | [Pexels](https://www.pexels.com/photo/triceps-27939436/), [Pexels License](https://www.pexels.com/license/) |
+| `B96.jpg` | Mike Jones | [Pexels](https://www.pexels.com/photo/a-topless-man-flexing-his-muscle-8874711/), [Pexels License](https://www.pexels.com/license/) |
+| `B97.jpg` | furkanfdemir | [Pexels](https://www.pexels.com/photo/handsome-shirtless-man-posing-9876433/), [Pexels License](https://www.pexels.com/license/) |
+| `B98.jpg` | PNW Production | [Pexels](https://www.pexels.com/photo/a-clenched-fist-8377227/), [Pexels License](https://www.pexels.com/license/) |
+| `B99.jpg` | Darius Bashar | [Unsplash](https://unsplash.com/photos/woman-top-less-near-plants-during-daytime-8v7RvsF-j2U) |
 
 ## Design library (`assets/lib/art/`)
 

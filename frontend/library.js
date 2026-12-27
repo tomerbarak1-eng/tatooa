@@ -112,7 +112,6 @@ window.TatooaPhotos = [
   ["B12","David Underland","https://unsplash.com/photos/a-close-up-of-a-mans-chest-FbAZ5gNTjI4"],
   ["B14","Christian Buehner","https://unsplash.com/photos/topless-man-wearing-blue-jeans-vbdil5l6AZE"],
   ["B15","Olumide Adekunle","https://unsplash.com/photos/a-man-wearing-a-thick-chain-around-his-neck-bO9NamxqHLI"],
-  ["B18","Kira auf der Heide","https://unsplash.com/photos/persons-left-palm-QyCH5jwrD_A"],
   ["B19","MR O.K","https://unsplash.com/photos/person-showing-gold-colored-ring--ePHy6jg_7c"],
   ["B21","Julen Nielfa Gracia","https://unsplash.com/photos/persons-left-hand-on-white-surface-2ndRfT73ClE"],
   ["B22","Charles Postiaux","https://unsplash.com/photos/persons-left-hand-FGVDL-ySex4"],
@@ -159,5 +158,10 @@ window.TatooaPhotos = [
   ["B91","Aibek Skakov","https://www.pexels.com/photo/woman-legs-in-close-up-view-17234492/"],
   ["B92","engin akyurt","https://unsplash.com/photos/woman-in-blue-denim-shorts-Veu_YLo3_qc"],
   ["B93","MART PRODUCTION","https://www.pexels.com/photo/close-up-photo-of-a-person-s-leg-8462937/"],
-  ["B94","MART PRODUCTION","https://www.pexels.com/photo/close-up-of-man-doing-a-squat-8033009/"]
+  ["B94","MART PRODUCTION","https://www.pexels.com/photo/close-up-of-man-doing-a-squat-8033009/"],
+  ["B95","Daniel Adebayo","https://www.pexels.com/photo/triceps-27939436/"],
+  ["B96","Mike Jones","https://www.pexels.com/photo/a-topless-man-flexing-his-muscle-8874711/"],
+  ["B97","furkanfdemir","https://www.pexels.com/photo/handsome-shirtless-man-posing-9876433/"],
+  ["B98","PNW Production","https://www.pexels.com/photo/a-clenched-fist-8377227/"],
+  ["B99","Darius Bashar","https://unsplash.com/photos/woman-top-less-near-plants-during-daytime-8v7RvsF-j2U"]
 ];
