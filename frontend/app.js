@@ -151,8 +151,8 @@
   // One small label in the corner, for the comparison window, the quote request and the artist inbox, where the full watermark hides the tattoo.
   function drawSmallMark(g, w, h) {
     g.save();
-    const pad = w * .022, bh = w * .06, text = 'TATOOA · הדמיה להשראה בלבד';
-    g.font = `500 ${bh * .58}px Heebo, Arial, sans-serif`; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const pad = w * .022, bh = w * .06, text = say('TATOOA · הדמיה להשראה בלבד');
+    g.font = `500 ${bh * .58}px Heebo, Arial, sans-serif`; g.direction = document.documentElement.dir || 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const bw = g.measureText(text).width + bh;
     g.fillStyle = 'rgba(20,18,16,.55)'; g.fillRect(pad, h - pad - bh, bw, bh);
     g.fillStyle = '#fff'; g.fillText(text, pad + bw / 2, h - pad - bh / 2);
