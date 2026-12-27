@@ -155,6 +155,10 @@
         <div class="actions center">
           <button type="button" class="btn ghost small" id="backToMap" hidden>← חזרה לגוף מלא</button>
         </div>
+        <div class="actions center sim-actions">
+          <button type="button" class="btn ghost small" id="saveSimBtn" hidden>שמירה להשוואה</button>
+          <button type="button" class="btn ghost small" id="galleryBtn" aria-haspopup="dialog">השוואת קעקועים</button>
+        </div>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
         <div class="fade-calc" id="fadeCalc" hidden>
           <h2>מחשבון דהייה</h2>
@@ -634,6 +638,17 @@
   </section>
 
 </main>
+
+  <dialog class="sim-dialog" id="simDialog" aria-labelledby="simTitle">
+    <div class="sim-head">
+      <h2 id="simTitle">השוואת קעקועים</h2>
+      <button type="button" class="btn ghost small" id="simClose">סגירה</button>
+    </div>
+    <p class="fine" id="simHint" aria-live="polite"></p>
+    <div class="sim-pair" id="simPair"></div>
+    <ul class="sim-list" id="simList" aria-label="ההדמיות השמורות"></ul>
+    <p class="fine">ההדמיות נשמרות בדפדפן הזה בלבד. הדמיה על תמונה שהעליתם לא נשמרת אחרי סגירת הדף.</p>
+  </dialog>
 
 <div class="inkwell" aria-hidden="true">
   <svg viewBox="0 0 240 190" focusable="false">

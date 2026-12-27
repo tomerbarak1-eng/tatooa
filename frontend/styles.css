@@ -779,3 +779,21 @@ html.a11y-hc .care-note{border:2px solid #fff;border-top-color:#ffd60a}
 html.a11y-hc .care-urgent{background:#000;color:#fff;border:2px solid #fff;border-top-color:#ffd60a}
 html.a11y-hc .care-ref a{color:#ffd60a}
 html.a11y-hc .care-urgent li::marker{color:#ffd60a}
+
+/* Saved simulations: side-by-side comparison */
+.sim-actions{gap:8px;margin-top:8px}
+.sim-dialog{width:min(760px,94vw);max-height:90vh;padding:20px;border:1px solid var(--line);border-top:4px solid var(--accent);background:var(--card);color:var(--ink)}
+.sim-dialog::backdrop{background:rgba(20,18,16,.65)}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sim-head h2{margin:0;font-size:1.3rem}
+.sim-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sim-pair figure{margin:0;text-align:center}
+.sim-pair img{width:100%;height:auto;display:block}
+.sim-pair figcaption span{display:block}
+.sim-list{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:16px 0}
+.sim-list li{width:76px;text-align:center}
+.sim-thumb{display:block;width:100%;padding:0;border:2px solid var(--line);background:none;cursor:pointer}
+.sim-thumb[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.sim-thumb img{width:100%;height:auto;display:block}
+html.a11y-hc .sim-dialog{background:#000;color:#fff;border:2px solid #fff;border-top-color:#ffd60a}
+html.a11y-hc .sim-thumb[aria-pressed="true"]{border-color:#ffd60a;box-shadow:0 0 0 2px #ffd60a}
