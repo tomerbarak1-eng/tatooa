@@ -78,16 +78,17 @@
 
   /* ---------- whole-body map: click an area to zoom in ---------- */
   const lib = n => 'assets/lib/body/' + n + '.jpg';
+  // Both front windows start at the nose line and are centred on the body, so the man and the woman match and no eyes show.
   const MAPS = {
     man: {
       // Everyday clothes (B79), so the first screen is not revealing; the close-ups behind the spots still show bare skin only.
-      front: { src: lib('B79'), at: [.5, .52, .72], spots: { neck: [.53, .275], shoulder: [.63, .315], chest: [.53, .37], ribs: [.46, .455], upperarm: [.655, .43], forearm: [.655, .5], wrist: [.4, .51], hand: [.43, .57], thigh: [.6, .655], calf: [.46, .72], ankle: [.63, .765] } },
+      front: { src: lib('B79'), at: [.535, .5605, .669], spots: { neck: [.53, .275], shoulder: [.63, .315], chest: [.53, .37], ribs: [.46, .455], upperarm: [.655, .43], forearm: [.655, .5], wrist: [.42, .518], hand: [.43, .57], thigh: [.6, .655], calf: [.46, .72], ankle: [.63, .765] } },
       // B80 is clothed too and cut off at the thigh, so this view has no calf or ankle spot; the back close-ups still show bare skin only.
       back: { src: lib('B80'), at: [.5, .52, .78], spots: { neck: [.49, .278], shoulder: [.37, .33], back: [.5, .43], upperarm: [.3, .47], forearm: [.692, .489], hand: [.628, .52], thigh: [.44, .8] } }
     },
     woman: {
       // B82 stands in a cap, tank top and shorts; the close-ups behind the spots come from other library photos.
-      front: { src: lib('B82'), at: [.5, .5, 1], spots: { neck: [.5, .18], shoulder: [.589, .23], chest: [.476, .246], ribs: [.418, .33], upperarm: [.626, .292], forearm: [.623, .347], wrist: [.358, .443], hand: [.359, .5], thigh: [.435, .648], calf: [.531, .719], ankle: [.486, .833] } },
+      front: { src: lib('B82'), at: [.512, .5565, .865], spots: { neck: [.5, .18], shoulder: [.589, .23], chest: [.476, .246], ribs: [.418, .33], upperarm: [.626, .292], forearm: [.623, .347], wrist: [.358, .443], hand: [.359, .5], thigh: [.435, .648], calf: [.531, .719], ankle: [.486, .833] } },
       back: { src: lib('B44'), at: [.5, .5, 1], spots: { neck: [.5, .23], shoulder: [.35, .3], back: [.5, .37], upperarm: [.26, .37], forearm: [.28, .45], hand: [.38, .49], thigh: [.43, .76], calf: [.43, .875] } }
     }
   };
