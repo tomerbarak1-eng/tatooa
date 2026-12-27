@@ -147,6 +147,16 @@
     g.fillText('TATOOA · הדמיה להשראה בלבד', pad + w * .25, h - pad - bh / 2);
     g.restore();
   }
+  // One small label in the corner, for the pictures in the comparison window, where the full watermark hides the tattoo.
+  function drawSmallMark(g, w, h) {
+    g.save();
+    const pad = w * .02, bh = w * .042, text = 'TATOOA · הדמיה להשראה בלבד';
+    g.font = `500 ${bh * .58}px Heebo, Arial, sans-serif`; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const bw = g.measureText(text).width + bh;
+    g.fillStyle = 'rgba(20,18,16,.55)'; g.fillRect(pad, h - pad - bh, bw, bh);
+    g.fillStyle = '#fff'; g.fillText(text, pad + bw / 2, h - pad - bh / 2);
+    g.restore();
+  }
   /* ================= FADING PREVIEW ================= */
   // Illustration only, not a medical or scientific model: with the years the ink gets paler, the lines soften
   // and spread a little, and black drifts towards blue-green. No ctx.filter (Safari ignores it on canvas) and
@@ -196,11 +206,11 @@
         g.strokeRect(-sw / 2 - 6, -shh / 2 - 6, sw + 12, shh + 12); g.restore();
       }
     }
-    if (watermark) drawWatermark(g, w, h);
+    if (watermark === 'small') drawSmallMark(g, w, h); else if (watermark) drawWatermark(g, w, h);
     g.restore();
   }
-  function snapshot(w, h, type = 'image/jpeg', q = .82) {
-    const c = mkCanvas(w, h); compose(c.getContext('2d'), w, h); return c.toDataURL(type, q);
+  function snapshot(w, h, type = 'image/jpeg', q = .82, watermark = true) {
+    const c = mkCanvas(w, h); compose(c.getContext('2d'), w, h, { watermark }); return c.toDataURL(type, q);
   }
   function stencilDataURL() {
     const sk = currentSketch(); const s = Math.min(1, 500 / Math.max(sk.width, sk.height));
@@ -1068,7 +1078,7 @@
   function labelGalleryBtn() { $('#galleryBtn').textContent = 'השוואת קעקועים' + (sims.length ? ` (${sims.length})` : ''); }
   function saveSim() {
     if (onMap()) return;
-    const img = snapshot(400, 500);
+    const img = snapshot(400, 500, 'image/jpeg', .82, 'small');
     if (sims.some(s => s.img === img)) { toast('ההדמיה הזו כבר שמורה.'); return; }
     if (sims.length >= SIMS_MAX) { toast(`אפשר לשמור עד ${SIMS_MAX} הדמיות. מחקו אחת בחלון ההשוואה.`); return; }
     const sketch = SKETCHES.find(s => s.id === S.sketchId), size = sizeCm();
