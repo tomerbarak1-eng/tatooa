@@ -147,10 +147,10 @@
     g.fillText('TATOOA · הדמיה להשראה בלבד', pad + w * .25, h - pad - bh / 2);
     g.restore();
   }
-  // One small label in the corner, for the pictures in the comparison window, where the full watermark hides the tattoo.
+  // One small label in the corner, for the comparison window, the quote request and the artist inbox, where the full watermark hides the tattoo.
   function drawSmallMark(g, w, h) {
     g.save();
-    const pad = w * .02, bh = w * .042, text = 'TATOOA · הדמיה להשראה בלבד';
+    const pad = w * .022, bh = w * .06, text = 'TATOOA · הדמיה להשראה בלבד';
     g.font = `500 ${bh * .58}px Heebo, Arial, sans-serif`; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const bw = g.measureText(text).width + bh;
     g.fillStyle = 'rgba(20,18,16,.55)'; g.fillRect(pad, h - pad - bh, bw, bh);
@@ -743,7 +743,7 @@
     const a = ARTISTS.find(x => x.id === S.artistId);
     S.quote = quoteFor(a);
     const p = S.price, dep = depositOf(S.quote);
-    simPreview = snapshot(480, 600);
+    simPreview = snapshot(480, 600, 'image/jpeg', .82, 'small');
     $('#requestSummary').innerHTML = `
       <img src="${simPreview}" alt="ההדמיה שתישלח לאמן/ית">
       <dl>
@@ -895,7 +895,7 @@
     const e = estimate(d), a = ARTISTS[2];
     const c = mkCanvas(400, 500);
     compose(c.getContext('2d'), 400, 500, {
-      body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 600),
+      watermark: 'small', body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 600),
       state: { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 }
     });
     const lead = {
