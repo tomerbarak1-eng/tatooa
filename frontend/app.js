@@ -269,6 +269,7 @@
     const on = S.compare;
     stageBA.hidden = !on; stage.tabIndex = on ? -1 : 0;
     compareBtn.hidden = onMap(); compareBtn.setAttribute('aria-pressed', String(on));
+    $('#saveSimBtn').hidden = onMap();
     flipBtn.setAttribute('aria-checked', String(S.flip));
     compareBtn.textContent = on ? 'חזרה לעריכה' : 'השוואה: לפני / אחרי';
   }
@@ -1048,6 +1049,70 @@
     $('[data-screen="studio"] .actions a[href="#/price"]').addEventListener('click', Sound.chime);
   }
 
+  /* ================= SAVED SIMULATIONS ================= */
+  // "Save for comparison" keeps a small picture of the current simulation; the dialog shows two of them side by side.
+  // Simulations on an uploaded body photo stay in memory only (body images are sensitive data).
+  const SIMS_KEY = 'tatooa.savedSims.v1', SIMS_MAX = 8;
+  let sims = [], picked = [];   // picked: ids of the (up to two) simulations on show
+
+  function readSims() {
+    try {
+      const list = JSON.parse(localStorage.getItem(SIMS_KEY));
+      return Array.isArray(list) ? list.filter(s => s && s.id && String(s.img).startsWith('data:image/jpeg')) : [];
+    } catch (e) { return []; }
+  }
+  function storeSims() {   // false: storage is blocked or full, so the list lives only until the page closes
+    try { localStorage.setItem(SIMS_KEY, JSON.stringify(sims.filter(s => !s.upload))); return true; }
+    catch (e) { return false; }
+  }
+  function labelGalleryBtn() { $('#galleryBtn').textContent = 'השוואת קעקועים' + (sims.length ? ` (${sims.length})` : ''); }
+  function saveSim() {
+    if (onMap()) return;
+    const img = snapshot(400, 500);
+    if (sims.some(s => s.img === img)) { toast('ההדמיה הזו כבר שמורה.'); return; }
+    if (sims.length >= SIMS_MAX) { toast(`אפשר לשמור עד ${SIMS_MAX} הדמיות. מחקו אחת בחלון ההשוואה.`); return; }
+    const sketch = SKETCHES.find(s => s.id === S.sketchId), size = sizeCm();
+    sims.push({
+      id: Date.now().toString(36) + sims.length, img, upload: S.bodySrc === 'upload',
+      name: S.sketchId === 'user' ? 'סקיצה שהעליתם' : sketch.name,
+      info: `${PLACEMENTS[S.placement].label} · ${cm(size.w)} × ${cm(size.h)} ס״מ`
+    });
+    const stored = storeSims(); labelGalleryBtn();
+    toast(sims.length < 2 ? 'נשמר. שמרו עוד הדמיה אחת כדי להשוות.' : stored ? 'נשמר להשוואה.' : 'נשמר, אבל רק עד סגירת הדף.');
+  }
+  function renderSims() {
+    picked = picked.filter(id => sims.some(s => s.id === id));
+    for (const s of [...sims].reverse()) if (picked.length < 2 && !picked.includes(s.id)) picked.push(s.id);
+    $('#simHint').textContent = sims.length > 1 ? 'לחצו על הדמיה ברשימה כדי להציג אותה. מוצגות שתיים בכל פעם.'
+      : 'שמרו לפחות שתי הדמיות בעזרת "שמירה להשוואה" כדי להשוות ביניהן.';
+    $('#simPair').innerHTML = picked.map(id => sims.find(s => s.id === id)).map(s => `
+      <figure><img src="${esc(s.img)}" alt="הדמיה: ${esc(s.name)}, ${esc(s.info)}">
+        <figcaption><b>${esc(s.name)}</b><span>${esc(s.info)}</span></figcaption></figure>`).join('');
+    $('#simList').innerHTML = sims.map(s => `
+      <li><button type="button" class="sim-thumb" data-pick="${esc(s.id)}" aria-pressed="${picked.includes(s.id)}"><img src="${esc(s.img)}" alt="${esc(s.name)}, ${esc(s.info)}"></button>
+        <button type="button" class="btn text danger" data-del="${esc(s.id)}" aria-label="מחיקת ${esc(s.name)}">מחיקה</button></li>`).join('');
+  }
+  function initSims() {
+    const dialog = $('#simDialog');
+    sims = readSims(); labelGalleryBtn();
+    $('#saveSimBtn').addEventListener('click', saveSim);
+    $('#galleryBtn').addEventListener('click', () => { picked = []; renderSims(); dialog.showModal(); });
+    $('#simClose').addEventListener('click', () => dialog.close());
+    window.addEventListener('hashchange', () => dialog.close());
+    $('#simList').addEventListener('click', e => {
+      const pick = e.target.closest('[data-pick]'), del = e.target.closest('[data-del]');
+      if (pick) {
+        const id = pick.dataset.pick;
+        if (picked.includes(id)) return;
+        picked = [...picked, id].slice(-2);   // the one shown longest makes room
+        renderSims(); $(`#simList [data-pick="${id}"]`).focus();
+      } else if (del) {
+        sims = sims.filter(s => s.id !== del.dataset.del); storeSims(); labelGalleryBtn(); renderSims();
+        $('#simClose').focus();
+      }
+    });
+  }
+
   /* ================= RESUME ================= */
   // The last simulation is kept in this browser only, so the home screen can offer to continue it.
   // A body photo the user uploaded is NOT saved (body images are sensitive data): only the design and its
@@ -1157,6 +1222,7 @@
   initSound();
   initStudio(); initPrice(); initArtists(); initRequest(); initPrintOrder(); initArtist();
   initResume();
+  initSims();
   renderStudioControls();
   drawHero();
   window.addEventListener('hashchange', route);
