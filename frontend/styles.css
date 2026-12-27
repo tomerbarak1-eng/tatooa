@@ -824,4 +824,4 @@ html[lang="en"] .range-big,html[lang="en"] .ba-tag{direction:ltr}
 .iv-cc button[aria-pressed="true"]{background:var(--accent);font-weight:700}
 .iv-player video::cue{background:#111;color:#fff;font-family:Heebo,Arial,sans-serif}
 html.a11y-hc .iv-cc button[aria-pressed="true"]{background:#ffd60a;color:#000}
-#surpriseBtn{margin-bottom:12px}
+#surpriseBtn,#addTattooBtn{margin-bottom:12px}

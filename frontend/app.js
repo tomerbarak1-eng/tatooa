@@ -47,7 +47,8 @@
     x: 0.5, y: 0.42, scale: 0.28, rot: 0, flip: false, opacity: 0.92,   // flip: the sketch is mirrored
     placement: 'forearm', areaCm: 18, years: 0,   // years: fading preview (0 = today, 1, 5 or 10)
     price: null,           // price form values, filled on entering #/price
-    estimate: null, artistId: null, quote: null, lastLeadId: null
+    estimate: null, artistId: null, quote: null, lastLeadId: null,
+    extras: []   // more tattoos on the same picture; the one being edited is in the fields above
   };
 
   let pendingCover = false; // the user ticked "cover-up" and we are waiting for the upload
@@ -126,6 +127,37 @@
     if (S.sketchId === 'user' && S.userSketch) return S.userSketch;
     return renderSketch(SKETCHES.find(s => s.id === S.sketchId) || SKETCHES[0], S.style);
   }
+  function sketchOf(L) {
+    if (L.sketchId === 'user' && L.userSketch) return L.userSketch;
+    return renderSketch(SKETCHES.find(s => s.id === L.sketchId) || SKETCHES[0], L.style);
+  }
+
+  /* ---------- more than one tattoo ---------- */
+  const LAYER_FIELDS = ['sketchId', 'userSketch', 'style', 'x', 'y', 'scale', 'rot', 'flip', 'opacity'], EXTRAS_MAX = 3;
+  const activeLayer = () => Object.fromEntries(LAYER_FIELDS.map(k => [k, S[k]]));
+  function useLayer(L) { for (const k of LAYER_FIELDS) S[k] = L[k]; flipBtn.setAttribute('aria-checked', String(S.flip)); }
+  function hits(L, p) {   // is the canvas point inside this tattoo's (rotated) box
+    const sk = sketchOf(L), sw = L.scale * W, sh = sw * sk.height / sk.width, a = -L.rot * Math.PI / 180;
+    const dx = p.x - L.x * W, dy = p.y - L.y * H;
+    return Math.abs(dx * Math.cos(a) - dy * Math.sin(a)) <= sw / 2 + 6 && Math.abs(dx * Math.sin(a) + dy * Math.cos(a)) <= sh / 2 + 6;
+  }
+  function selectAt(p) {   // pressing another tattoo makes it the one being edited
+    if (hits(activeLayer(), p)) return;
+    for (let i = S.extras.length - 1; i >= 0; i--) if (hits(S.extras[i], p)) {
+      const L = S.extras[i]; S.extras[i] = activeLayer(); useLayer(L); renderStudioControls(); draw(); return;
+    }
+  }
+  function addTattoo() {
+    if (onMap()) return;
+    if (S.extras.length >= EXTRAS_MAX) { toast(`אפשר לשים עד ${EXTRAS_MAX + 1} קעקועים בתמונה אחת.`); return; }
+    S.extras.push(activeLayer());
+    S.x = clamp(S.x > .5 ? S.x - .22 : S.x + .22, .1, .9); S.y = clamp(S.y + .1, .1, .9);
+    renderStudioControls(); draw(); toast('נוסף קעקוע. בחרו לו סקיצה וגררו אותו למקום.');
+  }
+  function removeTattoo() {
+    if (!S.extras.length) return;
+    useLayer(S.extras.pop()); renderStudioControls(); draw();
+  }
   function currentBody() {
     if (S.bodySrc === 'upload' && S.userBody) return S.userBody;
     return builtinBody(S.bodyKind);
@@ -180,6 +212,20 @@
   }
 
   // bare: draw only the skin, with no tattoo. Used for the "before" half of the before/after slider.
+  function drawInk(g, w, h, st, sk, years) {
+    const sw = st.scale * w, shh = sw * sk.height / sk.width;
+    const f = FADING[years] || FADING[0];
+    const ink = years ? agedSketch(sk, sw, f) : sk;
+    g.save();
+    g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
+    if (st.flip) g.scale(-1, 1);
+    g.globalAlpha = st.opacity * .94 * f.ink; g.globalCompositeOperation = 'multiply';
+    g.filter = 'blur(.55px)';               // ink bleeds a little into skin
+    g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);
+    g.filter = 'none'; g.globalAlpha = .28 * f.ink; g.globalCompositeOperation = 'soft-light';
+    g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
+    g.restore();
+  }
   function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null, bare = false, years = 0 } = {}) {
     const st = state;
     g.save();
@@ -188,17 +234,8 @@
     if (!bare) {
       const sk = sketch || currentSketch();
       const sw = st.scale * w, shh = sw * sk.height / sk.width;
-      const f = FADING[years] || FADING[0];
-      const ink = years ? agedSketch(sk, sw, f) : sk;
-      g.save();
-      g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
-      if (st.flip) g.scale(-1, 1);
-      g.globalAlpha = st.opacity * .94 * f.ink; g.globalCompositeOperation = 'multiply';
-      g.filter = 'blur(.55px)';               // ink bleeds a little into skin
-      g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);
-      g.filter = 'none'; g.globalAlpha = .28 * f.ink; g.globalCompositeOperation = 'soft-light';
-      g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
-      g.restore();
+      if (st === S && !sketch) for (const L of S.extras) drawInk(g, w, h, L, sketchOf(L), years);
+      drawInk(g, w, h, st, sk, years);
       if (outline) {
         g.save(); g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
         g.lineWidth = 2; g.strokeStyle = 'rgba(20,18,16,.45)';
@@ -274,6 +311,7 @@
   let raf = 0;
   const onMap = () => S.bodySrc === 'builtin' && S.mode === 'map';
   function draw() {
+    $('#addTattooBtn').hidden = onMap(); $('#removeTattooBtn').hidden = onMap() || !S.extras.length;
     if (!onMap()) scheduleSave();   // every change to a close-up simulation is remembered (see RESUME)
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
@@ -374,7 +412,7 @@
     $('#placement').innerHTML = Object.entries(PLACEMENTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
     $('#bodyChips').addEventListener('click', e => {
       const b = e.target.closest('[data-body]'); if (!b) return;
-      if (b.dataset.body === 'upload') { S.bodySrc = 'upload'; S.mode = 'close'; renderStudioControls(); draw(); }
+      if (b.dataset.body === 'upload') { if (S.bodySrc !== 'upload') S.extras = []; S.bodySrc = 'upload'; S.mode = 'close'; renderStudioControls(); draw(); }
       else openShot(b.dataset.body);
     });
     $('#genderStart').addEventListener('click', e => {
@@ -421,7 +459,7 @@
     $('#bodyFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       try {
-        S.userBody = downscale(await loadImageFile(f), 1600); S.bodySrc = 'upload'; S.mode = 'close';
+        S.userBody = downscale(await loadImageFile(f), 1600); S.extras = []; S.bodySrc = 'upload'; S.mode = 'close';
         if (pendingCover) { S.coverUp = true; pendingCover = false; }
         renderStudioControls(); draw(); toast(S.coverUp ? 'התמונה נטענה. הניחו סקיצה כהה וגדולה מהקעקוע הישן.' : 'התמונה נטענה. עכשיו מקמו את הסקיצה.');
       }
@@ -435,6 +473,8 @@
       e.target.value = '';
     });
     $('#shareBtn').addEventListener('click', share);
+    $('#addTattooBtn').addEventListener('click', addTattoo);
+    $('#removeTattooBtn').addEventListener('click', removeTattoo);
     initGestures();
   }
   function removeWhite(c) {
@@ -448,6 +488,7 @@
 
   function openShot(key) { // one photo of one area, with the tattoo at its suggested spot
     const def = BODIES[key];
+    if (key !== S.bodyKind) S.extras = [];   // positions belong to one picture
     S.bodySrc = 'builtin'; S.mode = 'close'; S.area = def.area; S.bodyKind = key; S.coverUp = false; S.hover = null; S.spotFor = TatooaArt.isReady(key) ? null : key;
     setPlacement(def.placement, false); S.areaCm = def.cm; placeAt(key);
     renderStudioControls(); draw();
@@ -479,6 +520,7 @@
     stage.addEventListener('pointermove', e => { if (!onMap()) return; const k = areaAt(e); if (k !== S.hover) { S.hover = k; stage.style.cursor = k ? 'pointer' : 'default'; draw(); } });
     stage.addEventListener('pointerdown', e => {
       if (onMap()) { const k = areaAt(e); if (k) openArea(k); e.preventDefault(); return; }
+      if (!ptrs.size) selectAt(pt(e));
       stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pt(e)); start(); e.preventDefault();
     });
     stage.addEventListener('pointermove', e => {
@@ -1073,7 +1115,7 @@
     const sketch = SKETCHES.find(s => s.id === S.sketchId), size = sizeCm();
     sims.push({
       id: Date.now().toString(36) + sims.length, img, upload: S.bodySrc === 'upload',
-      name: S.sketchId === 'user' ? 'סקיצה שהעליתם' : sketch.name,
+      name: (S.sketchId === 'user' ? 'סקיצה שהעליתם' : sketch.name) + (S.extras.length ? ` +${S.extras.length}` : ''),
       info: `${PLACEMENTS[S.placement].label} · ${cm(size.w)} × ${cm(size.h)} ס״מ`
     });
     const stored = storeSims(); labelGalleryBtn();
@@ -1129,6 +1171,7 @@
       if (!sketchURLs.has(S.userSketch)) sketchURLs.set(S.userSketch, S.userSketch.toDataURL('image/png'));
       data.userSketch = sketchURLs.get(S.userSketch);
     }
+    data.extras = S.extras.map(L => Object.assign({}, L, { userSketch: L.sketchId === 'user' && L.userSketch ? L.userSketch.toDataURL('image/png') : null }));
     try { localStorage.setItem(LAST_KEY, JSON.stringify(data)); $('#resumeBtn').hidden = false; }
     catch (e) { /* storage blocked or full: run without saving */ }
   }
@@ -1150,6 +1193,14 @@
         S.userSketch = downscale(img, 800);
       } catch (e) { toast('לא הצלחנו לטעון את ההדמיה השמורה.'); return; }
     }
+    const extras = [];
+    for (const L of Array.isArray(d.extras) ? d.extras.slice(0, EXTRAS_MAX) : []) {
+      if (!STYLES[L.style] || !['x', 'y', 'scale', 'rot', 'opacity'].every(k => Number.isFinite(L[k]))) continue;
+      if (L.sketchId !== 'user') { if (SKETCHES.some(s => s.id === L.sketchId)) extras.push(L); continue; }
+      try { const img = new Image(); img.src = L.userSketch; await img.decode(); extras.push(Object.assign({}, L, { userSketch: downscale(img, 800) })); }
+      catch (e) { /* that one sketch is lost, keep the rest */ }
+    }
+    S.extras = extras;
     const needsPhoto = d.bodySrc === 'upload' && !S.userBody;
     for (const k of SAVED_FIELDS) S[k] = d[k];
     S.flip = !!S.flip;   // simulations saved before mirroring existed have no value
