@@ -269,6 +269,7 @@
     compareBtn.textContent = on ? 'חזרה לעריכה' : 'השוואה: לפני / אחרי';
   }
   function draw() {
+    if (!onMap()) scheduleSave();   // every change to a close-up simulation is remembered (see RESUME)
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       if (onMap()) { TatooaArt.drawMap(sg, S.gender || 'woman', S.view, S.hover); $('#sizeReadout').textContent = ''; }
@@ -1042,6 +1043,59 @@
     $('[data-screen="studio"] .actions a[href="#/price"]').addEventListener('click', Sound.chime);
   }
 
+  /* ================= RESUME ================= */
+  // The last simulation is kept in this browser only, so the home screen can offer to continue it.
+  // A body photo the user uploaded is NOT saved (body images are sensitive data): only the design and its
+  // placement are, and the user is asked to upload the photo again.
+  const LAST_KEY = 'tatooa.lastSim.v1';
+  const SAVED_FIELDS = ['gender', 'view', 'bodySrc', 'bodyKind', 'area', 'category', 'sketchId', 'style', 'x', 'y', 'scale', 'rot', 'opacity', 'placement', 'areaCm', 'coverUp'];
+  const sketchURLs = new WeakMap();   // encoding an uploaded sketch is slow, so do it once per upload
+  let saveTimer = 0;
+  function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveLast, 400); }
+  function saveLast() {
+    clearTimeout(saveTimer); saveTimer = 0;
+    if (onMap()) return;
+    const data = Object.fromEntries(SAVED_FIELDS.map(k => [k, S[k]]));
+    if (S.sketchId === 'user' && S.userSketch) {
+      if (!sketchURLs.has(S.userSketch)) sketchURLs.set(S.userSketch, S.userSketch.toDataURL('image/png'));
+      data.userSketch = sketchURLs.get(S.userSketch);
+    }
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(data)); $('#resumeBtn').hidden = false; }
+    catch (e) { /* storage blocked or full: run without saving */ }
+  }
+  function readLast() {   // null if nothing was saved, or if it no longer matches the site (a removed photo or design)
+    try {
+      const d = JSON.parse(localStorage.getItem(LAST_KEY));
+      const ok = d && BODIES[d.bodyKind] && STYLES[d.style] && PLACEMENTS[d.placement]
+        && (d.sketchId === 'user' ? String(d.userSketch).startsWith('data:image/png') : SKETCHES.some(s => s.id === d.sketchId))
+        && ['x', 'y', 'scale', 'rot', 'opacity', 'areaCm'].every(k => Number.isFinite(d[k]));
+      return ok ? d : null;
+    } catch (e) { return null; }
+  }
+  async function resumeLast() {
+    const d = readLast();
+    if (!d) { $('#resumeBtn').hidden = true; toast('לא נמצאה הדמיה שמורה.'); return; }
+    if (d.sketchId === 'user') {
+      try {
+        const img = new Image(); img.src = d.userSketch; await img.decode();
+        S.userSketch = downscale(img, 800);
+      } catch (e) { toast('לא הצלחנו לטעון את ההדמיה השמורה.'); return; }
+    }
+    const needsPhoto = d.bodySrc === 'upload' && !S.userBody;
+    for (const k of SAVED_FIELDS) S[k] = d[k];
+    if (needsPhoto) { S.bodySrc = 'builtin'; pendingCover = !!d.coverUp; S.coverUp = false; }
+    else if (d.bodySrc !== 'upload') S.coverUp = false;
+    Object.assign(S, { mode: 'close', hover: null, spotFor: null, compare: false });
+    location.hash = '#/studio';
+    renderStudioControls(); draw();
+    if (needsPhoto) toast('העיצוב נשמר. כדי להמשיך על התמונה שלכם, העלו אותה שוב.');
+  }
+  function initResume() {
+    $('#resumeBtn').hidden = !readLast();
+    $('#resumeBtn').addEventListener('click', resumeLast);
+    window.addEventListener('pagehide', () => { if (saveTimer) saveLast(); });   // don't lose a change made just before leaving
+  }
+
   /* ================= ROUTER ================= */
   const FLOW = ['studio', 'price', 'artists', 'request'];
   const BASE_TITLE = document.title;
@@ -1096,6 +1150,7 @@
   });
   initSound();
   initStudio(); initPrice(); initArtists(); initRequest(); initPrintOrder(); initArtist();
+  initResume();
   renderStudioControls();
   drawHero();
   window.addEventListener('hashchange', route);

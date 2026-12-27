@@ -105,6 +105,7 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 56px}
 .btn.accent,.btn.ball{background:var(--accent);color:#fff}
 .btn.accent:hover,.btn.ball:hover{background:var(--accent-2)}
 .btn.ball{margin-top:8px}
+.btn.resume{font-size:1.1rem}
 .btn.ghost{background:transparent;border-color:var(--ink);color:var(--ink)}
 .btn.ghost:hover{background:var(--ink);color:#fff}
 .btn.dark{background:var(--ink);color:#fff}
