@@ -1084,7 +1084,7 @@
     picked = picked.filter(id => sims.some(s => s.id === id));
     for (const s of [...sims].reverse()) if (picked.length < 2 && !picked.includes(s.id)) picked.push(s.id);
     $('#simHint').textContent = sims.length > 1 ? 'לחצו על הדמיה ברשימה כדי להציג אותה. מוצגות שתיים בכל פעם.'
-      : 'שמרו לפחות שתי הדמיות בעזרת "שמירה להשוואה" כדי להשוות ביניהן.';
+      : 'שמרו לפחות שתי הדמיות בעזרת "שמירה" כדי להשוות ביניהן.';
     $('#simPair').innerHTML = picked.map(id => sims.find(s => s.id === id)).map(s => `
       <figure><img src="${esc(s.img)}" alt="הדמיה: ${esc(s.name)}, ${esc(s.info)}">
         <figcaption><b>${esc(s.name)}</b><span>${esc(s.info)}</span></figcaption></figure>`).join('');
