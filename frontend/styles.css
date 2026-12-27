@@ -795,3 +795,4 @@ html.a11y-hc .care-urgent li::marker{color:#ffd60a}
 .sim-thumb img{width:100%;height:auto;display:block}
 html.a11y-hc .sim-dialog{background:#000;color:#fff;border:2px solid #fff;border-top-color:#ffd60a}
 html.a11y-hc .sim-thumb[aria-pressed="true"]{border-color:#ffd60a;box-shadow:0 0 0 2px #ffd60a}
+#surpriseBtn{margin-bottom:12px}

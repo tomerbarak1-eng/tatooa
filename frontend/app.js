@@ -389,6 +389,13 @@
       if (S.category === 'colorful' && S.style !== 'color') { S.style = 'color'; renderStudioControls(); draw(); toast('עברנו לסגנון צבעוני, כדי שהצבעים של העיצובים יופיעו.'); }   // the colours only show in the colour style
       else renderSketchGrid(); });
     $('#styleChips').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; S.style = b.dataset.style; renderStudioControls(); draw(); });
+    $('#surpriseBtn').addEventListener('click', () => {
+      const others = SKETCHES.filter(s => s.id !== S.sketchId), pick = others[Math.floor(Math.random() * others.length)];
+      S.sketchId = pick.id; S.category = pick.cat; renderStudioControls(); draw();
+      const grid = $('#sketchGrid'), on = grid.querySelector('[aria-pressed="true"]');   // bring the chosen design into view
+      if (on) grid.scrollTop += on.getBoundingClientRect().top - grid.getBoundingClientRect().top;
+      toast('בחרנו לכם: ' + pick.name);
+    });
     $('#sketchGrid').addEventListener('click', e => { const b = e.target.closest('[data-sketch]'); if (!b) return; S.sketchId = b.dataset.sketch; renderStudioControls(); draw(); });
     $('#coverUp').addEventListener('change', e => {
       // A cover-up only means something on the real photo of the old tattoo, so ask for the upload first.
