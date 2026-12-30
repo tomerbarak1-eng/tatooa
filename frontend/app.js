@@ -731,6 +731,51 @@
     render();
   }
 
+  /* ================= ADD TO CALENDAR ================= */
+  // An .ics file that Google, Apple and Outlook calendars all open. The title says the slot is not confirmed until
+  // the lead is booked, and the reminder fires a day before. Times are local ("floating"), like the slot itself.
+  const slotDate = text => {
+    const m = /(\d{1,2})\.(\d{1,2})\.(\d{4}), (\d{1,2}):(\d{2})/.exec(text || '');
+    return m ? new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]) : null;
+  };
+  const icsTime = d => { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`; };
+  const icsText = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+  // The format limits a line to 75 bytes (a Hebrew letter is 2); a longer one continues after a space.
+  function icsFold(line) {
+    const bytes = new TextEncoder(); let out = '', used = 0;
+    for (const ch of line) {
+      const n = bytes.encode(ch).length;
+      if (used + n > 75) { out += '\r\n '; used = 1; }
+      out += ch; used += n;
+    }
+    return out;
+  }
+  function calendarFile(l, a) {
+    const start = slotDate(leadSlot(l)); if (!start) return null;
+    const booked = l.status === 'booked';
+    const title = `TATOOA: ${say(booked ? 'תור לקעקוע' : 'מועד מבוקש לקעקוע (טרם אושר)')} · ${a.name}`;
+    const about = say(booked ? 'התור נקבע (בהדגמה). לקראת התור קראו את הוראות הטיפול באתר.' : 'התור עוד לא נקבע. הוא ייקבע אחרי אישור האמן/ית ותשלום המקדמה.');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TATOOA//prototype//HE', 'BEGIN:VEVENT',
+      `UID:${l.id}@tatooa`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
+      `DTSTART:${icsTime(start)}`,
+      `DTEND:${icsTime(new Date(+start + 2 * 3600e3))}`,   // two hours is a placeholder, the artist sets the real length
+      `STATUS:${booked ? 'CONFIRMED' : 'TENTATIVE'}`,
+      `SUMMARY:${icsText(title)}`,
+      `LOCATION:${icsText(a.studio + ', ' + a.city)}`,
+      `DESCRIPTION:${icsText(about)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', `DESCRIPTION:${icsText(title)}`, 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].map(icsFold).join('\r\n') + '\r\n';
+  }
+  function downloadCalendar() {
+    const l = Store.get(S.lastLeadId); if (!l) return;
+    const ics = calendarFile(l, ARTISTS.find(x => x.id === l.artistId)); if (!ics) return;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); link.download = 'tatooa-appointment.ics';
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    toast('קובץ היומן ירד. פתחו אותו כדי להוסיף את המועד ליומן.');
+  }
+
   /* ================= REQUEST ================= */
   let simPreview = '';
   function enterRequest() {
@@ -757,6 +802,7 @@
     mountCalendar($('#rCal'), $('#rDates'), a.id);
   }
   function initRequest() {
+    $('#addToCalendar').addEventListener('click', downloadCalendar);
     $('#requestForm').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target, err = $('#requestError');
@@ -850,6 +896,7 @@
       <p class="fine">${Store.remote() ? 'הבקשה נשמרה במסד הנתונים (Neon) ✓' : 'מצב הדגמה: הבקשה נשמרה רק בדפדפן הזה.'}</p>
       <p class="fine">אם התור יאושר תתבקשו לשלם מקדמה של 15% (${fmt(depositOf(l.quote))}). לפני ההגעה יישלח אליכם טופס הצהרת בריאות.</p>`;
     $('#orderSheet').innerHTML = orderSheet(l, a);
+    $('#addToCalendar').hidden = l.status === 'declined' || !slotDate(leadSlot(l));
     return true;
   }
 

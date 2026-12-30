@@ -802,4 +802,9 @@ Pierre-Joseph Redouté ו־De Gouy, => Pierre-Joseph Redouté and De Gouy,
 כל הגדרות הנגישות אופסו => All accessibility settings were reset
 {0} פעיל => {0} on
 {0} כבוי => {0} off
+הוספה ליומן => Add to calendar
+תור לקעקוע => Tattoo appointment
+מועד מבוקש לקעקוע (טרם אושר) => Requested tattoo slot (not confirmed yet)
+התור נקבע (בהדגמה). לקראת התור קראו את הוראות הטיפול באתר. => The appointment is booked (demo). Before it, read the aftercare instructions on the site.
+קובץ היומן ירד. פתחו אותו כדי להוסיף את המועד ליומן. => The calendar file was downloaded. Open it to add the slot to your calendar.
 `;
