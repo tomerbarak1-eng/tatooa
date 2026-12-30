@@ -1,6 +1,6 @@
 # Credits
 
-The realistic tattoo sketches in `assets/art/` are made from scans of historical illustrations that are in the public domain or released under CC0. They are cropped, the paper is removed in the browser (`renderPlate` in `art.js`), and the result is shown as ink. No tattoo by a living artist is used as a sketch. The one exception to "scans" is the category "סמלים קטנים" (hearts, arrows, lines, stars and similar, `MINI` in `art.js`): plain geometric shapes drawn in code, so there is no source image and nothing to credit.
+The realistic tattoo sketches in `assets/art/` are made from scans of historical illustrations that are in the public domain or released under CC0. They are cropped, the paper is removed in the browser (`renderPlate` in `art.js`), and the result is shown as ink. No tattoo by a living artist is used as a sketch. The exceptions to "scans" are the line designs in `art.js` (small symbols, mandalas, fine plants and sky): drawn in code for this site, so there is no source image and nothing to credit.
 
 | Sketch | Work | Author | License | Source |
 |---|---|---|---|---|
@@ -191,12 +191,3 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `T89.jpg` | Mountain and River on the Kiso Road | Utagawa Hiroshige | [CMA](https://clevelandart.org/art/1930.180.a) |
 | `T90.jpg` | South Wind, Clear Sky, from Thirty-Six Views of Mount Fuji | Katsushika Hokusai | [CMA](https://clevelandart.org/art/1930.189) |
 | `T91.jpg` | Thirty-Six Views of Mt. Fuji:  The Surface of Lake Misaka in Kai Province | Katsushika Hokusai | [CMA](https://clevelandart.org/art/1985.325) |
-| `T92.jpg` | Coat of Arms with a Skull | Albrecht Dürer | [CMA](https://clevelandart.org/art/1953.9) |
-| `T93.jpg` | Twenty-three Deity Nairatma Mandala | לא ידוע | [CMA](https://clevelandart.org/art/1993.4) |
-| `T94.jpg` | Mandala of Chakrasamvara and Vajravarahi | לא ידוע | [CMA](https://clevelandart.org/art/1960.211) |
-| `T95.jpg` | Four-armed goddess, with hearts in margin | לא ידוע | [CMA](https://clevelandart.org/art/2005.86) |
-| `T96.jpg` | An Oak Leaf Ornament | Master W with the Key | [CMA](https://clevelandart.org/art/1952.100) |
-| `T97.jpg` | Pendant Ornament | Theodor de Bry | [CMA](https://clevelandart.org/art/1927.360) |
-| `T98.jpg` | Third Knot | Albrecht Dürer | [CMA](https://clevelandart.org/art/1923.112) |
-| `T99.jpg` | Fourth Knot | Albrecht Dürer | [CMA](https://clevelandart.org/art/1923.113) |
-| `T100.jpg` | Ornament Design with a Bat in the Center | Heinrich Aldegrever | [CMA](https://clevelandart.org/art/1922.125) |

@@ -1,4 +1,4 @@
-/* TATOOA artwork: real body photos and real historical artworks (no drawn figures), plus a set of small geometric symbols drawn in code (MINI).
+/* TATOOA artwork: real body photos and real historical artworks (no drawn figures), plus line designs drawn in code (small symbols, mandalas, fine plants and sky).
    Sources and licences are listed in CREDITS.md and on the #/credits screen.
    Exposes window.TatooaArt: body shots (BODIES), the whole-body map (drawMap/hitMap), sketches and their categories. */
 (() => {
@@ -160,7 +160,7 @@
     { id: 'plate-pheasant', name: 'פסיון ונחש', src: 'assets/art/pheasant-snake-met.jpg', crop: [.17, .12, .64, .92], paper: .26 }
   ];
   const PLATE_CATEGORY = { moth: 'insects', 'moth-big': 'insects', 'jelly-yellow': 'sea', 'jelly-blue': 'sea', 'jelly-disk': 'sea', 'bat-wings': 'animals', 'bat-ears': 'animals',
-    wave: 'sea', 'wave-lines': 'sea', swallow: 'birds', 'swallow-low': 'birds', crane: 'birds', pheasant: 'birds', skull: 'symbols', wing: 'symbols' };
+    wave: 'sea', 'wave-lines': 'sea', swallow: 'birds', 'swallow-low': 'birds', crane: 'birds', pheasant: 'birds', skull: 'figures', wing: 'birds' };
   // Per-design adjustments for the library: crop (fractions), paper (ink threshold), oval (soft oval edge for full scenes).
   const TUNE = {};
   for (const n of [6, 7, 20, 45, 63, 74, 75, 82, 86, 87, 88, 89, 90, 91]) TUNE['T' + n] = { oval: true };
@@ -173,8 +173,8 @@
   // ramp / pow = how quickly pale colour becomes opaque (a smaller ramp and pow = more opaque).
   const COLOR_INK = { sat: 1.85, deepen: 1.2, gain: .92, ramp: .4, pow: .7 };
   // The most colourful designs (measured on the page-corrected scans, about 36 of 123), shown together as the "colourful" category.
-  const COLORFUL = new Set(['plate-lily-bloom', 'plate-jelly-yellow', 'plate-lily', 'T95', 'plate-iris-bloom', 'T24', 'T93', 'plate-wave', 'T40', 'plate-flowers', 'T29', 'plate-iris',
-    'T49', 'T55', 'T44', 'plate-jelly-disk', 'T51', 'T6', 'T90', 'T50', 'T20', 'plate-jelly-blue', 'T33', 'T94', 'T19', 'plate-rosebud', 'plate-moth-big', 'T82', 'T87', 'T91',
+  const COLORFUL = new Set(['plate-lily-bloom', 'plate-jelly-yellow', 'plate-lily', 'plate-iris-bloom', 'T24', 'plate-wave', 'T40', 'plate-flowers', 'T29', 'plate-iris',
+    'T49', 'T55', 'T44', 'plate-jelly-disk', 'T51', 'T6', 'T90', 'T50', 'T20', 'plate-jelly-blue', 'T33', 'T19', 'plate-rosebud', 'plate-moth-big', 'T82', 'T87', 'T91',
     'plate-moth', 'T86', 'T43', 'T39', 'T62', 'T74']);
   const inCategory = (def, cat) => cat === 'colorful' ? COLORFUL.has(def.id) : def.cat === cat;
   function renderPlate(def, style, size) {
@@ -225,97 +225,192 @@
     g.putImageData(im, 0, 0); return c;
   }
 
-  /* ---------- small symbols: hearts, arrows, lines, stars and other emoji-like marks ----------
-     Plain geometric shapes drawn here on a 100 x 100 box (no source image, so nothing to credit).
-     A part is [path, mode, colour?, options?]. Modes: f = solid shape (outline only in fine styles), s = line, d = small solid dot,
-     k = fill that only shows in the colour style, x = line cut out of the solid shape (an outline in fine styles).
-     Options: m = also draw the mirror image, n and a = n copies turned by a degrees around the centre, w = line width factor. */
-  const f2 = v => +v.toFixed(1);
-  const ring = (cx, cy, r) => `M${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}Z`;
-  const starPath = (n, R, r) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = (-90 + i * 180 / n) * Math.PI / 180, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + f2(50 + q * Math.cos(a)) + ' ' + f2(50 + q * Math.sin(a)); } return d + 'Z'; };
-  const sparkle = (cx, cy, r) => `M${cx} ${cy - r}Q${f2(cx + r * .1)} ${f2(cy - r * .1)} ${cx + r} ${cy}Q${f2(cx + r * .1)} ${f2(cy + r * .1)} ${cx} ${cy + r}Q${f2(cx - r * .1)} ${f2(cy + r * .1)} ${cx - r} ${cy}Q${f2(cx - r * .1)} ${f2(cy - r * .1)} ${cx} ${cy - r}Z`;
-  const pill = (x0, y, x1, h) => `M${x0 + h / 2} ${y}H${x1 - h / 2}A${h / 2} ${h / 2} 0 0 1 ${x1 - h / 2} ${y + h}H${x0 + h / 2}A${h / 2} ${h / 2} 0 0 1 ${x0 + h / 2} ${y}Z`;
-  const HEART = 'M50 90C22 70 7 52 7 32C7 17 18 8 31 8C40 8 47 13 50 21C53 13 60 8 69 8C82 8 93 17 93 32C93 52 78 70 50 90Z';
-  const SQUARE = 'M20 8H80A12 12 0 0 1 92 20V80A12 12 0 0 1 80 92H20A12 12 0 0 1 8 80V20A12 12 0 0 1 20 8Z';
-  const MINI = [
-    ['heart', 'לב', '#d7263d', [[HEART, 'f']]],
-    ['heart-broken', 'לב שבור', '#d7263d', [[HEART, 'f'], ['M50 21L40 36L60 52L44 70L50 90', 'x', null, { w: 1.7 }]]],
-    ['star', 'כוכב', '#ffb703', [[starPath(5, 47, 20), 'f']]],
-    ['star-six', 'כוכב שישה קודקודים', '#4361ee', [[starPath(6, 47, 27), 'f']]],
-    ['sparkle', 'ניצוץ', '#7b2cbf', [[sparkle(50, 50, 46), 'f']]],
-    ['sparkles', 'ניצוצות', '#f72585', [[sparkle(40, 58, 34), 'f'], [sparkle(78, 22, 17), 'f'], [sparkle(80, 78, 12), 'f']]],
-    ['arrow-fat', 'חץ עבה', '#1d3557', [['M6 38H58V16L95 50L58 84V62H6Z', 'f']]],
-    ['arrow-thin', 'חץ דק', '#1d3557', [['M8 50H90', 's'], ['M64 24L92 50L64 76', 's']]],
-    ['arrow-curve', 'חץ מעוקל', '#1d3557', [['M14 80C14 42 38 24 80 28', 's'], ['M60 8L82 28L64 48', 's']]],
-    ['arrow-both', 'חץ דו־כיווני', '#1d3557', [['M12 50H88', 's'], ['M30 30L9 50L30 70', 's'], ['M70 30L91 50L70 70', 's']]],
-    ['arrow-diagonal', 'חץ אלכסוני', '#1d3557', [['M16 84L82 18', 's'], ['M42 16H84V58', 's']]],
-    ['line', 'פס', '#e63946', [[pill(6, 40, 94, 20), 'f']]],
-    ['lines-two', 'שני פסים', '#e63946', [[pill(6, 24, 94, 18), 'f'], [pill(6, 58, 94, 18), 'f']]],
-    ['lines-three', 'שלושה פסים', '#e63946', [[pill(10, 14, 90, 14), 'f'], [pill(10, 43, 90, 14), 'f'], [pill(10, 72, 90, 14), 'f']]],
-    ['dashes', 'קו מקווקו', '#e63946', [[pill(3, 43, 31, 14), 'f'], [pill(36, 43, 64, 14), 'f'], [pill(69, 43, 97, 14), 'f']]],
-    ['wave', 'גל', '#0077b6', [['M5 52Q19 22 33 52T61 52T89 52', 's', null, { w: 1.4 }]]],
-    ['zigzag', 'זיגזג', '#f77f00', [['M6 62L24 36L42 62L60 36L78 62L94 36', 's', null, { w: 1.4 }]]],
-    ['plus', 'פלוס', '#d7263d', [['M38 8H62V38H92V62H62V92H38V62H8V38H38Z', 'f']]],
-    ['cross-x', 'איקס', '#d7263d', [['M20 20L80 80', 's', null, { w: 1.7 }], ['M80 20L20 80', 's', null, { w: 1.7 }]]],
-    ['check', 'וי', '#2a9d8f', [['M14 54L38 78L88 24', 's', null, { w: 1.8 }]]],
-    ['lightning', 'ברק', '#ffb703', [['M62 4L18 56H44L36 96L82 40H55Z', 'f']]],
-    ['moon', 'ירח', '#7b2cbf', [['M64 6A46 46 0 1 0 94 68A36 36 0 1 1 64 6Z', 'f']]],
-    ['sun', 'שמש', '#f77f00', [[ring(50, 50, 19), 'f'], ['M50 10V22', 's', null, { n: 12, a: 30 }]]],
-    ['cloud', 'ענן', '#48cae4', [['M28 78C10 78 6 56 24 52C22 32 44 24 56 38C64 24 86 30 84 50C100 50 100 78 82 78Z', 'f']]],
-    ['drop', 'טיפה', '#0096c7', [['M50 6C50 6 18 46 18 64C18 82 32 94 50 94C68 94 82 82 82 64C82 46 50 6 50 6Z', 'f']]],
-    ['flame', 'להבה', '#e63946', [['M50 4C54 28 82 40 82 64C82 84 68 96 50 96C32 96 18 84 18 64C18 50 28 42 34 30C36 40 42 44 46 42C50 34 46 16 50 4Z', 'f']]],
-    ['leaf', 'עלה', '#2d6a4f', [['M12 88C12 44 40 14 90 10C88 62 60 88 12 88Z', 'f'], ['M16 84L58 42', 'x']]],
-    ['crown', 'כתר', '#ffb703', [['M10 82L8 30L32 52L50 14L68 52L92 30L90 82Z', 'f'], ['M12 68H88', 'x']]],
-    ['gem', 'יהלום', '#00b4d8', [['M26 18H74L96 42L50 92L4 42Z', 'f'], ['M4 42H96', 'x'], ['M36 42L50 18L64 42L50 92Z', 'x']]],
-    ['spade', 'ספייד', '#2b2d42', [['M50 6C50 6 8 40 8 62C8 78 22 84 34 78C40 76 44 72 46 68C46 80 42 88 34 94H66C58 88 54 80 54 68C56 72 60 76 66 78C78 84 92 78 92 62C92 40 50 6 50 6Z', 'f']]],
-    ['eye', 'עין', '#3a0ca3', [['M4 50Q50 6 96 50Q50 94 4 50Z', 's'], [ring(50, 50, 15), 's'], [ring(50, 50, 6), 'd']]],
-    ['smiley', 'סמיילי', '#ffd60a', [[ring(50, 50, 42), 'k'], [ring(50, 50, 42), 's'], [ring(36, 40, 5), 'd', '#1b1a22'], [ring(64, 40, 5), 'd', '#1b1a22'], ['M28 60Q50 84 72 60', 's', '#1b1a22']]],
-    ['infinity', 'אינסוף', '#7209b7', [['M50 50C62 30 90 30 90 50C90 70 62 70 50 50C38 30 10 30 10 50C10 70 38 70 50 50Z', 's', null, { w: 1.3 }]]],
-    ['circle', 'עיגול', '#e63946', [[ring(50, 50, 38), 's', null, { w: 1.4 }]]],
-    ['dot', 'נקודה', '#e63946', [[ring(50, 50, 18), 'd']]],
-    ['dots-three', 'שלוש נקודות', '#e63946', [[ring(18, 50, 11), 'd'], [ring(50, 50, 11), 'd'], [ring(82, 50, 11), 'd']]],
-    ['triangle', 'משולש', '#e76f51', [['M50 10L92 86H8Z', 's', null, { w: 1.3 }]]],
-    ['rhombus', 'מעוין', '#06d6a0', [['M50 6L92 50L50 94L8 50Z', 'f']]],
-    ['paw', 'כפה', '#8d5524', [[ring(20, 46, 10), 'f'], [ring(38, 26, 10), 'f'], [ring(62, 26, 10), 'f'], [ring(80, 46, 10), 'f'], ['M50 48C36 48 24 62 24 74C24 86 36 88 50 82C64 88 76 86 76 74C76 62 64 48 50 48Z', 'f']]],
-    ['butterfly', 'פרפר', '#f72585', [['M48 46C40 14 8 6 8 32C8 50 30 58 48 50Z', 'f', null, { m: 1 }], ['M48 54C30 58 16 70 22 84C30 96 46 78 48 56Z', 'f', null, { m: 1 }], ['M50 28C53 28 55 36 55 50C55 64 52 82 50 84C48 82 45 64 45 50C45 36 47 28 50 28Z', 'f', '#2b2d42'], ['M48 32C44 22 40 16 36 12', 's', '#2b2d42', { m: 1, w: .7 }]]],
-    ['anchor', 'עוגן', '#1d3557', [[ring(50, 18, 9), 's'], ['M50 27V90', 's'], ['M32 42H68', 's'], ['M12 62C14 82 32 90 50 90C68 90 86 82 88 62', 's'], ['M6 68L12 60L20 68', 's', null, { w: .8 }], ['M94 68L88 60L80 68', 's', null, { w: .8 }]]],
-    ['note', 'תו מוזיקלי', '#3a0ca3', [['M26 78A15 11 -20 1 0 58 70A15 11 -20 1 0 26 78Z', 'f'], ['M58 70V12L86 26V40L64 30', 's', null, { w: 1.2 }]]],
-    ['flower', 'פרח', '#f72585', [['M50 46C40 34 40 14 50 6C60 14 60 34 50 46Z', 'f', null, { n: 6, a: 60 }], [ring(50, 50, 11), 'f', '#ffb703']]],
-    ['snowflake', 'פתית שלג', '#48cae4', [['M50 8V92', 's', null, { n: 3, a: 60 }], ['M50 22L40 12M50 22L60 12M50 36L42 28M50 36L58 28', 's', null, { n: 6, a: 60, w: .8 }]]],
-    ['dice', 'קובייה', '#e63946', [[SQUARE, 'k'], [SQUARE, 's'], [ring(30, 30, 6), 'd'], [ring(70, 30, 6), 'd'], [ring(50, 50, 6), 'd'], [ring(30, 70, 6), 'd'], [ring(70, 70, 6), 'd']]]
-  ];
-  const INK = '#16181f', OUTLINE = '#1b1a22';
-  function renderMini(def, style, size) {
-    const c = mk(size, size), g = c.getContext('2d'), fine = style === 'fineline' || style === 'minimal', col = style === 'color';
-    const lw = style === 'fineline' ? 2.2 : style === 'minimal' ? 3.4 : style === 'blackwork' ? 7 : 5;
-    g.scale(size / 100, size / 100); g.lineJoin = 'round'; g.lineCap = 'round';
-    const run = (fn, o) => { for (let j = 0; j < (o.n || 1); j++) for (const mir of o.m ? [0, 1] : [0]) {
-      g.save(); if (mir) { g.translate(100, 0); g.scale(-1, 1); } g.translate(50, 50); g.rotate(j * (o.a || 0) * Math.PI / 180); g.translate(-50, -50); fn(); g.restore(); } };
-    for (const [d, mode, c2, o = {}] of def.mini.parts) {
-      const p = new Path2D(d), w = lw * (o.w || 1), tint = c2 || def.mini.color;
-      if (mode === 'k') { if (col) run(() => { g.fillStyle = tint; g.fill(p); }, o); continue; }
-      if (mode === 'x') {                                                  // a line through the solid shape: an outline in the fine styles
-        if (fine) run(() => { g.strokeStyle = INK; g.lineWidth = w * .7; g.stroke(p); }, o);
-        else run(() => { g.globalCompositeOperation = 'destination-out'; g.lineWidth = w * .8; g.stroke(p); }, o);
-        continue;
+  /* ---------- line designs: small symbols, mandalas, fine plants and sky ----------
+     Drawn here in code on a 100 x 100 box (no source image, so nothing to credit): thin, crisp lines with sharp corners.
+     A design is a list of parts [path, mode, options]. Modes: s = line, d = solid dot,
+     f = closed shape that hides whatever was drawn before it, so layers read cleanly (draw from the outside in).
+     Options: c = tint in the colour style, b = solid black in blackwork, h = dot shading in realism, w = line width factor,
+     n and a = n copies turned by a degrees around the centre, r = first angle, m = also the mirror image, t = matrix from at(). */
+  const f2 = v => +v.toFixed(2);
+  const rad = a => a * Math.PI / 180;
+  const pol = (r, a, cx = 50, cy = 50) => [f2(cx + r * Math.sin(rad(a))), f2(cy - r * Math.cos(rad(a)))];   // a = 0 points up
+  const ring = (cx, cy, r) => `M${f2(cx + r)} ${f2(cy)}A${r} ${r} 0 1 0 ${f2(cx - r)} ${f2(cy)}A${r} ${r} 0 1 0 ${f2(cx + r)} ${f2(cy)}Z`;
+  const star = (n, R, r, a0 = 0) => { let d = ''; for (let i = 0; i < n * 2; i++) d += (i ? 'L' : 'M') + pol(i % 2 ? r : R, a0 + i * 180 / n).join(' '); return d + 'Z'; };
+  const chord = (n, k, r, a0 = 0) => { let d = ''; for (let i = 0; i < n; i++) d += 'M' + pol(r, a0 + i * 360 / n).join(' ') + 'L' + pol(r, a0 + (i + k) * 360 / n).join(' '); return d; };   // straight threads between points of a circle
+  const petal = (r0, r1, w, tip = .3) => { const b = 50 - r0, t = 50 - r1, h = r1 - r0; return `M50 ${f2(b)}C${f2(50 - w * 1.5)} ${f2(b - h * .28)} ${f2(50 - w * tip)} ${f2(t + h * .3)} 50 ${f2(t)}C${f2(50 + w * tip)} ${f2(t + h * .3)} ${f2(50 + w * 1.5)} ${f2(b - h * .28)} 50 ${f2(b)}Z`; };
+  const kite = (r0, r1, w, at = .35) => `M50 ${f2(50 - r0)}L${f2(50 - w)} ${f2(50 - r0 - (r1 - r0) * at)}L50 ${f2(50 - r1)}L${f2(50 + w)} ${f2(50 - r0 - (r1 - r0) * at)}Z`;
+  const arch = (n, r, up) => { const [x1, y1] = pol(r, -180 / n), [x2, y2] = pol(r, 180 / n); return `M${x1} ${y1}Q${f2(x1 + (50 - x1) * .25)} ${f2(50 - r - up * .75)} 50 ${f2(50 - r - up)}Q${f2(x2 + (50 - x2) * .25)} ${f2(50 - r - up * .75)} ${x2} ${y2}`; };
+  const ray = (r0, r1) => `M50 ${f2(50 - r0)}V${f2(50 - r1)}`;
+  const leaf = (x, y, a, len, w) => { const [tx, ty] = pol(len, a, x, y), p = (k, s) => { const [mx, my] = pol(len * k, a, x, y), [ox, oy] = pol(w * s, a + 90, 0, 0); return f2(mx + ox) + ' ' + f2(my + oy); };
+    return `M${f2(x)} ${f2(y)}C${p(.25, 1)} ${p(.65, .9)} ${tx} ${ty}C${p(.65, -.9)} ${p(.25, -1)} ${f2(x)} ${f2(y)}Z`; };
+  const vein = (x, y, a, len) => `M${f2(x)} ${f2(y)}L${pol(len, a, x, y).join(' ')}`;
+  const sparkle = (cx, cy, r, q = .07, sx = 1) => { const p = (x, y) => f2(cx + x * r * sx) + ' ' + f2(cy + y * r); return `M${p(0, -1)}Q${p(q, -q)} ${p(1, 0)}Q${p(q, q)} ${p(0, 1)}Q${p(-q, q)} ${p(-1, 0)}Q${p(-q, -q)} ${p(0, -1)}Z`; };
+  const bez = (p, t) => { const u = 1 - t, q = i => u * u * u * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t * t * t * p[3][i], d = i => 3 * u * u * (p[1][i] - p[0][i]) + 6 * u * t * (p[2][i] - p[1][i]) + 3 * t * t * (p[3][i] - p[2][i]); return [q(0), q(1), Math.atan2(d(0), -d(1)) * 180 / Math.PI]; };
+  const curve = p => `M${p[0].join(' ')}C${p[1].join(' ')} ${p[2].join(' ')} ${p[3].join(' ')}`;
+  // at(parts, x, y, size, turn, squash): the same drawing, smaller or turned, centred on x, y
+  const at = (parts, x, y, s = 1, turn = 0, sy = 1) => parts.map(([d, m, o = {}]) => [d, m, { ...o, t: [...(o.t || []), [x, y, s, turn, sy]] }]);
+  // a stem with pairs of leaves that get smaller towards the tip
+  function sprig(p, n, len, w, { from = .2, open = 52, tip = true, alt = false, c = '#5b7f5a', v = true, b = 1 } = {}) {
+    const out = [[curve(p), 's', { w: .9 }]];
+    for (let i = 0; i < n; i++) {
+      const t = from + (1 - from) * i / n, [x, y, a] = bez(p, t), k = 1 - .5 * t;
+      for (const s of alt ? [i % 2 ? 1 : -1] : [-1, 1]) {
+        out.push([leaf(x, y, a + s * open, len * k, w * k), 'f', { c, b, h: 1 }]);
+        if (v) out.push([vein(x, y, a + s * open, len * k * .7), 's', { w: .55 }]);
       }
-      if (mode === 'd') run(() => { g.fillStyle = col ? (c2 || OUTLINE) : INK; g.fill(p); if (fine) { g.strokeStyle = g.fillStyle; g.lineWidth = lw * .6; g.stroke(p); } }, o);
-      else if (mode === 's') run(() => {
-        if (col) { g.strokeStyle = OUTLINE; g.lineWidth = w + 3.6; g.stroke(p); }
-        g.strokeStyle = col ? tint : INK; g.lineWidth = w; g.stroke(p);
-      }, o);
-      else run(() => {                                                    // f
-        if (!fine) { g.fillStyle = col ? tint : INK; g.fill(p, 'evenodd'); }
-        g.strokeStyle = col ? OUTLINE : INK; g.lineWidth = col ? 3.6 : lw; g.stroke(p);
-      }, o);
+    }
+    if (tip) { const [x, y, a] = bez(p, 1); out.push([leaf(x, y, a, len * .55, w * .5), 'f', { c, b, h: 1 }]); }
+    return out;
+  }
+  const dots = (n, r, s, o = {}) => [ring(50, 50 - r, s), 'd', { n, a: 360 / n, ...o }];
+  const around = (n, d, m, o = {}) => [d, m, { n, a: 360 / n, ...o }];
+
+  const RED = '#c8324a', ROSE = '#e58aa0', GOLD = '#d9a036', BLUE = '#4d7ea8', SKY = '#9cc3dc', PLUM = '#7a5aa6', LILAC = '#b9a2d8', GREEN = '#5b7f5a', TEAL = '#3f8f8b';
+  const HEART = 'M50 86C24 66 12 50 12 34C12 21 21 13 31 13C40 13 47 19 50 28C53 19 60 13 69 13C79 13 88 21 88 34C88 50 76 66 50 86Z';
+  const CRESCENT = 'M62 8A43 43 0 1 0 62 92A50 50 0 0 1 62 8Z';
+  const LOTUS = [
+    ['M50 72C34 74 14 66 4 46C20 44 38 54 50 72Z', 'f', { m: 1, c: ROSE, h: 1 }], ['M50 72C32 66 18 48 18 28C34 34 48 52 50 72Z', 'f', { m: 1, c: ROSE, b: 1, h: 1 }],
+    ['M50 72C38 58 34 38 50 14C66 38 62 58 50 72Z', 'f', { c: '#f0b3c1', h: 1 }], ['M50 72C45 58 45 44 50 32C55 44 55 58 50 72Z', 's', { w: .6 }]];
+  const DAISY = [around(14, petal(9, 44, 5.2, .9), 'f', { c: '#fbf3e4', h: 1 }), around(14, ray(14, 30), 's', { w: .5 }), [ring(50, 50, 10), 'f', { c: GOLD, b: 1, h: 1 }], dots(8, 6, .9), dots(1, 0, 1)];
+
+  const MINI = [
+    ['heart', 'לב', [[HEART, 'f', { c: RED, b: 1, h: 1 }]]],
+    ['heart-line', 'לב בקו אחד', [['M4 70C22 74 40 64 50 50C62 34 72 18 60 14C52 12 49 22 50 28C49 20 42 12 34 18C24 26 40 48 52 60C64 72 82 74 96 66', 's']]],
+    ['heart-broken', 'לב שבור', [[HEART, 'f', { c: RED, b: 1, h: 1 }], ['M50 28L43 39L56 49L45 60L53 70L50 86', 's', { w: .9, cut: 1 }]]],
+    ['hearts-two', 'שני לבבות', [...at([[HEART, 'f', { c: ROSE, h: 1 }]], 64, 40, .62, 14), ...at([[HEART, 'f', { c: RED, b: 1, h: 1 }]], 36, 60, .62, -14)]],
+    ['heartbeat', 'דופק', [['M2 54H26L32 44L38 54H44L50 20L58 82L64 54H70', 's'], ...at([[HEART, 'f', { c: RED, b: 1 }]], 84, 54, .28)]],
+    ['star', 'כוכב', [[star(5, 46, 18), 'f', { c: GOLD, b: 1, h: 1 }]]],
+    ['star-north', 'כוכב הצפון', [around(4, ray(6, 26), 's', { r: 45, w: .7 }), [sparkle(50, 50, 48, .06, .62), 'f', { c: GOLD, b: 1 }], ['M50 2V98M20 50H80', 's', { w: .5 }]]],
+    ['sparkle', 'ניצוץ', [[sparkle(50, 50, 46), 'f', { c: GOLD, b: 1 }]]],
+    ['sparkles', 'ניצוצות', [[sparkle(40, 56, 34), 'f', { c: GOLD, b: 1 }], [sparkle(78, 24, 16), 'f', { c: GOLD, b: 1 }], [sparkle(80, 76, 9), 'f', { c: GOLD, b: 1 }], [ring(62, 14, 1.2), 'd'], [ring(92, 48, 1.2), 'd']]],
+    ['constellation', 'קבוצת כוכבים', [['M10 72L30 50L48 58L66 34L90 22M66 34L78 62', 's', { w: .6 }], ...[[10, 72, 5], [30, 50, 7], [48, 58, 4], [66, 34, 8], [90, 22, 6], [78, 62, 5]].map(([x, y, r]) => [sparkle(x, y, r, .12), 'f', { c: GOLD, b: 1 }])]],
+    ['moon', 'ירח', [...at([[CRESCENT, 'f', { c: LILAC, b: 1, h: 1 }]], 56, 50, 1, -24)]],
+    ['moon-star', 'ירח וכוכב', [...at([[CRESCENT, 'f', { c: LILAC, b: 1, h: 1 }]], 48, 50, .92, -20), [sparkle(66, 44, 15, .07, .7), 'f', { c: GOLD, b: 1 }], [ring(82, 24, 1.2), 'd'], [ring(84, 62, 1), 'd']]],
+    ['sun', 'שמש', [around(16, kite(24, 46, 2.2, .2), 'f', { c: GOLD, b: 1 }), around(16, ray(24, 34), 's', { r: 11.25, w: .6 }), [ring(50, 50, 20), 'f', { c: '#f0c56b', h: 1 }], [ring(50, 50, 15), 's', { w: .5 }]]],
+    ['planet', 'כוכב לכת', [[ring(50, 50, 24), 'f', { c: LILAC, h: 1 }], ['M27 42Q50 50 73 41M28 60Q50 68 71 60', 's', { w: .5 }], ['M29 62C10 74 2 82 6 86C12 92 44 76 66 58C88 40 98 22 94 16C91 12 80 17 70 25', 's'], [sparkle(20, 24, 7, .1), 'f', { c: GOLD, b: 1 }], [ring(84, 74, 1.2), 'd']]],
+    ['cloud', 'ענן', [['M24 74C8 74 6 54 22 52C20 34 42 28 50 42C58 28 80 34 78 50C94 50 94 74 78 74Z', 'f', { c: SKY, h: 1 }], ['M40 56C40 48 50 44 57 50', 's', { w: .6 }]]],
+    ['drop', 'טיפה', [['M50 6C46 24 24 46 24 66C24 82 36 93 50 93C64 93 76 82 76 66C76 46 54 24 50 6Z', 'f', { c: SKY, b: 1, h: 1 }], ['M34 66C34 76 40 83 48 84', 's', { w: .6, cut: 1 }]]],
+    ['wave', 'גל', [['M4 74C26 74 30 30 58 30C76 30 84 46 76 56C70 64 58 60 60 51', 's'], ['M20 74C38 74 40 44 58 41C68 40 73 48 69 53M36 74C48 74 48 58 55 55', 's', { w: .6 }], ['M4 74H96M20 82H84M36 89H70', 's', { w: .7 }]]],
+    ['mountain', 'הרים', [['M4 80L34 30L48 52L62 20L96 80Z', 'f', { c: SKY, h: 1 }], ['M27 42L33 48L37 43L42 47M53 38L59 45L65 38L72 44', 's', { w: .6 }], ['M4 86H96', 's', { w: .6 }]]],
+    ['flame', 'להבה', [['M52 4C56 28 80 42 80 66C80 84 66 95 50 95C34 95 20 84 20 66C20 52 30 44 34 32C38 40 42 43 46 42C52 32 48 18 52 4Z', 'f', { c: '#e0663c', b: 1, h: 1 }], ['M50 88C40 88 35 80 37 71C39 63 47 60 49 50C56 58 64 66 63 76C62 84 57 88 50 88Z', 'f', { c: GOLD }]]],
+    ['leaf', 'עלה', [[leaf(50, 88, 0, 80, 26), 'f', { c: GREEN, b: 1, h: 1 }], ['M50 96V20M50 74L36 60M50 74L64 60M50 58L37 45M50 58L63 45M50 42L41 32M50 42L59 32', 's', { w: .6, cut: 1 }]]],
+    ['sprig', 'ענף קטן', sprig([[36, 96], [42, 70], [44, 40], [60, 10]], 6, 22, 5)],
+    ['flower', 'פרח', DAISY],
+    ['tulip', 'צבעוני', [['M50 46V96', 's'], [leaf(50, 92, -26, 40, 7), 'f', { c: GREEN, b: 1, h: 1 }], [leaf(50, 88, 24, 32, 6), 'f', { c: GREEN, b: 1, h: 1 }], ['M34 10C28 26 30 46 50 48C70 46 72 26 66 10L57 20L50 6L43 20Z', 'f', { c: ROSE, h: 1 }], ['M43 20C40 32 44 42 50 48C56 42 60 32 57 20', 's', { w: .6 }]]],
+    ['lotus', 'לוטוס', at(LOTUS, 50, 58, 1)],
+    ['butterfly', 'פרפר', [['M49 46C44 22 22 8 6 12C6 34 22 52 49 52Z', 'f', { m: 1, c: BLUE, b: 1, h: 1 }], ['M49 52C32 52 18 62 22 80C34 88 48 72 49 56Z', 'f', { m: 1, c: SKY, h: 1 }], ['M48 48C40 34 28 22 14 18M48 50C36 44 24 36 14 32M48 56C40 62 34 68 30 76', 's', { m: 1, w: .5, cut: 1 }], ['M50 34C52 40 52 66 50 78C48 66 48 40 50 34Z', 'd'], ['M49.5 36C47 26 43 20 37 17', 's', { m: 1, w: .6 }]]],
+    ['bee', 'דבורה', [['M47 42C36 20 14 18 10 28C8 40 28 48 47 46Z', 'f', { m: 1, c: SKY, h: 1 }], ['M46 41C34 30 24 26 16 28', 's', { m: 1, w: .5 }], ['M50 36C60 40 62 62 50 84C38 62 40 40 50 36Z', 'f', { c: GOLD }], ['M42.4 48Q50 52 57.6 48M41.8 56Q50 60 58.2 56M43 64Q50 68 57 64M45.6 72Q50 75 54.4 72', 's', { w: 2 }], [ring(50, 31, 5), 'd'], ['M48 27C46 21 43 18 39 17', 's', { m: 1, w: .6 }]]],
+    ['birds', 'ציפורים', [['M8 46C18 34 28 36 34 46C40 34 52 32 62 40C50 40 42 44 34 54C28 46 18 44 8 46Z', 'd'], ['M54 22C60 15 66 16 70 22C74 15 81 14 87 19C80 19 75 21 70 27C66 22 60 21 54 22Z', 'd'], ['M62 70C67 64 72 65 75 70C78 64 84 63 89 67C83 67 79 69 75 74C72 70 67 69 62 70Z', 'd']]],
+    ['feather', 'נוצה', [['M22 92C26 60 38 28 76 6C80 38 62 66 30 80Z', 'f', { c: TEAL, b: 1, h: 1 }], ['M18 98C30 66 48 38 76 6', 's', { cut: 1 }], ['M33 70L31 56M40 58L39 42M48 47L50 30M57 35L62 18M33 70L47 69M40 58L58 56M48 47L68 42M57 35L75 27', 's', { w: .5, cut: 1 }]]],
+    ['paw', 'כפה', [[ring(19, 46, 8), 'f', { c: '#b98a62', b: 1, h: 1 }], [ring(38, 25, 9), 'f', { c: '#b98a62', b: 1, h: 1 }], [ring(62, 25, 9), 'f', { c: '#b98a62', b: 1, h: 1 }], [ring(81, 46, 8), 'f', { c: '#b98a62', b: 1, h: 1 }], ['M50 46C36 46 24 62 24 74C24 86 38 86 50 80C62 86 76 86 76 74C76 62 64 46 50 46Z', 'f', { c: '#b98a62', b: 1, h: 1 }]]],
+    ['crown', 'כתר', [['M12 78L6 32L30 54L50 18L70 54L94 32L88 78Z', 'f', { c: GOLD, h: 1 }], ['M12 78H88V86H12Z', 'f', { c: GOLD, b: 1 }], [ring(6, 28, 3), 'f', { c: RED, b: 1 }], [ring(50, 13, 3.4), 'f', { c: RED, b: 1 }], [ring(94, 28, 3), 'f', { c: RED, b: 1 }]]],
+    ['gem', 'יהלום', [['M26 18H74L96 42L50 92L4 42Z', 'f', { c: SKY, h: 1 }], ['M4 42H96M26 18L34 42L50 18L66 42L74 18M34 42L50 92L66 42', 's', { w: .7 }]]],
+    ['key', 'מפתח', [['M50 40V94M50 92H63V86H50M50 80H59V74H50', 's'], ['M50 42C34 34 26 24 32 14C38 6 47 10 50 18C53 10 62 6 68 14C74 24 66 34 50 42Z', 'f', { c: GOLD, b: 1, h: 1 }], ['M46 47H54M46 51H54', 's', { w: .7 }]]],
+    ['eye', 'עין', [around(9, ray(34, 42), 's', { r: -56, a: 14, w: .6 }), ['M4 54Q50 14 96 54Q50 90 4 54Z', 'f', { c: '#f4f1ea' }], [ring(50, 53, 17), 'f', { c: BLUE, h: 1 }], [ring(50, 53, 7), 'd'], [sparkle(56, 46, 4, .2), 'f', { c: '#ffffff' }]]],
+    ['arrow', 'חץ', [['M12 88L84 16', 's'], ['M92 8L70 18L82 30Z', 'f', { c: PLUM, b: 1 }], ['M12 88L6 76L20 62L24 76ZM12 88L24 94L38 80L24 76Z', 'f', { c: PLUM, h: 1 }], ['M24 76L12 88', 's']]],
+    ['arrows-crossed', 'חצים מוצלבים', [['M16 84L80 20M84 84L20 20', 's'], ['M88 12L68 20L80 32Z', 'f', { b: 1, c: RED, m: 1 }], ['M12 88L10 76L24 66L25 75L34 76L24 90Z', 'f', { m: 1, c: ROSE, h: 1 }]]],
+    ['compass', 'מצפן', [[ring(50, 50, 44), 's'], [ring(50, 50, 40), 's', { w: .5 }], around(24, ray(40, 44), 's', { w: .5 }), around(4, kite(6, 30, 4, .2), 'f', { r: 45, c: SKY }), around(4, kite(0, 38, 6, .2), 'f', { c: BLUE, b: 1, h: 1 }), [ring(50, 50, 2.4), 'd']]],
+    ['anchor', 'עוגן', [[ring(50, 14, 7), 's'], ['M50 21V92M34 32H66', 's'], ['M10 58C14 80 32 91 50 93C68 91 86 80 90 58C80 74 66 82 50 83C34 82 20 74 10 58Z', 'f', { c: BLUE, b: 1, h: 1 }], ['M10 58L4 70M10 58L20 66', 's', { m: 1, w: .8 }]]],
+    ['plane', 'מטוס נייר', [['M94 10L6 44L38 56Z', 'f', { c: '#f4f1ea' }], ['M94 10L38 56L50 86Z', 'f', { c: SKY, b: 1, h: 1 }], ['M38 56L36 82L46 72', 's', { w: .8 }], ['M28 74C20 84 12 84 6 92', 's', { w: .6 }]]],
+    ['infinity', 'אינסוף', [['M50 50C62 28 94 28 94 50C94 72 62 72 50 50C38 28 6 28 6 50C6 72 38 72 50 50Z', 's']]],
+    ['infinity-heart', 'אינסוף ולב', [['M50 54C62 32 94 32 94 54C94 74 64 74 50 54C36 34 6 34 6 54C6 72 32 74 46 58', 's'], ...at([[HEART, 'f', { c: RED, b: 1 }]], 50, 26, .24)]],
+    ['note', 'תו מוזיקלי', [['M34 78V18L78 10V68', 's'], ['M34 26L78 18', 's', { w: 1.6 }], ['M34 78C34 86 14 90 14 81C14 74 30 70 34 78ZM78 68C78 76 58 80 58 71C58 64 74 60 78 68Z', 'd']]],
+    ['lightning', 'ברק', [['M60 4L22 54H46L38 96L78 40H54Z', 'f', { c: GOLD, b: 1, h: 1 }]]],
+    ['snowflake', 'פתית שלג', [around(6, ray(0, 46), 's'), around(6, 'M50 16L42 8M50 16L58 8M50 26L39 16M50 26L61 16M50 36L43 30M50 36L57 30', 's', { w: .7 }), [star(6, 8, 4), 'f', { c: SKY, b: 1 }]]],
+    ['triangles', 'משולשים', [['M36 16L68 76H4Z', 'f', { c: LILAC, h: 1 }], ['M64 16L96 76H32Z', 's'], ['M50 44L67 76H33Z', 's', { w: .6 }], [ring(50, 88, 1.4), 'd'], [ring(50, 8, 1.4), 'd']]],
+    ['semicolon', 'נקודה־פסיק', [...at([[HEART, 'f', { c: RED, b: 1 }]], 50, 28, .3), ['M56 60C62 72 56 86 42 92C50 84 50 78 46 72C40 64 52 52 56 60Z', 'd']]],
+    ['cherries', 'דובדבנים', [['M30 62C34 40 48 22 70 10C68 32 70 46 72 58', 's'], [leaf(70, 10, -70, 34, 8), 'f', { c: GREEN, b: 1, h: 1 }], [ring(28, 76, 15), 'f', { c: RED, b: 1, h: 1 }], [ring(73, 73, 15), 'f', { c: RED, b: 1, h: 1 }], ['M20 72C21 68 24 66 27 66M65 69C66 65 69 63 72 63', 's', { w: .6, cut: 1 }]]]
+  ];
+
+  const MANDALAS = [
+    ['mandala-lotus', 'מנדלת לוטוס', [dots(24, 47.5, .7), around(12, petal(22, 45, 7, .5), 'f', { r: 15, c: LILAC, h: 1 }), around(12, petal(18, 41, 6.4, .5), 'f', { c: PLUM, b: 1, h: 1 }), around(12, petal(20, 33, 2.4, .5), 's', { w: .55, cut: 1 }), [ring(50, 50, 21), 'f', { c: '#f4edf9' }], [ring(50, 50, 19), 's', { w: .5 }], around(12, petal(7, 18, 3, .5), 'f', { c: LILAC, h: 1 }), [ring(50, 50, 7), 'f', { c: GOLD }], around(8, petal(1, 6, 1.6), 's', { w: .5 }), dots(1, 0, .9)]],
+    ['mandala-star', 'מנדלת כוכב', [around(16, ray(40, 47), 's', { w: .6 }), dots(16, 48, .7, { r: 11.25 }), around(8, kite(20, 46, 6.5, .42), 'f', { r: 22.5, c: SKY, h: 1 }), around(8, kite(14, 40, 7, .4), 'f', { c: BLUE, b: 1, h: 1 }), around(8, ray(20, 40), 's', { w: .5, cut: 1 }), [ring(50, 50, 19), 'f', { c: '#eef5fa' }], [chord(16, 5, 19), 's', { w: .5 }], [ring(50, 50, 7.4), 'f', { c: GOLD, b: 1 }], [star(8, 6, 2.6), 'f', { c: '#fff' }]]],
+    ['mandala-lace', 'מנדלת תחרה', [around(20, arch(20, 41, 6), 's'), dots(20, 43.4, .7), [ring(50, 50, 41), 'f', { c: '#fbeef1' }], [ring(50, 50, 39.6), 's', { w: .5 }], around(20, petal(28, 39, 2.8, .4), 'f', { c: ROSE, b: 1, h: 1 }), [ring(50, 50, 28), 'f', { c: '#fff7f3' }], [chord(20, 7, 28), 's', { w: .45 }], [ring(50, 50, 13), 'f', { c: ROSE }], around(10, petal(3, 12, 2.6, .5), 'f', { c: '#fff7f3', h: 1 }), [ring(50, 50, 3), 'f', { c: RED, b: 1 }]]],
+    ['mandala-sun', 'מנדלת שמש', [around(24, ray(33, 47), 's', { r: 7.5, w: .55 }), around(12, kite(28, 48, 3.2, .3), 'f', { c: GOLD, b: 1, h: 1 }), around(12, kite(28, 41, 2.4, .3), 'f', { r: 15, c: '#f0c56b' }), [ring(50, 50, 29), 'f', { c: '#fdf3dc' }], [ring(50, 50, 27.4), 's', { w: .5 }], around(12, petal(14, 27, 4.4, .4), 'f', { c: '#f0c56b', h: 1 }), [ring(50, 50, 14), 'f', { c: '#fdf3dc' }], [star(12, 12.6, 6.4), 'f', { c: GOLD, b: 1 }], [ring(50, 50, 4), 'f', { c: '#fdf3dc' }], dots(1, 0, 1)]],
+    ['mandala-thread', 'מנדלת חוטים', [[ring(50, 50, 46), 's', { w: .7 }], [chord(24, 9, 46), 's', { w: .4 }], [chord(24, 7, 46, 7.5), 's', { w: .4 }], dots(24, 46, .8), [ring(50, 50, 17), 'f', { c: '#e9f3f2' }], around(12, kite(5, 16, 2.4, .5), 'f', { c: TEAL, b: 1, h: 1 }), [ring(50, 50, 5), 'f', { c: GOLD }], [star(6, 4, 1.8), 's', { w: .5 }]]],
+    ['mandala-frost', 'מנדלת קרח', [around(8, ray(8, 48), 's'), around(8, 'M50 10L45 4M50 10L55 4M50 17L42 9M50 17L58 9M50 24L43 17M50 24L57 17', 's', { w: .6 }), around(8, kite(16, 38, 4, .5), 'f', { r: 22.5, c: SKY, h: 1 }), dots(8, 41, .9, { r: 22.5 }), [star(8, 22, 13), 'f', { c: '#eef5fa' }], [star(8, 16, 9, 22.5), 's', { w: .6 }], [star(8, 9, 4), 'f', { c: BLUE, b: 1 }]]],
+    ['mandala-half', 'חצי מנדלה', at([[ring(50, 50, .1), 's', { w: .1 }], [petal(26, 48, 7, .5), 'f', { n: 8, a: 22.5, r: -78.75, c: LILAC, h: 1 }], [petal(20, 42, 6.4, .5), 'f', { n: 7, a: 22.5, r: -67.5, c: PLUM, b: 1, h: 1 }], [ray(26, 38), 's', { n: 7, a: 22.5, r: -67.5, w: .5, cut: 1 }], ['M26 50A24 24 0 0 1 74 50Z', 'f', { c: '#f4edf9' }], ['M28.5 50A21.5 21.5 0 0 1 71.5 50', 's', { w: .5 }], [petal(9, 21, 3.6, .5), 'f', { n: 7, a: 22.5, r: -67.5, c: LILAC, h: 1 }], ['M41 50A9 9 0 0 1 59 50Z', 'f', { c: GOLD, b: 1 }], ['M2 50H98', 's', { w: .8 }], [ring(50, 54.5, .9), 'd'], ['M50 58L47 63L50 72L53 63Z', 'f', { c: PLUM, b: 1 }], ['M34 50V58M66 50V58M18 50V54M82 50V54', 's', { w: .5 }], [ring(34, 60, 1), 'd', { m: 1 }], [ring(18, 56, .8), 'd', { m: 1 }]], 50, 62, 1)],
+    ['mandala-moon', 'מנדלת ירח', [...at([[CRESCENT, 'f', { c: LILAC, h: 1 }]], 50, 44, .86, -90), ['M50 82.9V80', 's', { w: .1 }], ...at([around(12, petal(8, 40, 7, .5), 'f', { c: '#f4edf9', h: 1 }), around(12, petal(8, 26, 3.4, .5), 'f', { c: PLUM, b: 1 }), [ring(50, 50, 10), 'f', { c: GOLD }], dots(6, 6, 1)], 50, 32, .5), ['M50 80V88M36 77V83M64 77V83', 's', { w: .5 }], ['M50 88L47.6 92L50 99L52.4 92Z', 'f', { c: PLUM, b: 1 }], [ring(36, 85, 1.1), 'd', { m: 1 }]]],
+    ['mandala-pendant', 'מנדלת תליון', [['M50 2V12', 's', { w: .5 }], [ring(50, 3, 1.2), 'd'], ['M50 12L44 20L50 30L56 20Z', 'f', { c: TEAL, b: 1 }], ...at([around(16, petal(20, 46, 5.6, .5), 'f', { c: TEAL, h: 1 }), [ring(50, 50, 22), 'f', { c: '#e9f3f2' }], around(8, petal(5, 21, 5, .5), 'f', { c: '#a9d2cf', b: 1, h: 1 }), [ring(50, 50, 5), 'f', { c: GOLD }]], 50, 48, .5), ['M50 71V78M40 69V74M60 69V74M31 63V66M69 63V66', 's', { w: .5 }], [kite(-28, -48, 2.6, .3), 'f', { c: TEAL, b: 1 }], [ring(40, 76, 1.1), 'd', { m: 1 }], [ring(31, 68, .9), 'd', { m: 1 }]]],
+    ['mandala-lotus-line', 'לוטוס ומנדלה', [...at([around(16, kite(28, 47, 2.6, .3), 'f', { c: GOLD, b: 1 }), around(16, ray(30, 40), 's', { r: 11.25, w: .5 }), [ring(50, 50, 30), 'f', { c: '#fdf3dc' }], [ring(50, 50, 28), 's', { w: .5 }]], 50, 40, .8), ...at(LOTUS, 50, 52, .72), ['M50 72V84M44 78L50 84L56 78', 's', { w: .6 }], [ring(50, 88, 1.2), 'd'], [ring(50, 93, .9), 'd'], [ring(50, 97, .6), 'd']]],
+    ['unalome', 'אונאלומה', [['M50 94V84C50 76 72 80 72 69C72 58 30 65 30 53C30 42 64 47 64 38C64 32 40 32 40 39.5C40 45 58 45 57 39.5C56 36 46 36.5 47 39.5', 's'], [ring(50, 97, .8), 'd'], ...at(LOTUS, 50, 18, .38), [ring(50, 2, 1.1), 'd']]],
+    ['wind-rose', 'שושנת הרוחות', [[ring(50, 50, 34), 's', { w: .7 }], [ring(50, 50, 31.5), 's', { w: .5 }], around(48, ray(31.5, 34), 's', { w: .4 }), around(8, kite(0, 30, 3.4, .22), 'f', { r: 22.5, c: SKY }), around(4, kite(0, 39, 5.4, .2), 'f', { r: 45, c: '#dbe8f1', h: 1 }), around(4, kite(0, 49, 6.6, .2), 'f', { c: BLUE, h: 1 }), around(4, 'M50 50L56.6 40.2L50 1Z', 'f', { b: 1, c: '#2d5475' }), [ring(50, 50, 3), 'f', { c: GOLD }]]],
+    ['flower-of-life', 'פרח החיים', [[ring(50, 50, 46), 's'], [ring(50, 50, 44), 's', { w: .5 }], [ring(50, 50, 14.6), 's', { w: .7 }], [ring(50, 35.4, 14.6), 's', { n: 6, a: 60, w: .7 }], [ring(50, 20.8, 14.6), 's', { n: 6, a: 60, w: .7 }], [ring(50, 24.7, 14.6), 's', { n: 6, a: 60, r: 30, w: .7 }]]],
+    ['sacred-cube', 'קובייה מקודשת', [[star(6, 47, 40.7), 's', { w: .7 }], [chord(6, 2, 47), 's', { w: .6 }], [chord(6, 3, 47), 's', { w: .5 }], [ring(50, 50, 23.5), 'f', { c: LILAC, h: 1 }], [chord(6, 2, 23.5, 30), 's', { w: .6 }], [chord(6, 1, 23.5, 30), 's', { w: .6 }], [chord(6, 3, 23.5), 's', { w: .4 }], dots(6, 47, 1.6), dots(6, 23.5, 1.2, { r: 30 }), dots(1, 0, 1.6)]],
+    ['eye-mandala', 'עין ומנדלה', [around(24, ray(37, 47), 's', { w: .5 }), around(12, kite(33, 48, 2.2, .3), 'f', { r: 7.5, c: GOLD, b: 1 }), [ring(50, 50, 35), 'f', { c: '#eef5fa' }], [ring(50, 50, 33), 's', { w: .5 }], ['M18 50Q50 20 82 50Q50 80 18 50Z', 'f', { c: '#ffffff' }], ['M24 50Q50 27 76 50', 's', { w: .5 }], [ring(50, 50, 12), 'f', { c: BLUE, h: 1 }], around(18, ray(5.5, 11), 's', { w: .4 }), [ring(50, 50, 5), 'd']]],
+    ['diamond-ornament', 'עיטור מעוינים', [['M50 2L66 50L50 98L34 50Z', 'f', { c: '#f4edf9' }], ['M50 14L61 50L50 86L39 50Z', 'f', { c: LILAC, h: 1 }], ['M50 28L57 50L50 72L43 50Z', 'f', { c: PLUM, b: 1 }], ['M34 50L22 38L10 50L22 62Z', 'f', { m: 1, c: LILAC, b: 1, h: 1 }], ['M10 50H2M22 38V28M22 62V72', 's', { m: 1, w: .6 }], [ring(22, 25, 1.2), 'd', { m: 1 }], [ring(22, 75, 1.2), 'd', { m: 1 }], [ring(50, 50, 1.6), 'f', { c: '#fff' }]]]
+  ];
+
+  const stemOf = (x0, x1, bend, y0 = 98, y1 = 14) => [[x0, y0], [x0 + bend, y0 - (y0 - y1) * .35], [x1 - bend, y1 + (y0 - y1) * .3], [x1, y1]];
+  const lavender = (x0, x1, bend, y1) => { const p = stemOf(x0, x1, bend, 98, y1), out = [[curve(p), 's', { w: .8 }]];
+    for (let i = 0; i < 9; i++) { const [x, y, a] = bez(p, .52 + i * .055), k = 1 - i * .06; for (const s of [-1, 1]) out.push([leaf(x, y, a + s * 42, 9 * k, 3 * k), 'f', { c: PLUM, b: 1, h: 1 }]); }
+    const [x, y, a] = bez(p, 1); out.push([leaf(x, y, a, 7, 2.2), 'f', { c: PLUM, b: 1 }]); return out; };
+  const POPPY = [['M50 60C30 66 8 54 10 34C20 22 40 26 50 44C60 26 80 22 90 34C92 54 70 66 50 60Z', 'f', { c: RED, h: 1 }], ['M50 60C34 56 28 34 38 16C46 12 54 12 62 16C72 34 66 56 50 60Z', 'f', { c: '#d95068', b: 1, h: 1 }], ['M50 58C46 46 44 34 46 22M50 58C54 46 56 34 54 22', 's', { w: .5, cut: 1 }]];
+  const BLOSSOM = [around(5, 'M50 48C36 42 32 22 42 10L50 15L58 10C68 22 64 42 50 48Z', 'f', { c: '#f4c3cf', h: 1 }), around(5, ray(6, 20), 's', { w: .5 }), around(10, ray(4, 13), 's', { w: .5, r: 18 }), dots(10, 14, 1, { r: 18 }), [ring(50, 50, 3), 'f', { c: GOLD, b: 1 }]];
+  const FINE_PLANTS = [
+    ['olive', 'ענף זית', [...sprig([[22, 94], [30, 66], [56, 52], [78, 8]], 13, 25, 3.8, { alt: true, open: 40, from: .12 }), ...[[35, 62], [60, 45]].map(([x, y]) => [`M${x} ${y}C${x + 6} ${y + 1} ${x + 7} ${y + 9} ${x + 3} ${y + 12}C${x - 3} ${y + 11} ${x - 4} ${y + 4} ${x} ${y}Z`, 'f', { c: '#6d7d3c', b: 1, h: 1 }])]],
+    ['fern', 'שרך', (() => { const p = [[30, 98], [34, 66], [46, 34], [74, 6]], out = [[curve(p), 's', { w: .9 }]]; for (let i = 0; i < 15; i++) { const t = .16 + i * .055, [x, y, a] = bez(p, t), L = 25 * Math.sin(Math.PI * Math.min(1, .28 + t * .72)) + 2; for (const s of [-1, 1]) out.push([leaf(x, y, a + s * 62, L, 2.3), 'f', { c: GREEN, b: 1, h: 1 }]); } return out; })()],
+    ['lavender', 'לבנדר', [...lavender(44, 22, -4, 22), ...lavender(56, 80, 4, 26), ...lavender(50, 52, 2, 8), ['M42 80Q50 84 58 80M42 83Q50 87 58 83', 's', { w: .7 }]]],
+    ['eucalyptus', 'אקליפטוס', (() => { const p = [[62, 98], [58, 66], [38, 40], [40, 6]], out = [[curve(p), 's', { w: .9 }]]; for (let i = 0; i < 7; i++) { const [x, y, a] = bez(p, .08 + i * .145), r = 8.6 - i * .8; for (const s of [-1, 1]) { const [cx, cy] = pol(r + 1.4, a + s * 66, x, y); out.push([vein(x, y, a + s * 66, 2), 's', { w: .7 }], [ring(cx, cy, f2(r)), 'f', { c: TEAL, b: i % 2, h: 1 }], [vein(...pol(1.6, a + s * 66, x, y), a + s * 66, r * 1.3), 's', { w: .5 }]); } } return out; })()],
+    ['poppy', 'פרג', [[curve([[54, 98], [58, 78], [44, 64], [49, 34]]), 's'], [curve([[54, 90], [66, 76], [76, 66], [78, 50]]), 's', { w: .8 }], ['M78 50C72 46 72 36 78 32C84 36 84 46 78 50Z', 'f', { c: GREEN, b: 1, h: 1 }], [leaf(53, 84, -58, 32, 5), 'f', { c: GREEN, b: 1, h: 1 }], ...at(POPPY, 47, 32, .72, -8)]],
+    ['daisy', 'חרצית', [[curve([[46, 98], [50, 80], [58, 66], [54, 50]]), 's'], [leaf(49, 84, -50, 28, 5), 'f', { c: GREEN, b: 1, h: 1 }], [leaf(53, 72, 56, 24, 4.4), 'f', { c: GREEN, b: 1, h: 1 }], ...at(DAISY, 52, 32, .7, 8, .86)]],
+    ['cherry-branch', 'ענף דובדבן', [['M4 86C28 78 44 66 60 48C70 36 80 24 96 14', 's', { w: 1.3 }], ['M40 70C40 56 34 46 26 38M64 44C76 46 84 52 90 62', 's', { w: .9 }], ...at(BLOSSOM, 28, 32, .42), ...at(BLOSSOM, 58, 50, .5, 20), ...at(BLOSSOM, 88, 66, .32, 40), ...at(BLOSSOM, 80, 24, .36, 10), [leaf(24, 80, 20, 16, 3.4), 'f', { c: GREEN, b: 1 }], [ring(48, 78, 2.6), 'f', { c: ROSE, b: 1 }], ['M50 62L48 75', 's', { w: .6 }]]],
+    ['bouquet', 'זר פרחי שדה', [...sprig(stemOf(48, 20, -3, 94, 26), 6, 14, 3, { from: .4, alt: true }), ...sprig(stemOf(52, 84, 3, 94, 30), 6, 14, 3, { from: .4, alt: true, c: TEAL }), ...lavender(50, 66, 2, 12), [curve(stemOf(50, 40, -2, 94, 34)), 's', { w: .8 }], [curve(stemOf(51, 60, 2, 94, 52)), 's', { w: .8 }], ...at(DAISY, 39, 28, .42, 0, .9), ...at(BLOSSOM, 60, 50, .36), ['M42 76Q50 81 58 76M43 80Q50 85 57 80', 's']]]
+  ];
+  const FINE_SKY = [
+    ['moon-phases', 'מופעי הירח', [...at([[CRESCENT, 'f', { c: LILAC, b: 1, h: 1 }]], 11, 50, .2, 180), ...at([['M50 7A43 43 0 0 1 50 93Z', 'f', { c: LILAC, b: 1, h: 1 }], [ring(50, 50, 43), 's']], 29, 50, .22), [ring(50, 50, 14), 'f', { c: LILAC, b: 1, h: 1 }], [ring(50, 50, 16.5), 's', { w: .5 }], ...at([['M50 7A43 43 0 0 0 50 93Z', 'f', { c: LILAC, b: 1, h: 1 }], [ring(50, 50, 43), 's']], 71, 50, .22), ...at([[CRESCENT, 'f', { c: LILAC, b: 1, h: 1 }]], 89, 50, .2), ['M50 28V20M50 72V80', 's', { w: .5 }], [sparkle(50, 14, 5, .1), 'f', { c: GOLD, b: 1 }], [sparkle(50, 86, 5, .1), 'f', { c: GOLD, b: 1 }]]],
+    ['sun-moon', 'שמש וירח', [around(20, ray(37, 47), 's', { w: .6 }), around(20, kite(33, 44, 1.6, .2), 'f', { r: 9, c: GOLD, b: 1 }), [ring(50, 50, 33), 'f', { c: '#fdf3dc' }], ...at([[CRESCENT, 'f', { c: LILAC, b: 1, h: 1 }]], 44, 50, .7), [sparkle(64, 42, 8, .08), 'f', { c: GOLD, b: 1 }], [ring(62, 60, 1.1), 'd'], [ring(71, 54, .8), 'd']]],
+    ['mountains', 'הרים בעיגול', [[ring(50, 50, 46), 'f', { c: '#eef5fa' }], [ring(68, 28, 8), 'f', { c: GOLD, h: 1 }], ['M8.4 70L34 32L46 50L58 36L91.6 70Z', 'f', { c: SKY, h: 1 }], ['M27 42.5L32 48L36 43L41 47M52 43L57 48L61 42L67 47', 's', { w: .6 }], ['M8.4 70H91.6M15 78H85M25 86H75', 's', { w: .7 }], ['M20 70V60M20 60L16 66M20 60L24 66M28 70V62M28 62L25 67M28 62L31 67M78 70V58M78 58L74 65M78 58L82 65', 's', { w: .7 }], [ring(50, 50, 46), 's']]],
+    ['wave-circle', 'גל בעיגול', [[ring(50, 50, 46), 'f', { c: '#eef5fa' }], [ring(66, 30, 9), 'f', { c: '#f0c56b', h: 1 }], ['M5 60C22 60 28 28 50 30C66 32 70 46 62 52C56 56 49 51 53 46C44 48 46 64 62 68C76 71 86 66 94.5 60A46 46 0 0 1 5 60Z', 'f', { c: BLUE, b: 1, h: 1 }], ['M16 66C28 62 32 42 44 38M26 74C36 70 36 56 40 50M40 80C52 82 70 82 84 74M34 86C46 90 58 89 68 85', 's', { w: .6, cut: 1 }], [ring(50, 50, 46), 's']]],
+    ['saturn', 'שבתאי', [...[[14, 20, 5], [86, 80, 6], [82, 16, 3.5]].map(([x, y, r]) => [sparkle(x, y, r, .1), 'f', { c: GOLD, b: 1 }]), ...at([['M4 50A46 12 0 0 1 96 50A46 12 0 0 1 4 50Z', 's'], ['M12 50A38 8 0 0 1 88 50A38 8 0 0 1 12 50Z', 's', { w: .6 }], ['M24 51A26 26 0 0 1 76 51Q50 63 24 51Z', 'f', { c: LILAC, h: 1 }], ['M24 53A26 26 0 0 0 76 53L75 57Q50 66 25 57Z', 's', { w: .1 }], ['M25.4 59A26 26 0 0 0 74.6 59Q50 65 25.4 59Z', 'f', { c: PLUM, b: 1, h: 1 }], ['M29 36Q50 43 71 36M26 44Q50 53 74 44', 's', { w: .5 }]], 50, 50, 1, -22)]],
+    ['comet', 'כוכב נופל', [['M66 34C46 44 24 62 6 90M70 42C54 52 36 70 24 92M62 28C40 34 18 48 4 68', 's', { w: .7 }], ['M56 42L30 66M60 48L42 68', 's', { w: .5 }], ...at([[star(5, 46, 18), 'f', { c: GOLD, b: 1, h: 1 }]], 74, 26, .46, 18), [ring(20, 40, 1), 'd'], [ring(48, 84, 1.2), 'd'], [sparkle(88, 62, 5, .1), 'f', { c: GOLD, b: 1 }]]]
+  ];
+  const INK = '#16181f', LINE_WIDTH = { fineline: .85, minimal: 1.35, realism: .95, color: 1, blackwork: 1.7 };
+  function renderLine(def, style, size) {
+    const c = mk(size, size), g = c.getContext('2d', { willReadFrequently: style === 'realism' }), lw = (LINE_WIDTH[style] || 1) * def.thin, k = size / 100;
+    // Matrices are applied to the paths and not to the canvas, so lines keep the same thickness in small copies.
+    const place = (d, o, turn, mirror) => {
+      let m = new DOMMatrix().scaleSelf(k * .94).translateSelf(3.2, 3.2);
+      for (const [x, y, s, r, sy] of [...(o.t || [])].reverse()) m = m.translate(x, y).rotate(r).scale(s, s * sy).translate(-50, -50);
+      if (turn) m = m.translate(50, 50).rotate(turn).translate(-50, -50);
+      if (mirror) m = m.translate(100, 0).scale(-1, 1);
+      const p = new Path2D(); p.addPath(new Path2D(d), m); return p;
+    };
+    g.lineJoin = 'miter'; g.miterLimit = 5; g.lineCap = 'butt';
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const clear = p => { g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill(p); g.globalCompositeOperation = 'source-over'; };
+    for (const [d, mode, o = {}] of def.line) for (let j = 0; j < (o.n || 1); j++) for (const mirror of o.m ? [0, 1] : [0]) {
+      const p = place(d, o, (o.r || 0) + j * (o.a || 0), mirror);
+      g.strokeStyle = g.fillStyle = INK; g.lineWidth = Math.max(.5, lw * (o.w || 1) * k);
+      if (mode === 'd') { g.fill(p); continue; }
+      if (mode === 'f') {
+        clear(p);
+        if (style === 'color') { g.fillStyle = o.c || '#fff'; g.globalAlpha = .9; g.fill(p); g.globalAlpha = 1; }
+        else if (style === 'blackwork' && o.b) { g.fillStyle = INK; g.fill(p); }
+        else if (style === 'realism' && o.h) shade(p);
+      }
+      if (mode === 's' && o.cut && style === 'blackwork') { g.globalCompositeOperation = 'destination-out'; g.lineWidth = Math.max(1, 1.1 * k); g.stroke(p); g.globalCompositeOperation = 'source-over'; continue; }
+      g.strokeStyle = INK; g.stroke(p);
+    }
+    function shade(p) {   // dotwork: fine dots, denser towards the lower side of the shape
+      let x0 = size, y0 = size, x1 = 0, y1 = 0; const step = size / 60;
+      for (let y = 0; y < size; y += step) for (let x = 0; x < size; x += step) if (g.isPointInPath(p, x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      if (x1 <= x0 && y1 <= y0) return;
+      const w = x1 - x0 + step, h = y1 - y0 + step, n = Math.min(2600, w * h / (k * k) * 2.6), s = Math.max(.7, .32 * k);
+      g.save(); g.clip(p); g.fillStyle = INK;
+      for (let i = 0; i < n; i++) { const v = Math.pow(rnd(), .5); g.globalAlpha = .8; g.fillRect(x0 + rnd() * w, y0 - step / 2 + v * h, s, s); }
+      g.restore();
     }
     return c;
   }
-  SKETCHES.push(...MINI.map(([id, name, color, parts]) => ({ id: 'mini-' + id, name, cat: 'mini', mini: { color, parts } })));
+  const lines = [];
+  for (const [cat, prefix, list] of [['mini', 'mini-', MINI], ['symbols', 'fine-', MANDALAS], ['plants', 'fine-', FINE_PLANTS], ['sky', 'fine-', FINE_SKY]])
+    lines.push(...list.map(([id, name, parts]) => ({ id: prefix + id, name, cat, line: parts, thin: cat === 'mini' ? 1 : .72 })));
+  SKETCHES.unshift(...lines);   // the line designs open every category they are in
 
   window.TatooaArt = {
     BODIES, AREAS, SKETCHES, CATEGORIES, inCategory, W, H, drawBody, spotOf, shotsFor, drawMap, hitMap, mapAreas,
-    renderSketch: (def, style, size = 600) => def.mini ? renderMini(def, style, size) : renderPlate(def, style, size),
+    renderSketch: (def, style, size = 600) => def.line ? renderLine(def, style, size) : renderPlate(def, style, size),
     isReady: key => !!loadImage(BODIES[key].src), sketchReady: def => !def.plate || !!loadImage(def.plate.src),
     onReady: fn => readyFns.push(fn)
   };

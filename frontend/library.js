@@ -92,16 +92,7 @@ window.TatooaLibrary = [
   ["T88","sky","Rain Below the Mountain (from the series Thirty-six Views of Mt. Fuji)","Katsushika Hokusai","https://clevelandart.org/art/1940.1002"],
   ["T89","sky","Mountain and River on the Kiso Road","Utagawa Hiroshige","https://clevelandart.org/art/1930.180.a"],
   ["T90","sky","South Wind, Clear Sky, from Thirty-Six Views of Mount Fuji","Katsushika Hokusai","https://clevelandart.org/art/1930.189"],
-  ["T91","sky","Thirty-Six Views of Mt. Fuji:  The Surface of Lake Misaka in Kai Province","Katsushika Hokusai","https://clevelandart.org/art/1985.325"],
-  ["T92","symbols","Coat of Arms with a Skull","Albrecht Dürer","https://clevelandart.org/art/1953.9"],
-  ["T93","symbols","Twenty-three Deity Nairatma Mandala","לא ידוע","https://clevelandart.org/art/1993.4"],
-  ["T94","symbols","Mandala of Chakrasamvara and Vajravarahi","לא ידוע","https://clevelandart.org/art/1960.211"],
-  ["T95","symbols","Four-armed goddess, with hearts in margin","לא ידוע","https://clevelandart.org/art/2005.86"],
-  ["T96","symbols","An Oak Leaf Ornament","Master W with the Key","https://clevelandart.org/art/1952.100"],
-  ["T97","symbols","Pendant Ornament","Theodor de Bry","https://clevelandart.org/art/1927.360"],
-  ["T98","symbols","Third Knot","Albrecht Dürer","https://clevelandart.org/art/1923.112"],
-  ["T99","symbols","Fourth Knot","Albrecht Dürer","https://clevelandart.org/art/1923.113"],
-  ["T100","symbols","Ornament Design with a Bat in the Center","Heinrich Aldegrever","https://clevelandart.org/art/1922.125"]
+  ["T91","sky","Thirty-Six Views of Mt. Fuji:  The Surface of Lake Misaka in Kai Province","Katsushika Hokusai","https://clevelandart.org/art/1985.325"]
 ];
 window.TatooaPhotos = [
   ["B1","Victor Melo","https://unsplash.com/photos/shirtless-man-fastening-light-grey-trousers-BGcoZ18cQuA"],
