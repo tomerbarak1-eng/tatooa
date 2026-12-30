@@ -3,6 +3,7 @@
 The realistic tattoo sketches in `assets/art/` are made from scans of historical illustrations that are in the public domain or released under CC0. They are cropped, the paper is removed in the browser (`renderPlate` in `art.js`), and the result is shown as ink. No tattoo by a living artist is used as a sketch. The one exception to "scans" is the category "סמלים קטנים" (hearts, arrows, lines, stars and similar, `MINI` in `art.js`): plain geometric shapes drawn in code, so there is no source image and nothing to credit.
 
 Hand tracking in the live camera: [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 0.10.21 and the Hand Landmarker model, Google, Apache License 2.0 (`frontend/assets/vendor/mediapipe/LICENSE.txt`).
+
 | Sketch | Work | Author | License | Source |
 |---|---|---|---|---|
 | Iris (`assets/art/iris-redoute.jpg`) | Dalmatian Iris (*Iris pallida*), plate 366, *Les Liliacées* | Pierre-Joseph Redouté (painter), De Gouy (engraver) | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:De_Gouy,_after_Pierre-_Joseph_Redout%C3%A9_-_Dalmatian_Iris_(Iris_pallida),_plate_366,_vol._7_of_Pierre-Joseph_Redout%C3%A9,_%22Les_Liliac%C3%A9es%22,_Paris_18..._-_Google_Art_Project.jpg) |
