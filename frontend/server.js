@@ -19,7 +19,7 @@ const MIME = {
 };
 // Only these files are served; server.js and package.json are never reachable.
 const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'a11y.js', 'art.js', 'library.js', 'account.js', 'agegate.js', 'introvideo.js', 'i18n.js', 'i18n-en.js']);
-const ASSET = /^assets\/(art|body|photos|lib\/art|lib\/body|video)\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/;
+const ASSET = /^assets\/(body|photos|lib\/body|video)\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/;
 const VIDEO = /^assets\/video\/[A-Za-z0-9._-]+\.mp4$/;
 const SUBTITLES = /^assets\/video\/[A-Za-z0-9._-]+\.vtt$/;
 const LOCAL_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
