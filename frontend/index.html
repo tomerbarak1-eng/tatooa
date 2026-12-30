@@ -150,7 +150,6 @@
         <button type="button" class="gender-card" data-gender="man"><canvas id="start-man" width="800" height="1000" aria-hidden="true"></canvas><span>גבר</span></button>
       </div>
       <button type="button" class="btn text" data-upload>או העלו תמונה שלכם</button>
-      <p class="live-promo"><button type="button" class="btn accent" data-live-open aria-haspopup="dialog">קעקוע חי על היד שלכם, במצלמה</button></p>
     </div>
     <div class="studio">
       <div class="stage">
@@ -166,7 +165,6 @@
           <button type="button" class="btn ghost small" id="saveSimBtn" hidden>שמירה</button>
           <button type="button" class="btn ghost small" id="galleryBtn" aria-haspopup="dialog">השוואת קעקועים</button>
         </div>
-        <p class="live-promo"><button type="button" class="btn accent" data-live-open aria-haspopup="dialog">קעקוע חי על היד שלכם, במצלמה</button></p>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
         <div class="fade-calc" id="fadeCalc" hidden>
           <h2>מחשבון דהייה</h2>
@@ -204,6 +202,10 @@
             <span>העלאת סקיצה משלי</span>
           </label>
           <p class="fine">רקע לבן מוסר אוטומטית.</p>
+          <div class="live-promo">
+            <button type="button" class="btn accent" data-live-open aria-haspopup="dialog">לראות את הסקיצה חיה עליכם</button>
+            <p class="fine">במצלמה, על גב כף היד, האמה, השוק או הירך.</p>
+          </div>
         </fieldset>
 
         <fieldset>
@@ -335,6 +337,11 @@
         <label class="check"><input type="checkbox" id="rTerms" required>
           <span>קראתי ואני מסכים/ה: ההדמיה והסקיצות נועדו להשראה בלבד ואינן התחייבות לתוצאה. ההדמיה אינה מחליפה ייעוץ רפואי לגבי אלרגיה לדיו או צלקות קיימות.</span>
         </label>
+        <details class="privacy-note"><summary>מה קורה עם הפרטים שלי?</summary>
+          <p>מסירת הפרטים היא מרצונכם, ואין חובה חוקית למסור אותם. בלי שם וטלפון אי אפשר לשלוח את הבקשה.</p>
+          <p>הפרטים, ההערות והתמונה עם ההדמיה נשמרים במסד הנתונים של TATOOA, אב־טיפוס אקדמי של קבוצה 12. המטרה היא להעביר לאמן/ית שבחרתם את הבקשה, כדי לקבל הצעת מחיר ולתאם תור.</p>
+          <p>אפשר לבקש לעיין בפרטים, לתקן או למחוק אותם. <a href="#/accessibility">פרטי הקשר נמצאים בתחתית הצהרת הנגישות</a>.</p>
+        </details>
         <p class="error" id="requestError" role="alert" hidden></p>
         <div class="actions">
           <a class="btn ghost" href="#/artists">→ חזרה לאמנים</a>
@@ -467,7 +474,7 @@
     </div>
     <div class="split-page">
       <div class="card"><p class="mini-label">Simulation</p><h2>הדמיה על הגוף</h2>
-        <p>ממקמים על תמונה של האזור, מסובבים, מגדילים ומשנים שקיפות. אפשר לשתף לחברים לפני שמחליטים. אפשר גם לראות את הסקיצה חיה על היד במצלמה. סריקת עומק תגיע בהמשך.</p></div>
+        <p>ממקמים על תמונה של האזור, מסובבים, מגדילים ומשנים שקיפות. אפשר לשתף לחברים לפני שמחליטים. אפשר גם לראות את הסקיצה חיה עליכם, במצלמה. סריקת עומק תגיע בהמשך.</p></div>
       <figure class="ph shot"><img src="assets/photos/process-2-simulation.jpg" alt="יד מצלמת אמה בטלפון, ועל המסך הדמיה של קעקוע ורד" width="1200" height="800" loading="lazy"><b aria-hidden="true">02</b></figure>
     </div>
     <div class="split-page">
@@ -492,9 +499,9 @@
     <h2>שאלות נפוצות</h2>
     <div class="faq">
       <details><summary>כמה עולה להשתמש באפליקציה?</summary><p>ההדמיה והערכת המחיר בחינם. אמנים מצטרפים בחינם. ההכנסה של הפלטפורמה היא עמלה של 15% שהיא גם המקדמה על התור.</p></details>
-      <details><summary>האם ההדמיה מדויקת?</summary><p>ההדמיה על תמונה היא דו־ממדית, ואתם ממקמים את הסקיצה ידנית. במצלמה החיה המיקום על היד משוער. סריקת עומק וניתוח גוון עור עדיין בקרוב. ההדמיה להשראה בלבד ואינה התחייבות לתוצאה.</p></details>
+      <details><summary>האם ההדמיה מדויקת?</summary><p>ההדמיה על תמונה היא דו־ממדית, ואתם ממקמים את הסקיצה ידנית. במצלמה החיה המיקום והגודל על הגוף משוערים. סריקת עומק וניתוח גוון עור עדיין בקרוב. ההדמיה להשראה בלבד ואינה התחייבות לתוצאה.</p></details>
       <details><summary>האמנים והמחירים אמיתיים?</summary><p>לא. כל האמנים, הדירוגים והמחירים באב־הטיפוס הם נתוני הדגמה. המחירים האמיתיים ייקבעו מסקר של כ־50 אמנים.</p></details>
-      <details><summary>מה קורה עם התמונות שלי?</summary><p>באב־הטיפוס אין שרת, והפניות והתמונות נשמרות רק בדפדפן שלכם. במצלמה החיה הווידאו מעובד רק במכשיר שלכם ולא נשמר, והרקע מטושטש כברירת מחדל.</p></details>
+      <details><summary>מה קורה עם התמונות שלי?</summary><p>התמונות שאתם מעלים והווידאו מהמצלמה החיה מעובדים במכשיר שלכם. אם תשלחו בקשה להצעת מחיר, ההדמיה, השם, הטלפון ושאר הפרטים שבבקשה נשמרים בחשבון שלכם במסד הנתונים של האתר. שום תמונה אחרת לא נשלחת אלינו.</p></details>
     </div>
 
     <div class="big-cta">
@@ -577,22 +584,9 @@
     <div class="page-head">
       <p class="eyebrow" lang="en">Credits</p>
       <h1 id="h-credits" tabindex="-1">קרדיטים ומקורות</h1>
-      <p>הסקיצות באתר הן יצירות היסטוריות שנמצאות בנחלת הכלל או ברישיון CC0. חתכנו אותן, הסרנו את הנייר והצגנו אותן כדיו. הקטגוריה "סמלים קטנים" (לב, חץ, פס, כוכב ועוד) היא צורות גאומטריות פשוטות שציירנו בקוד, ואין להן מקור חיצוני. תמונות הגוף הן מ־Unsplash ומ־Pexels. אין כאן קעקועים של אמנים חיים, ותמונות האמנים הן הדמיות ולא צילומי עבודות.</p>
+      <p>כל הסקיצות באתר צוירו בקוד במיוחד לאתר, ואין להן מקור חיצוני. תמונות הגוף הן מ־Unsplash ומ־Pexels. אין כאן קעקועים של אמנים חיים, ותמונות האמנים הן הדמיות ולא צילומי עבודות.</p>
     </div>
     <div class="statement">
-      <ul class="ticks">
-        <li><b>איריס:</b> Pierre-Joseph Redouté ו־De Gouy, <i lang="en">Dalmatian Iris, plate 366, Les Liliacées</i>. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:De_Gouy,_after_Pierre-_Joseph_Redout%C3%A9_-_Dalmatian_Iris_(Iris_pallida),_plate_366,_vol._7_of_Pierre-Joseph_Redout%C3%A9,_%22Les_Liliac%C3%A9es%22,_Paris_18..._-_Google_Art_Project.jpg" rel="noopener">Wikimedia Commons</a></li>
-        <li><b>ורד:</b> Henry Joseph Redouté, <i lang="en">The Roses: China or Bengal Rose</i>, Cleveland Museum of Art. CC0. <a href="https://commons.wikimedia.org/wiki/File:Henry_Joseph_Redout%C3%A9_-_The_Roses-_China_or_Bengal_Rose_-_1943.138_-_Cleveland_Museum_of_Art.tif" rel="noopener">Wikimedia Commons</a></li>
-        <li><b>שושן:</b> Pierre-Joseph Redouté, <i lang="en">Red Lily, plate 7, Les Liliacées</i>, Cleveland Museum of Art. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Pierre-Joseph_Redout%C3%A9_(French,_1759-1840)_-_Red_Lily,_plate_7_from_Les_Liliac%C3%A9es_-_2020.164_-_Cleveland_Museum_of_Art.jpg" rel="noopener">Wikimedia Commons</a></li>
-        <li><b>עש:</b> Maria Sibylla Merian, <i lang="en">Metamorphosis Insectorum Surinamensium</i>, Minneapolis Institute of Art. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Maria_Merian_Metamorphosis_Insectorum_Surinamensium_MIA_P18717.jpg" rel="noopener">Wikimedia Commons</a></li>
-        <li><b>מדוזות ועטלפים:</b> Ernst Haeckel, <i lang="en">Kunstformen der Natur</i> (1904), לוחות Discomedusae ו־Chiroptera. נחלת הכלל. <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Discomedusae_8.jpg" rel="noopener">מדוזות</a> · <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Chiroptera.jpg" rel="noopener">עטלפים</a></li>
-        <li><b>הגל הגדול:</b> Katsushika Hokusai, <i lang="en">Under the Wave off Kanagawa (The Great Wave)</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/39799" rel="noopener">The Met</a></li>
-        <li><b>גל בקווים:</b> Katsushika Hokusai, <i lang="en">Wave</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/56186" rel="noopener">The Met</a></li>
-        <li><b>סנוניות:</b> Teisai Hokuba, <i lang="en">Spring Rain Collection, vol. 3: Swallows and Peonies</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/54146" rel="noopener">The Met</a></li>
-        <li><b>עגור:</b> Utagawa Hiroshige, <i lang="en">Crane and Surf</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/36740" rel="noopener">The Met</a></li>
-        <li><b>גולגולת וכנף:</b> Albrecht Dürer, <i lang="en">Coat of Arms with a Skull</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/336220" rel="noopener">The Met</a></li>
-        <li><b>פסיון ונחש:</b> Katsushika Hokusai, <i lang="en">Pheasant and Snake</i>, The Metropolitan Museum of Art. CC0. <a href="https://www.metmuseum.org/art/collection/search/57278" rel="noopener">The Met</a></li>
-      </ul>
       <h2>תמונות הגוף</h2>
       <ul class="ticks">
         <li><b>כיסוי קעקוע:</b> <bdi>Pavel Danilyuk</bdi>, <a href="https://www.pexels.com/photo/tattooer-and-woman-at-studio-6593391/" rel="noopener">Pexels</a></li>
@@ -602,10 +596,7 @@
       </ul>
       <details><summary>עוד 55 תמונות גוף</summary><ul id="photoCredits"></ul></details>
       <p class="fine">התמונות בשימוש לפי <a href="https://unsplash.com/license" rel="noopener">רישיון Unsplash</a> ו<a href="https://www.pexels.com/license/" rel="noopener">רישיון Pexels</a>. התקריבים חתוכים לאזור הגוף; תמונות הגוף במסך הבחירה מוצגות מקו האף ומטה.</p>
-      <h2>העיצובים בספרייה</h2>
-      <p>100 יצירות מ־Cleveland Museum of Art, ברישיון CC0.</p>
-      <details><summary>רשימת היצירות</summary><ul id="artCredits"></ul></details>
-      <p class="fine">שאר הסקיצות, גוף האישה והמבט האחורי של הגבר הם ציורים מקוריים שנוצרו בקוד לאב־הטיפוס. סטטוס הרישיון נקרא מדפי הקבצים ב־Wikimedia Commons ואינו ייעוץ משפטי.</p>
+      <p class="fine">גוף האישה והמבט האחורי של הגבר הם ציורים מקוריים שנוצרו בקוד לאב־הטיפוס. המידע על הרישיונות אינו ייעוץ משפטי.</p>
     </div>
   </section>
 
@@ -653,22 +644,32 @@
       <h2 id="liveTitle">קעקוע חי במצלמה</h2>
       <button type="button" class="btn ghost small" id="liveClose">סגירה</button>
     </div>
+    <div class="chips" id="liveSpots" role="group" aria-label="איפה הקעקוע">
+      <button type="button" class="chip" data-spot="hand" aria-pressed="true">גב כף היד</button>
+      <button type="button" class="chip" data-spot="forearm" aria-pressed="false">אמה</button>
+      <button type="button" class="chip" data-spot="calf" aria-pressed="false">שוק</button>
+      <button type="button" class="chip" data-spot="thigh" aria-pressed="false">ירך</button>
+    </div>
     <div class="live-intro" id="liveIntro">
-      <p>הרימו יד מול המצלמה, והסקיצה שבחרתם תופיע עליה ותזוז איתה.</p>
-      <p class="fine">הווידאו מעובד רק במכשיר שלכם. הוא לא נשמר ולא נשלח לשום מקום.</p>
+      <p>הסקיצה שבחרתם תופיע על העור שלכם ותזוז איתו.</p>
+      <div class="live-notice">
+        <h3>לפני שמפעילים</h3>
+        <ul>
+          <li>הווידאו מעובד רק במכשיר שלכם. הוא לא נשמר ולא נשלח אלינו.</li>
+          <li>תמונה שתצלמו יוצאת מהמכשיר רק אם תשתפו אותה, או תמשיכו איתה לסטודיו ותשלחו בקשה להצעת מחיר.</li>
+          <li>המיקום והגודל משוערים וההדמיה להמחשה בלבד. ההחלטה אם לקעקע היא שלכם, וכדאי להתייעץ קודם עם מקעקע/ת.</li>
+        </ul>
+        <label class="check"><input type="checkbox" id="liveConsent"><span>אני בן/בת 18 ומעלה, מסכים/ה להפעלת המצלמה, ומצלם/ת רק את עצמי ולא אזורים אינטימיים.</span></label>
+      </div>
       <p class="live-error" id="liveError" role="alert"></p>
       <button type="button" class="btn primary" id="liveStart">הפעלת המצלמה</button>
-      <p class="fine">בפעם הראשונה נטענים כ־18MB, אז עדיף Wi-Fi.</p>
+      <p class="fine">בפעם הראשונה על היד או האמה נטענים כ־18MB, אז עדיף Wi-Fi.</p>
     </div>
     <div class="live-view" id="liveView" hidden>
-      <canvas id="liveCanvas" width="640" height="480" tabindex="0" role="img" aria-label="תמונת המצלמה עם הקעקוע על היד. גררו את הקעקוע להזזה, או השתמשו בחיצים במקלדת."></canvas>
+      <canvas id="liveCanvas" width="640" height="480" tabindex="0" role="img" aria-label="תמונת המצלמה עם הקעקוע על הגוף. גררו את הקעקוע להזזה, או השתמשו בחיצים במקלדת."></canvas>
       <p class="live-hint" id="liveHint" aria-live="polite"></p>
       <div class="live-tools" id="liveTools" hidden>
         <div class="live-row">
-          <div class="chips" id="liveSpots" role="group" aria-label="איפה הקעקוע">
-            <button type="button" class="chip" data-spot="hand" aria-pressed="true">גב כף היד</button>
-            <button type="button" class="chip" data-spot="forearm" aria-pressed="false">אמה</button>
-          </div>
           <div class="live-design" role="group" aria-label="החלפת סקיצה">
             <button type="button" class="btn ghost small" id="livePrev">הקודמת</button>
             <span id="liveName" aria-live="polite"></span>
@@ -680,8 +681,9 @@
           <label class="field range" for="liveAngle"><span>סיבוב <output id="liveAngleOut"></output></span><input type="range" id="liveAngle" min="-180" max="180" step="5"></label>
         </div>
         <div class="live-row">
-          <div class="live-blur"><span id="liveBlurLabel">טשטוש הרקע</span> <button type="button" class="switch" id="liveBlur" role="switch" aria-checked="true" aria-labelledby="liveBlurLabel"></button></div>
+          <div class="live-blur" id="liveBlurBox"><span id="liveBlurLabel">טשטוש הרקע</span> <button type="button" class="switch" id="liveBlur" role="switch" aria-checked="true" aria-labelledby="liveBlurLabel"></button></div>
           <button type="button" class="btn ghost small" id="liveSwap" hidden>החלפת מצלמה</button>
+          <button type="button" class="btn primary" id="liveLock" hidden>להצמיד כאן</button>
           <button type="button" class="btn primary" id="liveShoot" disabled>צילום תמונה</button>
         </div>
       </div>
@@ -690,7 +692,7 @@
         <button type="button" class="btn ghost" id="liveShare">שיתוף או שמירה</button>
         <button type="button" class="btn primary" id="liveToStudio">להמשיך עם התמונה בסטודיו</button>
       </div>
-      <p class="fine">הדמיה להשראה בלבד. הגודל על היד משוער.</p>
+      <p class="fine">הדמיה להשראה בלבד. הגודל על הגוף משוער.</p>
     </div>
   </dialog>
 
@@ -789,6 +791,7 @@
 <script src="library.js"></script>
 <script src="art.js"></script>
 <script src="account.js"></script>
+<script src="skintrack.js"></script>
 <script src="livecam.js"></script>
 <script src="app.js"></script>
 <script src="introvideo.js"></script>
