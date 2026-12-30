@@ -390,9 +390,7 @@
     $('#areaChips').addEventListener('click', e => { const b = e.target.closest('[data-area]'); if (b) openArea(b.dataset.area); });
     $('#backToMap').addEventListener('click', showMap);
     flipBtn.addEventListener('click', () => { S.flip = !S.flip; flipBtn.setAttribute('aria-checked', String(S.flip)); draw(); });
-    $('#categoryChips').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; S.category = b.dataset.category;
-      if (S.category === 'colorful' && S.style !== 'color') { S.style = 'color'; renderStudioControls(); draw(); toast('עברנו לסגנון צבעוני, כדי שהצבעים של העיצובים יופיעו.'); }   // the colours only show in the colour style
-      else renderSketchGrid(); });
+    $('#categoryChips').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; S.category = b.dataset.category; renderSketchGrid(); });
     $('#styleChips').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; S.style = b.dataset.style; renderStudioControls(); draw(); });
     $('#surpriseBtn').addEventListener('click', () => {
       const others = SKETCHES.filter(s => s.id !== S.sketchId), pick = others[Math.floor(Math.random() * others.length)];
@@ -1157,6 +1155,7 @@
     const needsPhoto = d.bodySrc === 'upload' && !S.userBody;
     for (const k of SAVED_FIELDS) S[k] = d[k];
     S.flip = !!S.flip;   // simulations saved before mirroring existed have no value
+    if (!TatooaArt.CATEGORIES[S.category]) S.category = (SKETCHES.find(s => s.id === S.sketchId) || SKETCHES[0]).cat;   // saved in a category that was removed
     if (needsPhoto) { S.bodySrc = 'builtin'; pendingCover = !!d.coverUp; S.coverUp = false; }
     else if (d.bodySrc !== 'upload') S.coverUp = false;
     Object.assign(S, { mode: 'close', hover: null, spotFor: null });
