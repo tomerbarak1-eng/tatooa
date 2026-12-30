@@ -31,11 +31,16 @@
   };
   // Demo artists – made-up.
   const ARTISTS = [
-    { id: 'a1', name: 'נועה ל.', studio: 'סטודיו קו דק', city: 'תל אביב', styles: ['fineline', 'minimal'], rating: 4.9, reviews: 128, factor: 1.1, min: 400, portfolio: [['B19-wrist', 'plate-rosebud'], ['forearm', 'plate-iris'], ['ankle', 'plate-swallow']] },
-    { id: 'a2', name: 'עידו ב.', studio: 'Black Ink', city: 'רמת גן', styles: ['blackwork', 'minimal'], rating: 4.7, reviews: 86, factor: 1.0, min: 500, coverUp: true, portfolio: [['B6-shoulder', 'plate-wave-lines'], ['forearm', 'plate-wing'], ['B5-back', 'plate-bat-wings']] },
-    { id: 'a3', name: 'מאיה ש.', studio: 'Realism Lab', city: 'חיפה', styles: ['realism', 'blackwork'], rating: 4.8, reviews: 64, factor: 1.25, min: 900, coverUp: true, portfolio: [['B15-shoulder', 'plate-skull'], ['B5-back', 'plate-wing'], ['B12-chest', 'plate-moth-big']] },
-    { id: 'a4', name: 'אורי כ.', studio: 'Color Room', city: 'באר שבע', styles: ['color', 'fineline'], rating: 4.6, reviews: 41, factor: 0.9, min: 350, portfolio: [['forearm', 'plate-crane'], ['B46-back', 'plate-jelly-yellow'], ['calf', 'plate-pheasant']] },
-    { id: 'a5', name: 'דנה ר.', studio: 'Geometry Studio', city: 'ירושלים', styles: ['minimal', 'fineline', 'blackwork'], rating: 4.8, reviews: 97, factor: 0.95, min: 400, portfolio: [['B59-neck', 'plate-moth'], ['forearm', 'plate-lily'], ['B55-shoulder', 'plate-jelly-disk']] }
+    { id: 'a1', name: 'נועה ל.', studio: 'סטודיו קו דק', city: 'תל אביב', styles: ['fineline', 'minimal'], rating: 4.9, reviews: 128, factor: 1.1, min: 400, portfolio: [['B19-wrist', 'fine-rose-stem'], ['forearm', 'fine-lavender'], ['ankle', 'fine-swallow']] },
+    { id: 'a2', name: 'עידו ב.', studio: 'Black Ink', city: 'רמת גן', styles: ['blackwork', 'minimal'], rating: 4.7, reviews: 86, factor: 1.0, min: 500, coverUp: true, portfolio: [['B6-shoulder', 'fine-wave-circle'], ['forearm', 'fine-dagger'], ['B5-back', 'fine-wings']] },
+    { id: 'a3', name: 'מאיה ש.', studio: 'Realism Lab', city: 'חיפה', styles: ['realism', 'blackwork'], rating: 4.8, reviews: 64, factor: 1.25, min: 900, coverUp: true, portfolio: [['B15-shoulder', 'fine-skull-flowers'], ['B5-back', 'fine-wolf'], ['B12-chest', 'fine-moth-moon']] },
+    { id: 'a4', name: 'אורי כ.', studio: 'Color Room', city: 'באר שבע', styles: ['color', 'fineline'], rating: 4.6, reviews: 41, factor: 0.9, min: 350, portfolio: [['forearm', 'fine-phoenix'], ['B46-back', 'fine-jellyfish'], ['calf', 'fine-koi']] },
+    { id: 'a5', name: 'דנה ר.', studio: 'Geometry Studio', city: 'ירושלים', styles: ['minimal', 'fineline', 'blackwork'], rating: 4.8, reviews: 97, factor: 0.95, min: 400, portfolio: [['B59-neck', 'fine-origami-crane'], ['forearm', 'fine-mandala-lace'], ['B55-shoulder', 'fine-mandala-star']] },
+    { id: 'a6', name: 'תמר ג.', studio: 'סטודיו גבעול', city: 'הרצליה', styles: ['fineline'], rating: 4.9, reviews: 73, factor: 1.05, min: 400, portfolio: [['forearm', 'fine-poppy'], ['ankle', 'fine-olive'], ['B55-shoulder', 'fine-bouquet']] },
+    { id: 'a7', name: 'יואב מ.', studio: 'Small Marks', city: 'נתניה', styles: ['minimal'], rating: 4.7, reviews: 112, factor: 0.85, min: 300, portfolio: [['B19-wrist', 'mini-moon'], ['ankle', 'mini-wave'], ['B59-neck', 'mini-star']] },
+    { id: 'a8', name: 'ליאור א.', studio: 'Dark Wings', city: 'אשדוד', styles: ['blackwork'], rating: 4.6, reviews: 52, factor: 1.0, min: 500, portfolio: [['forearm', 'fine-snake'], ['B6-shoulder', 'fine-skull'], ['B5-back', 'fine-bat']] },
+    { id: 'a9', name: 'רוני ד.', studio: 'Feather Realism', city: 'חולון', styles: ['realism'], rating: 4.8, reviews: 58, factor: 1.2, min: 850, portfolio: [['B15-shoulder', 'fine-hummingbird'], ['forearm', 'fine-owl'], ['B12-chest', 'fine-peacock-feather']] },
+    { id: 'a10', name: 'שירה פ.', studio: 'Deep Color', city: 'אילת', styles: ['color'], rating: 4.7, reviews: 39, factor: 1.1, min: 600, portfolio: [['forearm', 'fine-octopus'], ['calf', 'fine-seahorse'], ['B46-back', 'fine-monarch']] }
   ];
   const SKETCHES = TatooaArt.SKETCHES;
 
@@ -43,7 +48,7 @@
   const S = {
     bodySrc: 'builtin', bodyKind: 'forearm', coverUp: false, userBody: null,
     gender: null, view: 'front', mode: 'map', area: null, hover: null, category: 'plants', // mode 'map' = whole body, 'close' = one area
-    sketchId: 'plate-iris', userSketch: null, style: 'realism',
+    sketchId: 'fine-rose-stem', userSketch: null, style: 'realism',
     x: 0.5, y: 0.42, scale: 0.28, rot: 0, flip: false, opacity: 0.92,   // flip: the sketch is mirrored
     placement: 'forearm', areaCm: 18, years: 0,   // years: fading preview (0 = today, 1, 5 or 10)
     price: null,           // price form values, filled on entering #/price
@@ -119,7 +124,7 @@
     const key = def.id + '|' + style + '|' + size;
     if (sketchCache.has(key)) return sketchCache.get(key);
     const c = TatooaArt.renderSketch(def, style, size);
-    if (TatooaArt.sketchReady(def)) sketchCache.set(key, c);
+    sketchCache.set(key, c);
     return c;
   }
   function currentSketch() {
@@ -367,7 +372,6 @@
     $('#photoCredits').append(...(window.TatooaPhotos || []).map(([, who, page]) => item(who, page, page.includes('pexels.com') ? 'Pexels' : 'Unsplash')));
     // the count in the heading follows the list, so it cannot go stale when a photo is removed
     $('#photoCredits').parentElement.querySelector('summary').textContent = 'עוד ' + (window.TatooaPhotos || []).length + ' תמונות גוף';
-    $('#artCredits').append(...(window.TatooaLibrary || []).map(([, , title, who, page]) => item(title + ' · ' + who, page, 'Cleveland Museum of Art')));
   }
   function initStudio() {
     initCredits();
@@ -636,7 +640,7 @@
   }
   function enterArtists() {
     if (!S.price) enterPrice();
-    const p = S.price, list = rankedArtists();
+    const p = S.price, list = rankedArtists().slice(0, 5);   // PRD 5.2: show the 3-5 best matches, not the whole demo list
     $('#artistsIntro').textContent = `${STYLES[p.style]} · ${PLACEMENTS[p.placement].label} · ${cm(p.w)}×${cm(p.h)} ס״מ` + (p.budget ? ` · תקציב עד ${fmt(p.budget)}` : '') + '. ממוינים לפי התאמה.';
     const wrap = $('#artistList'); wrap.innerHTML = '';
     list.forEach((r, i) => {
@@ -884,7 +888,7 @@
     const e = estimate(d), a = ARTISTS[2];
     const c = mkCanvas(400, 500);
     compose(c.getContext('2d'), 400, 500, {
-      watermark: 'small', body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 600),
+      watermark: 'small', body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'fine-rose'), 'color', 600),
       state: { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 }
     });
     const lead = {
@@ -1206,12 +1210,12 @@
   /* ================= INIT ================= */
   function drawHero() {
     const c = $('#heroCanvas');
-    const sk = renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 700);
+    const sk = renderSketch(SKETCHES.find(s => s.id === 'fine-rose'), 'color', 700);
     const state = { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 };
     compose(c.getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), sketch: sk, state });
     compose($('#heroBefore').getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), bare: true });
   }
-  // Photos and scans load after the page; redraw everything that shows them, once per burst of arrivals.
+  // Photos load after the page; redraw everything that shows them, once per burst of arrivals.
   let artTimer = 0;
   TatooaArt.onReady(() => {
     clearTimeout(artTimer);
