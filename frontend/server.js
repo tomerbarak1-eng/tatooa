@@ -15,13 +15,16 @@ const BACKEND = new URL(process.env.BACKEND_URL || 'http://127.0.0.1:8790');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8'
+  '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm'
 };
 // Only these files are served; server.js and package.json are never reachable.
-const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'a11y.js', 'art.js', 'library.js', 'account.js', 'agegate.js', 'introvideo.js', 'i18n.js', 'i18n-en.js']);
+const STATIC = new Set(['index.html', 'app.js', 'styles.css', 'a11y.js', 'art.js', 'library.js', 'account.js', 'agegate.js', 'introvideo.js', 'livecam.js', 'skintrack.js', 'i18n.js', 'i18n-en.js']);
 const ASSET = /^assets\/(body|photos|lib\/body|video)\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/;
 const VIDEO = /^assets\/video\/[A-Za-z0-9._-]+\.mp4$/;
 const SUBTITLES = /^assets\/video\/[A-Za-z0-9._-]+\.vtt$/;
+// Hand tracking for the live camera (livecam.js). Only these four files, nothing else in the folder.
+const TRACKER = /^assets\/vendor\/mediapipe\/(vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|hand_landmarker\.task)$/;
 const LOCAL_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 
 function send(res, code, body, type = 'application/json; charset=utf-8', cache = 'no-store') {
@@ -82,7 +85,7 @@ const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method not allowed' });
   const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
   if (VIDEO.test(name)) return sendVideo(req, res, name);
-  if (!STATIC.has(name) && !ASSET.test(name) && !SUBTITLES.test(name)) return send(res, 404, { error: 'not found' });
+  if (!STATIC.has(name) && !ASSET.test(name) && !SUBTITLES.test(name) && !TRACKER.test(name)) return send(res, 404, { error: 'not found' });
   fs.readFile(path.join(ROOT, name), (err, buf) => {
     if (err) return send(res, 404, { error: 'not found' });
     send(res, 200, buf, MIME[path.extname(name)] || 'application/octet-stream', name.startsWith('assets/') ? 'public, max-age=86400' : 'no-cache');

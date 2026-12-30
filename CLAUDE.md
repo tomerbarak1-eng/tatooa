@@ -63,6 +63,7 @@ There is no build step, package manager, linter or test suite. Open `index.html`
 - `PRD.md`: the group's full product spec, in English.
 - `a11y.js`: the accessibility toolbar (see "Accessibility" below).
 - `introvideo.js`: the home-page intro video slot (see "Intro video slot" below).
+- `livecam.js`: the live camera (see "Live camera" below). `assets/vendor/mediapipe/` holds its hand tracker. `skintrack.js`: follows a patch of skin in the picture, for the same camera.
 - `agegate.js`: the 18+ pop-up (see "Age gate" below). Every new frontend file must also be listed in the `STATIC` set in `frontend/server.js`, or the server answers 404.
 
 ## Branches
@@ -121,6 +122,17 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 ## Aftercare page
 
 - `#/aftercare` (linked from the footer) is a static screen with general tattoo-aftercare guidance; styles are the `.care-*` block at the end of `styles.css`. Every medical statement carries a `[n]` link to the page it came from (Cleveland Clinic, Government of Western Australia, Better Health Channel, AAD, FDA). Do not add medical advice without a source, and keep the "לא מחליף ייעוץ רפואי" note at the top. It was not reviewed by a medical professional.
+
+## Live camera (branch `feature/live-camera`)
+
+- One button (`[data-live-open]`) in the studio's sketch step, after the upload, opens `#liveDialog` with the chosen or uploaded sketch and the studio's current area. `initLive()` in `app.js` gives `livecam.js` the sketch, the area, sharing and the move to the studio.
+- **Areas** (`SPOTS`): back of hand, forearm, calf and thigh only. Shiri's decision: no intimate areas, for privacy. Don't add chest, belly, hip or buttocks.
+- **"להצמיד כאן" works on every area** (Shiri's request). `skintrack.js` follows a patch of skin by its own texture (move, turn, scale). It doesn't recognise bodies and needs no download. When it loses the place it says so.
+- **Forearm, calf and thigh:** the visitor aims a dashed frame and attaches to what is inside it. The forearm used to be guessed from the hand's direction; the design drifted, so that was removed.
+- **Back of the hand:** the MediaPipe Hand Landmarker **0.10.21** (Apache 2.0, self-hosted, unmodified, about 18 MB, loaded only for this area) places the design by itself, and `follow()` keeps it from trembling. Attaching fixes it to the skin under the design; the tracker then rests until "להצמיד מחדש" or until the place is lost. Don't upgrade to 1.x without checking: 1.5.0 posts usage reports to `odml.pa.googleapis.com`, and the page promises that nothing is sent. `server.js` serves only the four files in `TRACKER`.
+- **Privacy and consent:** starting needs the tick in `#liveConsent` (18+, agrees to the camera, films only themselves, no intimate areas). Frames stay in the browser and nothing is stored. The background is blurred by default, and for legs everything outside the frame is always blurred. The camera stops on capture, on close and when the tab is hidden. A captured picture leaves the device only if the visitor shares it or sends a quote request with it.
+- **Legal wording:** the notice explains and asks for consent instead of a blanket "at your own risk" waiver, because Israel's Standard Contracts Law presumes such waivers unfair. The request form's "מה קורה עם הפרטים שלי?" covers what section 11 of the Privacy Protection Law asks for. This is not legal advice: have a lawyer check it before a real launch. Keep these texts true if the data flow changes.
+- Sizes in cm assume an average adult. The camera needs https (or localhost). Tested only with a fake camera fed by the library's photos; a real hand or leg and phones need a manual test.
 
 ## Age gate (branch `feature/age-gate`)
 

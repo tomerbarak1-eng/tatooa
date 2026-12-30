@@ -2,6 +2,8 @@
 
 All the tattoo sketches are line designs drawn in code in `frontend/art.js`, so they have no outside source. No tattoo by a living artist is used as a sketch. (Until December 2026 the library used museum scans; they are in the git history.)
 
+Hand tracking in the live camera: [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 0.10.21 and the Hand Landmarker model, Google, Apache License 2.0 (`frontend/assets/vendor/mediapipe/LICENSE.txt`).
+
 ## Body photos
 
 The body areas in the studio, the home page picture and the artists' example images use these photos from Unsplash, under the [Unsplash License](https://unsplash.com/license) (free to use, attribution not required). They are cropped in the browser (`art.js`). Close-ups show one body area; the whole-body pictures on the gender screen and the body map show the full person, face included. The Unsplash License does not promise a model release, so get one (or replace these photos) before commercial use. The example images are simulations: a sketch placed on a photo, not a real tattoo or an artist's work.
