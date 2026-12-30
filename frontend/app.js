@@ -750,13 +750,20 @@
     }
     return out;
   }
-  function calendarFile(l, a) {
+  // side: 'client' (the request-sent screen) or 'artist' (the inbox). The artist's event is named after the client
+  // and lists the job; the phone number stays out, because calendars sync to other services.
+  function calendarFile(l, a, side) {
     const start = slotDate(leadSlot(l)); if (!start) return null;
     const booked = l.status === 'booked';
-    const title = `TATOOA: ${say(booked ? 'תור לקעקוע' : 'מועד מבוקש לקעקוע (טרם אושר)')} · ${a.name}`;
-    const about = say(booked ? 'התור נקבע (בהדגמה). לקראת התור קראו את הוראות הטיפול באתר.' : 'התור עוד לא נקבע. הוא ייקבע אחרי אישור האמן/ית ותשלום המקדמה.');
+    const forArtist = side === 'artist', d = l.details;
+    const title = `TATOOA: ${say(booked ? 'תור לקעקוע' : 'מועד מבוקש לקעקוע (טרם אושר)')} · ${forArtist ? l.client.name : a.name}`;
+    const about = !forArtist
+      ? say(booked ? 'התור נקבע (בהדגמה). לקראת התור קראו את הוראות הטיפול באתר.' : 'התור עוד לא נקבע. הוא ייקבע אחרי אישור האמן/ית ותשלום המקדמה.')
+      : [say(booked ? 'המקדמה נסלקה (בהדגמה) והתור נקבע.' : 'התור עוד לא נקבע: ממתין לאישור ולמקדמה.'),
+        `${say(STYLES[d.style])} · ${say(PLACEMENTS[d.placement].label)} · ${cm(d.w)}×${cm(d.h)} ${say('ס״מ')}`,
+        `${say('מחיר')}: ${fmt(l.counter ? l.counter.price : l.quote)}`].join('\n');
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TATOOA//prototype//HE', 'BEGIN:VEVENT',
-      `UID:${l.id}@tatooa`,
+      `UID:${l.id}-${forArtist ? 'artist' : 'client'}@tatooa`,
       `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
       `DTSTART:${icsTime(start)}`,
       `DTEND:${icsTime(new Date(+start + 2 * 3600e3))}`,   // two hours is a placeholder, the artist sets the real length
@@ -767,9 +774,9 @@
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', `DESCRIPTION:${icsText(title)}`, 'END:VALARM',
       'END:VEVENT', 'END:VCALENDAR'].map(icsFold).join('\r\n') + '\r\n';
   }
-  function downloadCalendar() {
-    const l = Store.get(S.lastLeadId); if (!l) return;
-    const ics = calendarFile(l, ARTISTS.find(x => x.id === l.artistId)); if (!ics) return;
+  function downloadCalendar(id, side) {
+    const l = Store.get(id); if (!l) return;
+    const ics = calendarFile(l, ARTISTS.find(x => x.id === l.artistId), side); if (!ics) return;
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); link.download = 'tatooa-appointment.ics';
     document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 2000);
@@ -802,7 +809,7 @@
     mountCalendar($('#rCal'), $('#rDates'), a.id);
   }
   function initRequest() {
-    $('#addToCalendar').addEventListener('click', downloadCalendar);
+    $('#addToCalendar').addEventListener('click', () => downloadCalendar(S.lastLeadId, 'client'));
     $('#requestForm').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target, err = $('#requestError');
@@ -987,6 +994,8 @@
     } else {
       actions = '<p class="fine">הפנייה נדחתה.</p>';
     }
+    if (l.status !== 'declined' && slotDate(leadSlot(l))) actions += `
+        <button type="button" class="btn ghost small" data-act="calendar" data-id="${l.id}">הוספה ליומן</button>`;
     const stencil = l.status === 'booked'
       ? `<div class="stencil"><img src="${l.stencil}" alt="סטנסיל נקי של הסקיצה"><a class="btn dark small" href="${l.stencil}" download="tatooa-stencil-${l.id}.png">הורדת סטנסיל נקי</a></div>`
       : `<div class="stencil locked"><b>הסטנסיל נעול</b><br>הסקיצה הנקייה, ללא סימן מים, נפתחת אחרי סליקת המקדמה.</div>`;
@@ -1015,6 +1024,7 @@
     $('#leadList').addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const id = b.dataset.id;
+      if (b.dataset.act === 'calendar') { downloadCalendar(id, 'artist'); return; }
       const target = Store.get(id);
       if ((b.dataset.act === 'approve' || b.dataset.act === 'clientAccepts') && slotHeld(target.artistId, leadSlot(target), id)) {
         if (target.status !== 'new') Store.update(id, { status: 'new' });

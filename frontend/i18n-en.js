@@ -807,4 +807,6 @@ Pierre-Joseph Redouté ו־De Gouy, => Pierre-Joseph Redouté and De Gouy,
 מועד מבוקש לקעקוע (טרם אושר) => Requested tattoo slot (not confirmed yet)
 התור נקבע (בהדגמה). לקראת התור קראו את הוראות הטיפול באתר. => The appointment is booked (demo). Before it, read the aftercare instructions on the site.
 קובץ היומן ירד. פתחו אותו כדי להוסיף את המועד ליומן. => The calendar file was downloaded. Open it to add the slot to your calendar.
+התור עוד לא נקבע: ממתין לאישור ולמקדמה. => Not booked yet: waiting for approval and the deposit.
+ס״מ => cm
 `;
