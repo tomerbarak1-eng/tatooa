@@ -1,6 +1,6 @@
 /* TATOOA skin tracker: follows one patch of skin in the camera picture, for the live camera (livecam.js).
-   Legs: the visitor aims a frame on the screen at the leg and locks it; from then on each picture is lined up with the locked one.
-   Hand and forearm: the hand tracker says where the patch is, and following the skin itself keeps the design from trembling.
+   Legs and forearm: the visitor aims a frame on the screen at the leg and locks it; from then on each picture is lined up with the locked one.
+   Hand, until it is attached: the hand tracker says where the patch is, and following the skin itself keeps the design from trembling.
    There is no body or face detection and no skin-colour test, so it works the same on every skin tone and needs no download.
    How: about 80 small patches around the frame are compared, from coarse to fine, and one common move, turn and scale is solved
    for all of them together (Gauss-Newton). Patches that disagree (background, a passing hand) get little weight. Lining up
