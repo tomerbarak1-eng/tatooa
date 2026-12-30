@@ -519,8 +519,8 @@
     });
   }
 
-  function share() {
-    const c = mkCanvas(W, H); compose(c.getContext('2d'), W, H);
+  function share() { const c = mkCanvas(W, H); compose(c.getContext('2d'), W, H); shareCanvas(c); }
+  function shareCanvas(c) {
     c.toBlob(async blob => {
       if (!blob) return;
       const file = new File([blob], 'tatooa-preview.png', { type: 'image/png' });
@@ -1171,6 +1171,27 @@
     window.addEventListener('pagehide', () => { if (saveTimer) saveLast(); });   // don't lose a change made just before leaving
   }
 
+  /* ================= LIVE CAMERA (livecam.js) ================= */
+  function initLive() {
+    TatooaLive.init({
+      sketch: currentSketch, flip: () => S.flip, opacity: () => S.opacity, mark: drawSmallMark, share: shareCanvas,
+      name: () => S.sketchId === 'user' ? 'הסקיצה שלי' : SKETCHES.find(s => s.id === S.sketchId).name,
+      step(by) {   // the next or previous design of the category that is open in the studio
+        const list = SKETCHES.filter(s => TatooaArt.inCategory(s, S.category));
+        const at = list.findIndex(s => s.id === S.sketchId);
+        S.sketchId = list[at < 0 ? 0 : (at + by + list.length) % list.length].id;
+        renderStudioControls(); draw();
+      },
+      toStudio(p) {   // the captured picture becomes the visitor's own body photo, with the design in the same place
+        S.userBody = p.body; S.bodySrc = 'upload'; S.mode = 'close'; S.coverUp = false; S.spotFor = null; if (!S.gender) S.gender = 'woman';
+        S.placement = p.placement; S.areaCm = clamp(Math.round(p.areaCm), 4, 80);
+        Object.assign(S, { x: p.x, y: p.y, scale: clamp(p.scale, .08, .9), rot: Math.round(((p.rot + 540) % 360) - 180) });
+        renderStudioControls(); draw(); toast('התמונה בסטודיו. אפשר לדייק ולהמשיך להערכת מחיר.');
+        stage.focus({ preventScroll: true }); stage.scrollIntoView({ block: 'center' });
+      }
+    });
+  }
+
   /* ================= ROUTER ================= */
   const FLOW = ['studio', 'price', 'artists', 'request'];
   const BASE_TITLE = document.title;
@@ -1222,7 +1243,7 @@
     clearTimeout(artTimer);
     artTimer = setTimeout(() => {
       if (S.spotFor && TatooaArt.isReady(S.spotFor)) { placeAt(S.spotFor); S.spotFor = null; syncSliders(); }
-      renderStudioControls(); drawHero(); draw();
+      renderStudioControls(); drawHero(); draw(); TatooaLive.refresh();
       if (currentScreen === 'artists') enterArtists();
       if (currentScreen === 'artist') renderInbox();
     }, 60);
@@ -1231,6 +1252,7 @@
   initStudio(); initPrice(); initArtists(); initRequest(); initPrintOrder(); initArtist();
   initResume();
   initSims();
+  initLive();
   renderStudioControls();
   drawHero();
   window.addEventListener('hashchange', route);

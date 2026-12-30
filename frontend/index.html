@@ -150,6 +150,7 @@
         <button type="button" class="gender-card" data-gender="man"><canvas id="start-man" width="800" height="1000" aria-hidden="true"></canvas><span>גבר</span></button>
       </div>
       <button type="button" class="btn text" data-upload>או העלו תמונה שלכם</button>
+      <p class="live-promo"><button type="button" class="btn accent" data-live-open aria-haspopup="dialog">קעקוע חי על היד שלכם, במצלמה</button></p>
     </div>
     <div class="studio">
       <div class="stage">
@@ -165,6 +166,7 @@
           <button type="button" class="btn ghost small" id="saveSimBtn" hidden>שמירה</button>
           <button type="button" class="btn ghost small" id="galleryBtn" aria-haspopup="dialog">השוואת קעקועים</button>
         </div>
+        <p class="live-promo"><button type="button" class="btn accent" data-live-open aria-haspopup="dialog">קעקוע חי על היד שלכם, במצלמה</button></p>
         <p class="size-readout" id="sizeReadout" aria-live="polite"></p>
         <div class="fade-calc" id="fadeCalc" hidden>
           <h2>מחשבון דהייה</h2>
@@ -465,7 +467,7 @@
     </div>
     <div class="split-page">
       <div class="card"><p class="mini-label">Simulation</p><h2>הדמיה על הגוף</h2>
-        <p>ממקמים על תמונה של האזור, מסובבים, מגדילים ומשנים שקיפות. אפשר לשתף לחברים לפני שמחליטים. מציאות רבודה וסריקת עומק יגיעו בהמשך.</p></div>
+        <p>ממקמים על תמונה של האזור, מסובבים, מגדילים ומשנים שקיפות. אפשר לשתף לחברים לפני שמחליטים. אפשר גם לראות את הסקיצה חיה על היד במצלמה. סריקת עומק תגיע בהמשך.</p></div>
       <figure class="ph shot"><img src="assets/photos/process-2-simulation.jpg" alt="יד מצלמת אמה בטלפון, ועל המסך הדמיה של קעקוע ורד" width="1200" height="800" loading="lazy"><b aria-hidden="true">02</b></figure>
     </div>
     <div class="split-page">
@@ -490,9 +492,9 @@
     <h2>שאלות נפוצות</h2>
     <div class="faq">
       <details><summary>כמה עולה להשתמש באפליקציה?</summary><p>ההדמיה והערכת המחיר בחינם. אמנים מצטרפים בחינם. ההכנסה של הפלטפורמה היא עמלה של 15% שהיא גם המקדמה על התור.</p></details>
-      <details><summary>האם ההדמיה מדויקת?</summary><p>בגרסה הזו ההדמיה דו־ממדית על תמונה, ואתם ממקמים את הסקיצה ידנית. מציאות רבודה, סריקת עומק וניתוח גוון עור עדיין בקרוב. ההדמיה להשראה בלבד ואינה התחייבות לתוצאה.</p></details>
+      <details><summary>האם ההדמיה מדויקת?</summary><p>ההדמיה על תמונה היא דו־ממדית, ואתם ממקמים את הסקיצה ידנית. במצלמה החיה המיקום על היד משוער. סריקת עומק וניתוח גוון עור עדיין בקרוב. ההדמיה להשראה בלבד ואינה התחייבות לתוצאה.</p></details>
       <details><summary>האמנים והמחירים אמיתיים?</summary><p>לא. כל האמנים, הדירוגים והמחירים באב־הטיפוס הם נתוני הדגמה. המחירים האמיתיים ייקבעו מסקר של כ־50 אמנים.</p></details>
-      <details><summary>מה קורה עם התמונות שלי?</summary><p>באב־הטיפוס אין שרת, והפניות והתמונות נשמרות רק בדפדפן שלכם. בגרסה עם וידאו, אזורים אינטימיים יטושטשו אוטומטית והמידע הרגיש יוצפן.</p></details>
+      <details><summary>מה קורה עם התמונות שלי?</summary><p>באב־הטיפוס אין שרת, והפניות והתמונות נשמרות רק בדפדפן שלכם. במצלמה החיה הווידאו מעובד רק במכשיר שלכם ולא נשמר, והרקע מטושטש כברירת מחדל.</p></details>
     </div>
 
     <div class="big-cta">
@@ -646,6 +648,52 @@
 
 </main>
 
+  <dialog class="sim-dialog live-dialog" id="liveDialog" aria-labelledby="liveTitle" data-mode="idle">
+    <div class="sim-head">
+      <h2 id="liveTitle">קעקוע חי במצלמה</h2>
+      <button type="button" class="btn ghost small" id="liveClose">סגירה</button>
+    </div>
+    <div class="live-intro" id="liveIntro">
+      <p>הרימו יד מול המצלמה, והסקיצה שבחרתם תופיע עליה ותזוז איתה.</p>
+      <p class="fine">הווידאו מעובד רק במכשיר שלכם. הוא לא נשמר ולא נשלח לשום מקום.</p>
+      <p class="live-error" id="liveError" role="alert"></p>
+      <button type="button" class="btn primary" id="liveStart">הפעלת המצלמה</button>
+      <p class="fine">בפעם הראשונה נטענים כ־18MB, אז עדיף Wi-Fi.</p>
+    </div>
+    <div class="live-view" id="liveView" hidden>
+      <canvas id="liveCanvas" width="640" height="480" tabindex="0" role="img" aria-label="תמונת המצלמה עם הקעקוע על היד. גררו את הקעקוע להזזה, או השתמשו בחיצים במקלדת."></canvas>
+      <p class="live-hint" id="liveHint" aria-live="polite"></p>
+      <div class="live-tools" id="liveTools" hidden>
+        <div class="live-row">
+          <div class="chips" id="liveSpots" role="group" aria-label="איפה הקעקוע">
+            <button type="button" class="chip" data-spot="hand" aria-pressed="true">גב כף היד</button>
+            <button type="button" class="chip" data-spot="forearm" aria-pressed="false">אמה</button>
+          </div>
+          <div class="live-design" role="group" aria-label="החלפת סקיצה">
+            <button type="button" class="btn ghost small" id="livePrev">הקודמת</button>
+            <span id="liveName" aria-live="polite"></span>
+            <button type="button" class="btn ghost small" id="liveNext">הבאה</button>
+          </div>
+        </div>
+        <div class="live-row live-sliders">
+          <label class="field range" for="liveSize"><span>גודל <output id="liveSizeOut"></output></span><input type="range" id="liveSize" min="2" max="10" step="0.5"></label>
+          <label class="field range" for="liveAngle"><span>סיבוב <output id="liveAngleOut"></output></span><input type="range" id="liveAngle" min="-180" max="180" step="5"></label>
+        </div>
+        <div class="live-row">
+          <div class="live-blur"><span id="liveBlurLabel">טשטוש הרקע</span> <button type="button" class="switch" id="liveBlur" role="switch" aria-checked="true" aria-labelledby="liveBlurLabel"></button></div>
+          <button type="button" class="btn ghost small" id="liveSwap" hidden>החלפת מצלמה</button>
+          <button type="button" class="btn primary" id="liveShoot" disabled>צילום תמונה</button>
+        </div>
+      </div>
+      <div class="actions center" id="liveStillTools" hidden>
+        <button type="button" class="btn ghost" id="liveAgain">לצלם שוב</button>
+        <button type="button" class="btn ghost" id="liveShare">שיתוף או שמירה</button>
+        <button type="button" class="btn primary" id="liveToStudio">להמשיך עם התמונה בסטודיו</button>
+      </div>
+      <p class="fine">הדמיה להשראה בלבד. הגודל על היד משוער.</p>
+    </div>
+  </dialog>
+
   <dialog class="sim-dialog" id="simDialog" aria-labelledby="simTitle">
     <div class="sim-head">
       <h2 id="simTitle">השוואת קעקועים</h2>
@@ -741,6 +789,7 @@
 <script src="library.js"></script>
 <script src="art.js"></script>
 <script src="account.js"></script>
+<script src="livecam.js"></script>
 <script src="app.js"></script>
 <script src="introvideo.js"></script>
 <script src="a11y.js"></script>

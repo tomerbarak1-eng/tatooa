@@ -63,6 +63,7 @@ There is no build step, package manager, linter or test suite. Open `index.html`
 - `PRD.md`: the group's full product spec, in English.
 - `a11y.js`: the accessibility toolbar (see "Accessibility" below).
 - `introvideo.js`: the home-page intro video slot (see "Intro video slot" below).
+- `livecam.js`: the live camera (see "Live camera" below). `assets/vendor/mediapipe/` holds its hand tracker.
 - `agegate.js`: the 18+ pop-up (see "Age gate" below). Every new frontend file must also be listed in the `STATIC` set in `frontend/server.js`, or the server answers 404.
 
 ## Branches
@@ -121,6 +122,14 @@ Goal: Israeli Standard 5568 (based on WCAG), aimed at WCAG 2.x level AA. The Kol
 ## Aftercare page
 
 - `#/aftercare` (linked from the footer) is a static screen with general tattoo-aftercare guidance; styles are the `.care-*` block at the end of `styles.css`. Every medical statement carries a `[n]` link to the page it came from (Cleveland Clinic, Government of Western Australia, Better Health Channel, AAD, FDA). Do not add medical advice without a source, and keep the "לא מחליף ייעוץ רפואי" note at the top. It was not reviewed by a medical professional.
+
+## Live camera (branch `feature/live-camera`)
+
+- `[data-live-open]` buttons in the studio open `#liveDialog`. `livecam.js` puts the chosen sketch on the visitor's hand or forearm; `initLive()` in `app.js` gives it the sketch, sharing and the move to the studio.
+- **Tracker:** MediaPipe Hand Landmarker **0.10.21** (Apache 2.0), self-hosted and unmodified, loaded only after "הפעלת המצלמה" (about 18 MB). Don't upgrade to 1.x without checking: 1.5.0 posts usage reports to `odml.pa.googleapis.com`, and the page promises that nothing is sent. `server.js` serves only the four files in `TRACKER`.
+- **Privacy:** frames stay in the browser and nothing is stored. The background is blurred by default, the camera stops on capture, on close and when the tab is hidden, and the captured picture is only shared or taken to the studio when the visitor asks.
+- **Accuracy:** the hand's surface tilt comes from three landmarks. There is no arm landmark, so the forearm follows skin-coloured pixels behind the wrist and is less exact. The design hides when the hand turns to its other side. Sizes in cm assume an average adult hand.
+- The camera needs https (or localhost). Tested with a fake camera fed by the library's hand photos; a real hand and phones need a manual test.
 
 ## Age gate (branch `feature/age-gate`)
 

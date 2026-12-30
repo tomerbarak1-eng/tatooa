@@ -200,3 +200,7 @@ The Unsplash License covers the photograph. It does not promise that the person 
 | `T98.jpg` | Third Knot | Albrecht Dürer | [CMA](https://clevelandart.org/art/1923.112) |
 | `T99.jpg` | Fourth Knot | Albrecht Dürer | [CMA](https://clevelandart.org/art/1923.113) |
 | `T100.jpg` | Ornament Design with a Bat in the Center | Heinrich Aldegrever | [CMA](https://clevelandart.org/art/1922.125) |
+
+## Software
+
+- Hand tracking in the live camera: [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 0.10.21 and the Hand Landmarker model, Google, Apache License 2.0 (`frontend/assets/vendor/mediapipe/LICENSE.txt`).
