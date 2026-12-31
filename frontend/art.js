@@ -131,13 +131,9 @@
   const mapAreas = (gender, view) => Object.keys(MAPS[gender][view].spots).filter(area => shotsFor(gender, area).length);
 
   /* ---------- sketches: line designs drawn in code (the lists are below) ---------- */
-  const CATEGORIES = { colorful: 'צבעוניים', mini: 'סמלים קטנים', plants: 'צומח', animals: 'חיות', birds: 'ציפורים', sea: 'ים', insects: 'חרקים', figures: 'דמויות', tools: 'כלים', sky: 'שמיים ונוף', symbols: 'סמלים' };
+  const CATEGORIES = { mini: 'סמלים קטנים', plants: 'צומח', animals: 'חיות', birds: 'ציפורים', sea: 'ים', insects: 'חרקים', figures: 'דמויות', tools: 'כלים', sky: 'שמיים ונוף', symbols: 'סמלים' };
   const SKETCHES = [];   // filled at the end of the file from the design lists
-  // Designs with strong colours, shown together as the "colourful" category.
-  const COLORFUL = new Set(['rose', 'rose-stem', 'sunflower', 'monstera', 'cactus', 'mushrooms', 'tulips', 'wreath', 'poppy', 'bouquet', 'fox', 'lion', 'snake', 'bat',
-    'phoenix', 'peacock-feather', 'flamingo', 'hummingbird', 'swallow', 'jellyfish', 'koi', 'turtle', 'octopus', 'whale', 'monarch', 'luna-moth', 'ladybug', 'scarab',
-    'sun-face', 'moon-face', 'skull-flowers', 'mask', 'dagger', 'umbrella', 'wave-circle', 'balloon', 'eclipse', 'sun-moon'].map(id => 'fine-' + id));
-  const inCategory = (def, cat) => cat === 'colorful' ? COLORFUL.has(def.id) : def.cat === cat;
+  const inCategory = (def, cat) => def.cat === cat;
 
   /* ---------- line designs: small symbols, mandalas, fine plants and sky ----------
      Drawn here in code on a 100 x 100 box (no source image, so nothing to credit): thin, crisp lines with sharp corners.
