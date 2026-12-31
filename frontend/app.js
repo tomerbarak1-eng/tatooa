@@ -31,16 +31,16 @@
   };
   // Demo artists – made-up.
   const ARTISTS = [
-    { id: 'a1', name: 'נועה ל.', studio: 'סטודיו קו דק', city: 'תל אביב', styles: ['fineline', 'minimal'], rating: 4.9, reviews: 128, factor: 1.1, min: 400, portfolio: [['B19-wrist', 'plate-rosebud'], ['forearm', 'plate-iris'], ['ankle', 'plate-swallow']] },
-    { id: 'a2', name: 'עידו ב.', studio: 'Black Ink', city: 'רמת גן', styles: ['blackwork', 'minimal'], rating: 4.7, reviews: 86, factor: 1.0, min: 500, coverUp: true, portfolio: [['B6-shoulder', 'plate-wave-lines'], ['forearm', 'plate-wing'], ['B5-back', 'plate-bat-wings']] },
-    { id: 'a3', name: 'מאיה ש.', studio: 'Realism Lab', city: 'חיפה', styles: ['realism', 'blackwork'], rating: 4.8, reviews: 64, factor: 1.25, min: 900, coverUp: true, portfolio: [['B15-shoulder', 'plate-skull'], ['B5-back', 'plate-wing'], ['B12-chest', 'plate-moth-big']] },
-    { id: 'a4', name: 'אורי כ.', studio: 'Color Room', city: 'באר שבע', styles: ['color', 'fineline'], rating: 4.6, reviews: 41, factor: 0.9, min: 350, portfolio: [['forearm', 'plate-crane'], ['B46-back', 'plate-jelly-yellow'], ['calf', 'plate-pheasant']] },
-    { id: 'a5', name: 'דנה ר.', studio: 'Geometry Studio', city: 'ירושלים', styles: ['minimal', 'fineline', 'blackwork'], rating: 4.8, reviews: 97, factor: 0.95, min: 400, portfolio: [['B59-neck', 'plate-moth'], ['forearm', 'plate-lily'], ['B55-shoulder', 'plate-jelly-disk']] },
-    { id: 'a6', name: 'תמר ג.', studio: 'סטודיו גבעול', city: 'הרצליה', styles: ['fineline'], rating: 4.9, reviews: 73, factor: 1.05, min: 400, portfolio: [['forearm', 'plate-rosebud'], ['ankle', 'plate-lily'], ['B55-shoulder', 'plate-iris']] },
+    { id: 'a1', name: 'נועה ל.', studio: 'סטודיו קו דק', city: 'תל אביב', styles: ['fineline', 'minimal'], rating: 4.9, reviews: 128, factor: 1.1, min: 400, portfolio: [['B19-wrist', 'fine-rose-stem'], ['forearm', 'fine-lavender'], ['ankle', 'fine-swallow']] },
+    { id: 'a2', name: 'עידו ב.', studio: 'Black Ink', city: 'רמת גן', styles: ['blackwork', 'minimal'], rating: 4.7, reviews: 86, factor: 1.0, min: 500, coverUp: true, portfolio: [['B6-shoulder', 'fine-wave-circle'], ['forearm', 'fine-dagger'], ['B5-back', 'fine-wings']] },
+    { id: 'a3', name: 'מאיה ש.', studio: 'Realism Lab', city: 'חיפה', styles: ['realism', 'blackwork'], rating: 4.8, reviews: 64, factor: 1.25, min: 900, coverUp: true, portfolio: [['B15-shoulder', 'fine-skull-flowers'], ['B5-back', 'fine-wolf'], ['B12-chest', 'fine-moth-moon']] },
+    { id: 'a4', name: 'אורי כ.', studio: 'Color Room', city: 'באר שבע', styles: ['color', 'fineline'], rating: 4.6, reviews: 41, factor: 0.9, min: 350, portfolio: [['forearm', 'fine-phoenix'], ['B46-back', 'fine-jellyfish'], ['calf', 'fine-koi']] },
+    { id: 'a5', name: 'דנה ר.', studio: 'Geometry Studio', city: 'ירושלים', styles: ['minimal', 'fineline', 'blackwork'], rating: 4.8, reviews: 97, factor: 0.95, min: 400, portfolio: [['B59-neck', 'fine-origami-crane'], ['forearm', 'fine-mandala-lace'], ['B55-shoulder', 'fine-mandala-star']] },
+    { id: 'a6', name: 'תמר ג.', studio: 'סטודיו גבעול', city: 'הרצליה', styles: ['fineline'], rating: 4.9, reviews: 73, factor: 1.05, min: 400, portfolio: [['forearm', 'fine-poppy'], ['ankle', 'fine-olive'], ['B55-shoulder', 'fine-bouquet']] },
     { id: 'a7', name: 'יואב מ.', studio: 'Small Marks', city: 'נתניה', styles: ['minimal'], rating: 4.7, reviews: 112, factor: 0.85, min: 300, portfolio: [['B19-wrist', 'mini-moon'], ['ankle', 'mini-wave'], ['B59-neck', 'mini-star']] },
-    { id: 'a8', name: 'ליאור א.', studio: 'Dark Wings', city: 'אשדוד', styles: ['blackwork'], rating: 4.6, reviews: 52, factor: 1.0, min: 500, portfolio: [['forearm', 'plate-wing'], ['B6-shoulder', 'plate-skull'], ['B5-back', 'plate-bat-wings']] },
-    { id: 'a9', name: 'רוני ד.', studio: 'Feather Realism', city: 'חולון', styles: ['realism'], rating: 4.8, reviews: 58, factor: 1.2, min: 850, portfolio: [['B15-shoulder', 'plate-swallow'], ['forearm', 'plate-crane'], ['B12-chest', 'plate-pheasant']] },
-    { id: 'a10', name: 'שירה פ.', studio: 'Deep Color', city: 'אילת', styles: ['color'], rating: 4.7, reviews: 39, factor: 1.1, min: 600, portfolio: [['forearm', 'plate-jelly-blue'], ['calf', 'plate-jelly-disk'], ['B46-back', 'plate-jelly-yellow']] }
+    { id: 'a8', name: 'ליאור א.', studio: 'Dark Wings', city: 'אשדוד', styles: ['blackwork'], rating: 4.6, reviews: 52, factor: 1.0, min: 500, portfolio: [['forearm', 'fine-snake'], ['B6-shoulder', 'fine-skull'], ['B5-back', 'fine-bat']] },
+    { id: 'a9', name: 'רוני ד.', studio: 'Feather Realism', city: 'חולון', styles: ['realism'], rating: 4.8, reviews: 58, factor: 1.2, min: 850, portfolio: [['B15-shoulder', 'fine-hummingbird'], ['forearm', 'fine-owl'], ['B12-chest', 'fine-peacock-feather']] },
+    { id: 'a10', name: 'שירה פ.', studio: 'Deep Color', city: 'אילת', styles: ['color'], rating: 4.7, reviews: 39, factor: 1.1, min: 600, portfolio: [['forearm', 'fine-octopus'], ['calf', 'fine-seahorse'], ['B46-back', 'fine-monarch']] }
   ];
   const SKETCHES = TatooaArt.SKETCHES;
 
@@ -48,11 +48,12 @@
   const S = {
     bodySrc: 'builtin', bodyKind: 'forearm', coverUp: false, userBody: null,
     gender: null, view: 'front', mode: 'map', area: null, hover: null, category: 'plants', // mode 'map' = whole body, 'close' = one area
-    sketchId: 'plate-iris', userSketch: null, style: 'realism',
+    sketchId: 'fine-rose-stem', userSketch: null, style: 'realism',
     x: 0.5, y: 0.42, scale: 0.28, rot: 0, flip: false, opacity: 0.92,   // flip: the sketch is mirrored
     placement: 'forearm', areaCm: 18, years: 0,   // years: fading preview (0 = today, 1, 5 or 10)
     price: null,           // price form values, filled on entering #/price
-    estimate: null, artistId: null, quote: null, lastLeadId: null
+    estimate: null, artistId: null, quote: null, lastLeadId: null,
+    extras: []   // more tattoos on the same picture; the one being edited is in the fields above
   };
 
   let pendingCover = false; // the user ticked "cover-up" and we are waiting for the upload
@@ -124,12 +125,43 @@
     const key = def.id + '|' + style + '|' + size;
     if (sketchCache.has(key)) return sketchCache.get(key);
     const c = TatooaArt.renderSketch(def, style, size);
-    if (TatooaArt.sketchReady(def)) sketchCache.set(key, c);
+    sketchCache.set(key, c);
     return c;
   }
   function currentSketch() {
     if (S.sketchId === 'user' && S.userSketch) return S.userSketch;
     return renderSketch(SKETCHES.find(s => s.id === S.sketchId) || SKETCHES[0], S.style);
+  }
+  function sketchOf(L) {
+    if (L.sketchId === 'user' && L.userSketch) return L.userSketch;
+    return renderSketch(SKETCHES.find(s => s.id === L.sketchId) || SKETCHES[0], L.style);
+  }
+
+  /* ---------- more than one tattoo ---------- */
+  const LAYER_FIELDS = ['sketchId', 'userSketch', 'style', 'x', 'y', 'scale', 'rot', 'flip', 'opacity'], EXTRAS_MAX = 3;
+  const activeLayer = () => Object.fromEntries(LAYER_FIELDS.map(k => [k, S[k]]));
+  function useLayer(L) { for (const k of LAYER_FIELDS) S[k] = L[k]; flipBtn.setAttribute('aria-checked', String(S.flip)); }
+  function hits(L, p) {   // is the canvas point inside this tattoo's (rotated) box
+    const sk = sketchOf(L), sw = L.scale * W, sh = sw * sk.height / sk.width, a = -L.rot * Math.PI / 180;
+    const dx = p.x - L.x * W, dy = p.y - L.y * H;
+    return Math.abs(dx * Math.cos(a) - dy * Math.sin(a)) <= sw / 2 + 6 && Math.abs(dx * Math.sin(a) + dy * Math.cos(a)) <= sh / 2 + 6;
+  }
+  function selectAt(p) {   // pressing another tattoo makes it the one being edited
+    if (hits(activeLayer(), p)) return;
+    for (let i = S.extras.length - 1; i >= 0; i--) if (hits(S.extras[i], p)) {
+      const L = S.extras[i]; S.extras[i] = activeLayer(); useLayer(L); renderStudioControls(); draw(); return;
+    }
+  }
+  function addTattoo() {
+    if (onMap()) return;
+    if (S.extras.length >= EXTRAS_MAX) { toast(`אפשר לשים עד ${EXTRAS_MAX + 1} קעקועים בתמונה אחת.`); return; }
+    S.extras.push(activeLayer());
+    S.x = clamp(S.x > .5 ? S.x - .22 : S.x + .22, .1, .9); S.y = clamp(S.y + .1, .1, .9);
+    renderStudioControls(); draw(); toast('נוסף קעקוע. בחרו לו סקיצה וגררו אותו למקום.');
+  }
+  function removeTattoo() {
+    if (!S.extras.length) return;
+    useLayer(S.extras.pop()); renderStudioControls(); draw();
   }
   function currentBody() {
     if (S.bodySrc === 'upload' && S.userBody) return S.userBody;
@@ -185,6 +217,20 @@
   }
 
   // bare: draw only the skin, with no tattoo. Used for the "before" half of the before/after slider.
+  function drawInk(g, w, h, st, sk, years) {
+    const sw = st.scale * w, shh = sw * sk.height / sk.width;
+    const f = FADING[years] || FADING[0];
+    const ink = years ? agedSketch(sk, sw, f) : sk;
+    g.save();
+    g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
+    if (st.flip) g.scale(-1, 1);
+    g.globalAlpha = st.opacity * .94 * f.ink; g.globalCompositeOperation = 'multiply';
+    g.filter = 'blur(.55px)';               // ink bleeds a little into skin
+    g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);
+    g.filter = 'none'; g.globalAlpha = .28 * f.ink; g.globalCompositeOperation = 'soft-light';
+    g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
+    g.restore();
+  }
   function compose(g, w, h, { watermark = true, outline = false, state = S, body = null, sketch = null, bare = false, years = 0 } = {}) {
     const st = state;
     g.save();
@@ -193,17 +239,8 @@
     if (!bare) {
       const sk = sketch || currentSketch();
       const sw = st.scale * w, shh = sw * sk.height / sk.width;
-      const f = FADING[years] || FADING[0];
-      const ink = years ? agedSketch(sk, sw, f) : sk;
-      g.save();
-      g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
-      if (st.flip) g.scale(-1, 1);
-      g.globalAlpha = st.opacity * .94 * f.ink; g.globalCompositeOperation = 'multiply';
-      g.filter = 'blur(.55px)';               // ink bleeds a little into skin
-      g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);
-      g.filter = 'none'; g.globalAlpha = .28 * f.ink; g.globalCompositeOperation = 'soft-light';
-      g.drawImage(ink, -sw / 2, -shh / 2, sw, shh);   // second pass keeps the ink dark and slightly faded, like healed ink
-      g.restore();
+      if (st === S && !sketch) for (const L of S.extras) drawInk(g, w, h, L, sketchOf(L), years);
+      drawInk(g, w, h, st, sk, years);
       if (outline) {
         g.save(); g.translate(st.x * w, st.y * h); g.rotate(st.rot * Math.PI / 180);
         g.lineWidth = 2; g.strokeStyle = 'rgba(20,18,16,.45)';
@@ -279,6 +316,7 @@
   let raf = 0;
   const onMap = () => S.bodySrc === 'builtin' && S.mode === 'map';
   function draw() {
+    $('#addTattooBtn').hidden = onMap(); $('#removeTattooBtn').hidden = onMap() || !S.extras.length;
     if (!onMap()) scheduleSave();   // every change to a close-up simulation is remembered (see RESUME)
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
@@ -372,14 +410,13 @@
     $('#photoCredits').append(...(window.TatooaPhotos || []).map(([, who, page]) => item(who, page, page.includes('pexels.com') ? 'Pexels' : 'Unsplash')));
     // the count in the heading follows the list, so it cannot go stale when a photo is removed
     $('#photoCredits').parentElement.querySelector('summary').textContent = 'עוד ' + (window.TatooaPhotos || []).length + ' תמונות גוף';
-    $('#artCredits').append(...(window.TatooaLibrary || []).map(([, , title, who, page]) => item(title + ' · ' + who, page, 'Cleveland Museum of Art')));
   }
   function initStudio() {
     initCredits();
     $('#placement').innerHTML = Object.entries(PLACEMENTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
     $('#bodyChips').addEventListener('click', e => {
       const b = e.target.closest('[data-body]'); if (!b) return;
-      if (b.dataset.body === 'upload') { S.bodySrc = 'upload'; S.mode = 'close'; renderStudioControls(); draw(); }
+      if (b.dataset.body === 'upload') { if (S.bodySrc !== 'upload') S.extras = []; S.bodySrc = 'upload'; S.mode = 'close'; renderStudioControls(); draw(); }
       else openShot(b.dataset.body);
     });
     $('#genderStart').addEventListener('click', e => {
@@ -391,9 +428,7 @@
     $('#areaChips').addEventListener('click', e => { const b = e.target.closest('[data-area]'); if (b) openArea(b.dataset.area); });
     $('#backToMap').addEventListener('click', showMap);
     flipBtn.addEventListener('click', () => { S.flip = !S.flip; flipBtn.setAttribute('aria-checked', String(S.flip)); draw(); });
-    $('#categoryChips').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; S.category = b.dataset.category;
-      if (S.category === 'colorful' && S.style !== 'color') { S.style = 'color'; renderStudioControls(); draw(); toast('עברנו לסגנון צבעוני, כדי שהצבעים של העיצובים יופיעו.'); }   // the colours only show in the colour style
-      else renderSketchGrid(); });
+    $('#categoryChips').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; S.category = b.dataset.category; renderSketchGrid(); });
     $('#styleChips').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; S.style = b.dataset.style; renderStudioControls(); draw(); });
     $('#surpriseBtn').addEventListener('click', () => {
       const others = SKETCHES.filter(s => s.id !== S.sketchId), pick = others[Math.floor(Math.random() * others.length)];
@@ -426,7 +461,7 @@
     $('#bodyFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       try {
-        S.userBody = downscale(await loadImageFile(f), 1600); S.bodySrc = 'upload'; S.mode = 'close';
+        S.userBody = downscale(await loadImageFile(f), 1600); S.extras = []; S.bodySrc = 'upload'; S.mode = 'close';
         if (pendingCover) { S.coverUp = true; pendingCover = false; }
         renderStudioControls(); draw(); toast(S.coverUp ? 'התמונה נטענה. הניחו סקיצה כהה וגדולה מהקעקוע הישן.' : 'התמונה נטענה. עכשיו מקמו את הסקיצה.');
       }
@@ -440,6 +475,8 @@
       e.target.value = '';
     });
     $('#shareBtn').addEventListener('click', share);
+    $('#addTattooBtn').addEventListener('click', addTattoo);
+    $('#removeTattooBtn').addEventListener('click', removeTattoo);
     initGestures();
   }
   function removeWhite(c) {
@@ -453,6 +490,7 @@
 
   function openShot(key) { // one photo of one area, with the tattoo at its suggested spot
     const def = BODIES[key];
+    if (key !== S.bodyKind) S.extras = [];   // positions belong to one picture
     S.bodySrc = 'builtin'; S.mode = 'close'; S.area = def.area; S.bodyKind = key; S.coverUp = false; S.hover = null; S.spotFor = TatooaArt.isReady(key) ? null : key;
     setPlacement(def.placement, false); S.areaCm = def.cm; placeAt(key);
     renderStudioControls(); draw();
@@ -484,6 +522,7 @@
     stage.addEventListener('pointermove', e => { if (!onMap()) return; const k = areaAt(e); if (k !== S.hover) { S.hover = k; stage.style.cursor = k ? 'pointer' : 'default'; draw(); } });
     stage.addEventListener('pointerdown', e => {
       if (onMap()) { const k = areaAt(e); if (k) openArea(k); e.preventDefault(); return; }
+      if (!ptrs.size) selectAt(pt(e));
       stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pt(e)); start(); e.preventDefault();
     });
     stage.addEventListener('pointermove', e => {
@@ -519,8 +558,8 @@
     });
   }
 
-  function share() {
-    const c = mkCanvas(W, H); compose(c.getContext('2d'), W, H);
+  function share() { const c = mkCanvas(W, H); compose(c.getContext('2d'), W, H); shareCanvas(c); }
+  function shareCanvas(c) {
     c.toBlob(async blob => {
       if (!blob) return;
       const file = new File([blob], 'tatooa-preview.png', { type: 'image/png' });
@@ -639,9 +678,11 @@
       return { a, q, styleMatch, fits, score };
     }).sort((x, y) => y.score - x.score);
   }
+  let showAllArtists = false;   // the screen opens on the best 5 (PRD 5.2: 3-5); the rest are one press away
   function enterArtists() {
     if (!S.price) enterPrice();
-    const p = S.price, list = rankedArtists().slice(0, 5);   // PRD 5.2: show the 3-5 best matches, not the whole demo list
+    const p = S.price, ranked = rankedArtists(), list = showAllArtists ? ranked : ranked.slice(0, 5);
+    $('#allArtistsBtn').hidden = list.length === ranked.length;
     $('#artistsIntro').textContent = `${STYLES[p.style]} · ${PLACEMENTS[p.placement].label} · ${cm(p.w)}×${cm(p.h)} ס״מ` + (p.budget ? ` · תקציב עד ${fmt(p.budget)}` : '') + '. ממוינים לפי התאמה.';
     const wrap = $('#artistList'); wrap.innerHTML = '';
     list.forEach((r, i) => {
@@ -665,6 +706,10 @@
     });
   }
   function initArtists() {
+    $('#allArtistsBtn').addEventListener('click', () => {
+      showAllArtists = true; enterArtists();
+      $('#artistList').children[5].querySelector('[data-pick]').focus({ preventScroll: true });   // the button is gone; go on from the first new card
+    });
     $('#artistList').addEventListener('click', e => {
       const b = e.target.closest('[data-pick]'); if (!b) return;
       S.artistId = b.dataset.pick; location.hash = '#/request';
@@ -731,6 +776,58 @@
     render();
   }
 
+  /* ================= ADD TO CALENDAR ================= */
+  // An .ics file that Google, Apple and Outlook calendars all open. The title says the slot is not confirmed until
+  // the lead is booked, and the reminder fires a day before. Times are local ("floating"), like the slot itself.
+  const slotDate = text => {
+    const m = /(\d{1,2})\.(\d{1,2})\.(\d{4}), (\d{1,2}):(\d{2})/.exec(text || '');
+    return m ? new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]) : null;
+  };
+  const icsTime = d => { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`; };
+  const icsText = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+  // The format limits a line to 75 bytes (a Hebrew letter is 2); a longer one continues after a space.
+  function icsFold(line) {
+    const bytes = new TextEncoder(); let out = '', used = 0;
+    for (const ch of line) {
+      const n = bytes.encode(ch).length;
+      if (used + n > 75) { out += '\r\n '; used = 1; }
+      out += ch; used += n;
+    }
+    return out;
+  }
+  // side: 'client' (the request-sent screen) or 'artist' (the inbox). The artist's event is named after the client
+  // and lists the job; the phone number stays out, because calendars sync to other services.
+  function calendarFile(l, a, side) {
+    const start = slotDate(leadSlot(l)); if (!start) return null;
+    const booked = l.status === 'booked';
+    const forArtist = side === 'artist', d = l.details;
+    const title = `TATOOA: ${say(booked ? 'תור לקעקוע' : 'מועד מבוקש לקעקוע (טרם אושר)')} · ${forArtist ? l.client.name : a.name}`;
+    const about = !forArtist
+      ? say(booked ? 'התור נקבע (בהדגמה). לקראת התור קראו את הוראות הטיפול באתר.' : 'התור עוד לא נקבע. הוא ייקבע אחרי אישור האמן/ית ותשלום המקדמה.')
+      : [say(booked ? 'המקדמה נסלקה (בהדגמה) והתור נקבע.' : 'התור עוד לא נקבע: ממתין לאישור ולמקדמה.'),
+        `${say(STYLES[d.style])} · ${say(PLACEMENTS[d.placement].label)} · ${cm(d.w)}×${cm(d.h)} ${say('ס״מ')}`,
+        `${say('מחיר')}: ${fmt(l.counter ? l.counter.price : l.quote)}`].join('\n');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TATOOA//prototype//HE', 'BEGIN:VEVENT',
+      `UID:${l.id}-${forArtist ? 'artist' : 'client'}@tatooa`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
+      `DTSTART:${icsTime(start)}`,
+      `DTEND:${icsTime(new Date(+start + 2 * 3600e3))}`,   // two hours is a placeholder, the artist sets the real length
+      `STATUS:${booked ? 'CONFIRMED' : 'TENTATIVE'}`,
+      `SUMMARY:${icsText(title)}`,
+      `LOCATION:${icsText(a.studio + ', ' + a.city)}`,
+      `DESCRIPTION:${icsText(about)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', `DESCRIPTION:${icsText(title)}`, 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].map(icsFold).join('\r\n') + '\r\n';
+  }
+  function downloadCalendar(id, side) {
+    const l = Store.get(id); if (!l) return;
+    const ics = calendarFile(l, ARTISTS.find(x => x.id === l.artistId), side); if (!ics) return;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); link.download = 'tatooa-appointment.ics';
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    toast('קובץ היומן ירד. פתחו אותו כדי להוסיף את המועד ליומן.');
+  }
+
   /* ================= REQUEST ================= */
   let simPreview = '';
   function enterRequest() {
@@ -757,6 +854,7 @@
     mountCalendar($('#rCal'), $('#rDates'), a.id);
   }
   function initRequest() {
+    $('#addToCalendar').addEventListener('click', () => downloadCalendar(S.lastLeadId, 'client'));
     $('#requestForm').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target, err = $('#requestError');
@@ -850,6 +948,7 @@
       <p class="fine">${Store.remote() ? 'הבקשה נשמרה במסד הנתונים (Neon) ✓' : 'מצב הדגמה: הבקשה נשמרה רק בדפדפן הזה.'}</p>
       <p class="fine">אם התור יאושר תתבקשו לשלם מקדמה של 15% (${fmt(depositOf(l.quote))}). לפני ההגעה יישלח אליכם טופס הצהרת בריאות.</p>`;
     $('#orderSheet').innerHTML = orderSheet(l, a);
+    $('#addToCalendar').hidden = l.status === 'declined' || !slotDate(leadSlot(l));
     return true;
   }
 
@@ -889,7 +988,7 @@
     const e = estimate(d), a = ARTISTS[2];
     const c = mkCanvas(400, 500);
     compose(c.getContext('2d'), 400, 500, {
-      watermark: 'small', body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 600),
+      watermark: 'small', body: builtinBody('forearm'), sketch: renderSketch(SKETCHES.find(s => s.id === 'fine-rose'), 'color', 600),
       state: { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 }
     });
     const lead = {
@@ -940,6 +1039,8 @@
     } else {
       actions = '<p class="fine">הפנייה נדחתה.</p>';
     }
+    if (l.status !== 'declined' && slotDate(leadSlot(l))) actions += `
+        <button type="button" class="btn ghost small" data-act="calendar" data-id="${l.id}">הוספה ליומן</button>`;
     const stencil = l.status === 'booked'
       ? `<div class="stencil"><img src="${l.stencil}" alt="סטנסיל נקי של הסקיצה"><a class="btn dark small" href="${l.stencil}" download="tatooa-stencil-${l.id}.png">הורדת סטנסיל נקי</a></div>`
       : `<div class="stencil locked"><b>הסטנסיל נעול</b><br>הסקיצה הנקייה, ללא סימן מים, נפתחת אחרי סליקת המקדמה.</div>`;
@@ -968,6 +1069,7 @@
     $('#leadList').addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const id = b.dataset.id;
+      if (b.dataset.act === 'calendar') { downloadCalendar(id, 'artist'); return; }
       const target = Store.get(id);
       if ((b.dataset.act === 'approve' || b.dataset.act === 'clientAccepts') && slotHeld(target.artistId, leadSlot(target), id)) {
         if (target.status !== 'new') Store.update(id, { status: 'new' });
@@ -1078,7 +1180,7 @@
     const sketch = SKETCHES.find(s => s.id === S.sketchId), size = sizeCm();
     sims.push({
       id: Date.now().toString(36) + sims.length, img, upload: S.bodySrc === 'upload',
-      name: S.sketchId === 'user' ? 'סקיצה שהעליתם' : sketch.name,
+      name: (S.sketchId === 'user' ? 'סקיצה שהעליתם' : sketch.name) + (S.extras.length ? ` +${S.extras.length}` : ''),
       info: `${PLACEMENTS[S.placement].label} · ${cm(size.w)} × ${cm(size.h)} ס״מ`
     });
     const stored = storeSims(); labelGalleryBtn();
@@ -1134,6 +1236,7 @@
       if (!sketchURLs.has(S.userSketch)) sketchURLs.set(S.userSketch, S.userSketch.toDataURL('image/png'));
       data.userSketch = sketchURLs.get(S.userSketch);
     }
+    data.extras = S.extras.map(L => Object.assign({}, L, { userSketch: L.sketchId === 'user' && L.userSketch ? L.userSketch.toDataURL('image/png') : null }));
     try { localStorage.setItem(LAST_KEY, JSON.stringify(data)); $('#resumeBtn').hidden = false; }
     catch (e) { /* storage blocked or full: run without saving */ }
   }
@@ -1155,9 +1258,18 @@
         S.userSketch = downscale(img, 800);
       } catch (e) { toast('לא הצלחנו לטעון את ההדמיה השמורה.'); return; }
     }
+    const extras = [];
+    for (const L of Array.isArray(d.extras) ? d.extras.slice(0, EXTRAS_MAX) : []) {
+      if (!STYLES[L.style] || !['x', 'y', 'scale', 'rot', 'opacity'].every(k => Number.isFinite(L[k]))) continue;
+      if (L.sketchId !== 'user') { if (SKETCHES.some(s => s.id === L.sketchId)) extras.push(L); continue; }
+      try { const img = new Image(); img.src = L.userSketch; await img.decode(); extras.push(Object.assign({}, L, { userSketch: downscale(img, 800) })); }
+      catch (e) { /* that one sketch is lost, keep the rest */ }
+    }
+    S.extras = extras;
     const needsPhoto = d.bodySrc === 'upload' && !S.userBody;
     for (const k of SAVED_FIELDS) S[k] = d[k];
     S.flip = !!S.flip;   // simulations saved before mirroring existed have no value
+    if (!TatooaArt.CATEGORIES[S.category]) S.category = (SKETCHES.find(s => s.id === S.sketchId) || SKETCHES[0]).cat;   // saved in a category that was removed
     if (needsPhoto) { S.bodySrc = 'builtin'; pendingCover = !!d.coverUp; S.coverUp = false; }
     else if (d.bodySrc !== 'upload') S.coverUp = false;
     Object.assign(S, { mode: 'close', hover: null, spotFor: null });
@@ -1171,6 +1283,27 @@
     window.addEventListener('pagehide', () => { if (saveTimer) saveLast(); });   // don't lose a change made just before leaving
   }
 
+  /* ================= LIVE CAMERA (livecam.js) ================= */
+  function initLive() {
+    TatooaLive.init({
+      sketch: currentSketch, area: () => S.area, flip: () => S.flip, opacity: () => S.opacity, mark: drawSmallMark, share: shareCanvas,
+      name: () => S.sketchId === 'user' ? 'הסקיצה שלי' : SKETCHES.find(s => s.id === S.sketchId).name,
+      step(by) {   // the next or previous design of the category that is open in the studio
+        const list = SKETCHES.filter(s => TatooaArt.inCategory(s, S.category));
+        const at = list.findIndex(s => s.id === S.sketchId);
+        S.sketchId = list[at < 0 ? 0 : (at + by + list.length) % list.length].id;
+        renderStudioControls(); draw();
+      },
+      toStudio(p) {   // the captured picture becomes the visitor's own body photo, with the design in the same place
+        S.userBody = p.body; S.bodySrc = 'upload'; S.mode = 'close'; S.coverUp = false; S.spotFor = null; if (!S.gender) S.gender = 'woman';
+        S.placement = p.placement; S.areaCm = clamp(Math.round(p.areaCm), 4, 80);
+        Object.assign(S, { x: p.x, y: p.y, scale: clamp(p.scale, .08, .9), rot: Math.round(((p.rot + 540) % 360) - 180) });
+        renderStudioControls(); draw(); toast('התמונה בסטודיו. אפשר לדייק ולהמשיך להערכת מחיר.');
+        stage.focus({ preventScroll: true }); stage.scrollIntoView({ block: 'center' });
+      }
+    });
+  }
+
   /* ================= ROUTER ================= */
   const FLOW = ['studio', 'price', 'artists', 'request'];
   const BASE_TITLE = document.title;
@@ -1181,7 +1314,7 @@
     if (name === 'request' && !S.artistId) { location.replace('#/artists'); return; }
     if ((name === 'artists' || name === 'request') && !S.price) enterPrice();
     if (name === 'price') enterPrice();
-    if (name === 'artists') enterArtists();
+    if (name === 'artists') { showAllArtists = false; enterArtists(); }
     if (name === 'request') enterRequest();
     if (name === 'done' && !enterDone()) return;
     if (name === 'artist') enterArtist();
@@ -1209,20 +1342,22 @@
   document.addEventListener('tatooa:lang', () => { setTitle(currentScreen || 'home'); draw(); });
 
   /* ================= INIT ================= */
+  // The home picture shows a botanical rose (Shiri's choice). It is a ready-made picture with a clear background, not one of the studio's sketches.
+  const heroRose = new Image(); heroRose.onload = () => drawHero(); heroRose.src = 'assets/photos/hero-rose.webp';
   function drawHero() {
-    const c = $('#heroCanvas');
-    const sk = renderSketch(SKETCHES.find(s => s.id === 'plate-rose'), 'color', 700);
+    if (!heroRose.complete || !heroRose.naturalWidth) return;   // drawn when it arrives
+    const c = $('#heroCanvas'), sk = heroRose;
     const state = { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 };
     compose(c.getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), sketch: sk, state });
     compose($('#heroBefore').getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), bare: true });
   }
-  // Photos and scans load after the page; redraw everything that shows them, once per burst of arrivals.
+  // Photos load after the page; redraw everything that shows them, once per burst of arrivals.
   let artTimer = 0;
   TatooaArt.onReady(() => {
     clearTimeout(artTimer);
     artTimer = setTimeout(() => {
       if (S.spotFor && TatooaArt.isReady(S.spotFor)) { placeAt(S.spotFor); S.spotFor = null; syncSliders(); }
-      renderStudioControls(); drawHero(); draw();
+      renderStudioControls(); drawHero(); draw(); TatooaLive.refresh();
       if (currentScreen === 'artists') enterArtists();
       if (currentScreen === 'artist') renderInbox();
     }, 60);
@@ -1231,6 +1366,7 @@
   initStudio(); initPrice(); initArtists(); initRequest(); initPrintOrder(); initArtist();
   initResume();
   initSims();
+  initLive();
   renderStudioControls();
   drawHero();
   window.addEventListener('hashchange', route);
