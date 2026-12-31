@@ -636,9 +636,11 @@
       return { a, q, styleMatch, fits, score };
     }).sort((x, y) => y.score - x.score);
   }
+  let showAllArtists = false;   // the screen opens on the best 5 (PRD 5.2: 3-5); the rest are one press away
   function enterArtists() {
     if (!S.price) enterPrice();
-    const p = S.price, list = rankedArtists().slice(0, 5);   // PRD 5.2: show the 3-5 best matches, not the whole demo list
+    const p = S.price, ranked = rankedArtists(), list = showAllArtists ? ranked : ranked.slice(0, 5);
+    $('#allArtistsBtn').hidden = list.length === ranked.length;
     $('#artistsIntro').textContent = `${STYLES[p.style]} · ${PLACEMENTS[p.placement].label} · ${cm(p.w)}×${cm(p.h)} ס״מ` + (p.budget ? ` · תקציב עד ${fmt(p.budget)}` : '') + '. ממוינים לפי התאמה.';
     const wrap = $('#artistList'); wrap.innerHTML = '';
     list.forEach((r, i) => {
@@ -662,6 +664,10 @@
     });
   }
   function initArtists() {
+    $('#allArtistsBtn').addEventListener('click', () => {
+      showAllArtists = true; enterArtists();
+      $('#artistList').children[5].querySelector('[data-pick]').focus({ preventScroll: true });   // the button is gone; go on from the first new card
+    });
     $('#artistList').addEventListener('click', e => {
       const b = e.target.closest('[data-pick]'); if (!b) return;
       S.artistId = b.dataset.pick; location.hash = '#/request';
@@ -1200,7 +1206,7 @@
     if (name === 'request' && !S.artistId) { location.replace('#/artists'); return; }
     if ((name === 'artists' || name === 'request') && !S.price) enterPrice();
     if (name === 'price') enterPrice();
-    if (name === 'artists') enterArtists();
+    if (name === 'artists') { showAllArtists = false; enterArtists(); }
     if (name === 'request') enterRequest();
     if (name === 'done' && !enterDone()) return;
     if (name === 'artist') enterArtist();

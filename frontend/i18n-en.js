@@ -454,6 +454,7 @@ TATOOA · הדמיה להשראה בלבד => TATOOA · For inspiration only
 מאיה ש. => Maya S.
 אורי כ. => Uri K.
 דנה ר. => Dana R.
+להציג את כל האמנים => Show all artists
 תמר ג. => Tamar G.
 ת => T
 סטודיו גבעול => Stem Studio
