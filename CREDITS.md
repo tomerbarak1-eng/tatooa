@@ -1,6 +1,6 @@
 # Credits
 
-All the tattoo sketches are line designs drawn in code in `frontend/art.js`, so they have no outside source. No tattoo by a living artist is used as a sketch. (Until December 2026 the library used museum scans; they are in the git history.)
+All the tattoo sketches are line designs drawn in code in `frontend/art.js`, so they have no outside source. No tattoo by a living artist is used as a sketch. The one exception to the drawn designs is the rose on the home page picture (`frontend/assets/photos/hero-rose.webp`): *The Roses*: China or Bengal Rose, Henry Joseph Redouté, Cleveland Museum of Art 1943.138, CC0, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Henry_Joseph_Redout%C3%A9_-_The_Roses-_China_or_Bengal_Rose_-_1943.138_-_Cleveland_Museum_of_Art.tif). The paper was removed. (Until December 2026 the library used museum scans; they are in the git history.)
 
 Hand tracking in the live camera: [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 0.10.21 and the Hand Landmarker model, Google, Apache License 2.0 (`frontend/assets/vendor/mediapipe/LICENSE.txt`).
 

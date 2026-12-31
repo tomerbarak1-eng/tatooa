@@ -1229,9 +1229,11 @@
   document.addEventListener('tatooa:lang', () => { setTitle(currentScreen || 'home'); draw(); });
 
   /* ================= INIT ================= */
+  // The home picture shows a botanical rose (Shiri's choice). It is a ready-made picture with a clear background, not one of the studio's sketches.
+  const heroRose = new Image(); heroRose.onload = () => drawHero(); heroRose.src = 'assets/photos/hero-rose.webp';
   function drawHero() {
-    const c = $('#heroCanvas');
-    const sk = renderSketch(SKETCHES.find(s => s.id === 'fine-rose'), 'color', 700);
+    if (!heroRose.complete || !heroRose.naturalWidth) return;   // drawn when it arrives
+    const c = $('#heroCanvas'), sk = heroRose;
     const state = { x: .5, y: .4, scale: .34, rot: -4, opacity: .95 };
     compose(c.getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), sketch: sk, state });
     compose($('#heroBefore').getContext('2d'), W, H, { watermark: false, body: builtinBody('forearm'), bare: true });

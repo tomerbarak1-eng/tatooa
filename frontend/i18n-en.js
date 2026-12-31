@@ -821,7 +821,9 @@ TATOOA-סיכום-הזמנה-{0} => TATOOA-order-summary-{0}
 מקור 5: מינהל המזון והתרופות האמריקאי => Source 5: U.S. Food and Drug Administration
 
 # credits page
-כל הסקיצות באתר צוירו בקוד במיוחד לאתר, ואין להן מקור חיצוני. תמונות הגוף הן מ־{0}. אין כאן קעקועים של אמנים חיים, ותמונות האמנים הן הדמיות ולא צילומי עבודות. => All the sketches on this site were drawn in code for it and have no outside source. The body photos are from {0}. There are no tattoos by living artists here, and the artists' pictures are simulations, not photos of real work.
+כל הסקיצות בסטודיו צוירו בקוד במיוחד לאתר, ואין להן מקור חיצוני. תמונות הגוף הן מ־{0}. אין כאן קעקועים של אמנים חיים, ותמונות האמנים הן הדמיות ולא צילומי עבודות. => All the sketches in the studio were drawn in code for it and have no outside source. The body photos are from {0}. There are no tattoos by living artists here, and the artists' pictures are simulations, not photos of real work.
+הוורד בדף הבית => The rose on the home page
+ורד: => Rose:
 Unsplash ומ־Pexels => Unsplash and Pexels
 כיסוי קעקוע: => Cover-up:
 תמונות הגוף => Body photos
