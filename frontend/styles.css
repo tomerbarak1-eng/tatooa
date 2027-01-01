@@ -815,15 +815,15 @@ html[lang="en"] .range-big,html[lang="en"] .ba-tag{direction:ltr}
 /* Subtitles of the intro video: none, Hebrew or English (introvideo.js). The picture sits at the top of the player, so
    the subtitles and the controls get the black strip under it. */
 .iv-player video,.iv-poster{object-fit:contain;object-position:top}
-.iv-cc{display:flex;flex-wrap:wrap;align-items:center;margin-top:8px}
+.iv-cc{display:flex;margin-top:4px}
 .iv-cc[hidden]{display:none}
-.iv-cc span{font-weight:700;margin-inline-end:12px}
-.iv-cc button{min-width:64px;min-height:44px;padding:8px 14px;border:1px solid #fff;background:transparent;color:#fff;font:inherit;cursor:pointer}
-.iv-cc button+button{border-inline-start:0}
-.iv-cc button:hover{background:#333}
-.iv-cc button[aria-pressed="true"]{background:var(--accent);font-weight:700}
+/* a quiet switch: the Hebrew captions are part of the video, so the only choice is whether to add English */
+.iv-cc button{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:.9rem;opacity:.85;cursor:pointer}
+.iv-cc button:hover,.iv-cc button[aria-pressed="true"]{opacity:1}
+.iv-cc button::before{content:"";flex:none;width:34px;height:18px;border-radius:999px;border:1px solid currentColor;background:radial-gradient(circle 5px at calc(100% - 9px) 50%,currentColor 97%,transparent) no-repeat;transition:background-color .18s}
+.iv-cc button[aria-pressed="true"]::before{border-color:var(--accent);background:radial-gradient(circle 5px at 9px 50%,#fff 97%,transparent) no-repeat var(--accent)}
 .iv-player video::cue{background:#111;color:#fff;font-family:Heebo,Arial,sans-serif}
-html.a11y-hc .iv-cc button[aria-pressed="true"]{background:#ffd60a;color:#000}
+html.a11y-hc .iv-cc button[aria-pressed="true"]::before{border-color:#ffd60a;background-color:#ffd60a;background-image:radial-gradient(circle 5px at 9px 50%,#000 97%,transparent)}
 #surpriseBtn,#addTattooBtn{margin-bottom:12px}
 
 /* ===== Live camera (livecam.js) ===== */

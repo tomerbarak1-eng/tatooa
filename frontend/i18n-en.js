@@ -63,11 +63,12 @@ TATOOA מיועד למי שמעל גיל 18, ולכן אי אפשר להמשיך
 אחרי => After
 להמחשה בלבד => For illustration only
 הכירו את TATOOA בסרטון קצר => Meet TATOOA in a short video
-נועה, המדריכה הווירטואלית שלנו, מסבירה בחצי דקה איך מדמים קעקוע על הגוף, מקבלים הערכת מחיר ושולחים בקשה לאמנים. => In half a minute, Noa, our virtual guide, explains how to simulate a tattoo on your body, get a price estimate and send a request to artists. The video is in Hebrew, with subtitles in Hebrew or English.
+נועה, המדריכה הווירטואלית שלנו, מסבירה בפחות מדקה איך מדמים קעקוע על הגוף, מקבלים הערכת מחיר ושולחים בקשה לאמנים. => In under a minute, Noa, our virtual guide, explains how to simulate a tattoo on your body, get a price estimate and send a request to artists. The video is in Hebrew, with subtitles in Hebrew or English.
 כתוביות => Subtitles
 ללא => Off
 עברית => Hebrew
 אנגלית => English
+ENG: כתוביות באנגלית => ENG: English subtitles
 סרטון היכרות עם TATOOA => TATOOA introduction video
 סרטון היכרות עם TATOOA: נועה, המדריכה הווירטואלית => TATOOA introduction video: Noa, the virtual guide
 לחצו להפעלה => Click to play
