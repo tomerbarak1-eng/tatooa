@@ -68,6 +68,7 @@ TATOOA מיועד למי שמעל גיל 18, ולכן אי אפשר להמשיך
 ללא => Off
 עברית => Hebrew
 אנגלית => English
+כתוביות באנגלית => English subtitles
 סרטון היכרות עם TATOOA => TATOOA introduction video
 סרטון היכרות עם TATOOA: נועה, המדריכה הווירטואלית => TATOOA introduction video: Noa, the virtual guide
 לחצו להפעלה => Click to play

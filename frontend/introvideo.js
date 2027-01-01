@@ -77,7 +77,7 @@
   if (cc && (captions.he || captions.en)) {
     cc.hidden = false;
     cc.querySelectorAll('[data-cc]').forEach(function (b) { b.hidden = b.dataset.cc !== 'off' && !captions[b.dataset.cc]; });
-    cc.addEventListener('click', function (e) { var b = e.target.closest('[data-cc]'); if (b) { ccChosen = true; setCc(b.dataset.cc); } });
+    cc.addEventListener('click', function (e) { var b = e.target.closest('[data-cc]'); if (b) { ccChosen = true; setCc(b.dataset.cc === ccNow ? 'off' : b.dataset.cc); } }); // one switch per language: a second press turns it off
   }
 
   function failed(el) {
