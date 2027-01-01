@@ -2,7 +2,8 @@
    The section stays hidden until index.html gives it a video: set data-src on #introVideo to
      - a YouTube or Vimeo link (opens in a privacy-friendly embed), or
      - a direct https link to an .mp4 / .webm file.
-   Optional: data-poster (image link), data-captions and data-captions-en (Hebrew and English
+   Optional: data-src-en (the same video with English captions burned in; shows an ENG switch),
+   data-poster (image link), data-captions and data-captions-en (Hebrew and English
    subtitles, .vtt, only for direct video files: they add a none / Hebrew / English choice), data-title,
    data-ratio (width/height of the video, e.g. "4/5"; a portrait ratio gives a narrow player, default 16/9).
    Nothing is loaded from the video host until the visitor presses play, and nothing autoplays on its own.
@@ -43,6 +44,8 @@
   }
   var poster = web(box.dataset.poster), isFile = src && src.kind === 'file';
   var captions = isFile ? { he: web(box.dataset.captions), en: web(box.dataset.captionsEn) } : {};
+  // A second cut of the video with English captions burned over the Hebrew ones: the English switch swaps files.
+  var srcEn = isFile ? web(box.dataset.srcEn) : null;
   if (poster) { var img = document.createElement('img'); img.className = 'iv-poster'; img.alt = ''; img.loading = 'lazy'; img.src = poster.href; button.prepend(img); }
   button.setAttribute('aria-label', src ? 'הפעלת הסרטון: ' + title : 'כאן יופיע הסרטון');
   if (src) {
@@ -66,18 +69,30 @@
 
   // Subtitles: 'off', 'he' or 'en'. They follow the site's language until the visitor chooses.
   var cc = document.getElementById('ivCc'), tracks = {}, ccNow = 'off', ccChosen = false;
+  function swapCut() { // keep the visitor's place, and keep playing if it was playing
+    var v = player.querySelector('video'); if (!v) return;
+    var url = ccNow === 'en' ? srcEn.href : src.url; if (v.dataset.cut === url) return;
+    var at = v.dataset.resume ? +v.dataset.resume : v.currentTime, go = !v.paused || v.autoplay && !v.currentTime;
+    v.dataset.cut = url; v.dataset.resume = at; v.autoplay = false; v.src = url;
+    v.addEventListener('loadedmetadata', function () {
+      if (v.dataset.cut !== url) return;
+      v.currentTime = at; delete v.dataset.resume;
+      if (go) v.play().catch(function () { });
+    }, { once: true });
+  }
   function setCc(value) {
-    ccNow = captions[value] ? value : 'off';
+    ccNow = captions[value] || value === 'en' && srcEn ? value : 'off';
+    if (srcEn) swapCut();
     if (cc) cc.querySelectorAll('[data-cc]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cc === ccNow)); });
     Object.keys(tracks).forEach(function (k) { tracks[k].mode = k === ccNow ? 'showing' : 'disabled'; });
   }
   function followLang() { if (!ccChosen) setCc(document.documentElement.lang === 'en' ? 'en' : 'he'); }
   followLang();
   document.addEventListener('tatooa:lang', followLang);
-  if (cc && (captions.he || captions.en)) {
+  if (cc && (captions.he || captions.en || srcEn)) {
     cc.hidden = false;
-    cc.querySelectorAll('[data-cc]').forEach(function (b) { b.hidden = b.dataset.cc !== 'off' && !captions[b.dataset.cc]; });
-    cc.addEventListener('click', function (e) { var b = e.target.closest('[data-cc]'); if (b) { ccChosen = true; setCc(b.dataset.cc); } });
+    cc.querySelectorAll('[data-cc]').forEach(function (b) { b.hidden = b.dataset.cc !== 'off' && !captions[b.dataset.cc] && !(b.dataset.cc === 'en' && srcEn); });
+    cc.addEventListener('click', function (e) { var b = e.target.closest('[data-cc]'); if (b) { ccChosen = true; setCc(b.dataset.cc === ccNow ? 'off' : b.dataset.cc); } }); // one switch per language: a second press turns it off
   }
 
   function failed(el) {
@@ -94,7 +109,8 @@
       el.controls = true; el.autoplay = true; el.playsInline = true; el.preload = 'auto';
       if (poster) el.poster = poster.href;
       el.setAttribute('aria-label', title);
-      var s = document.createElement('source'); s.src = src.url; el.appendChild(s);
+      var s = document.createElement('source'); s.src = srcEn && ccNow === 'en' ? srcEn.href : src.url; el.appendChild(s);
+      el.dataset.cut = s.src;
       tracks = {};
       [['he', 'עברית'], ['en', 'English']].forEach(function (l) {
         if (!captions[l[0]]) return;
